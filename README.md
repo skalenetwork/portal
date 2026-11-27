@@ -74,7 +74,7 @@ Environment variables (can live in `.env`):
 | `VITE_WC_PROJECT_ID` | yes | Reown / WalletConnect project ID |
 | `VITE_MAINNET_ENDPOINT` | no | Overrides the L1 RPC endpoint from `config/<network>` |
 | `VITE_TRAILS_API_KEY` | no | Trails API key for cross-chain routes |
-| `NETWORK_NAME` | no | Network to build metadata for in `bun run dev` (default `mainnet`) |
+| `NETWORK_NAME` | no | Network to build for in `bun run dev` and `bun run build` (default `mainnet`); each Vercel project sets its own |
 
 ## Build
 

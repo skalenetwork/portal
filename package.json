@@ -8,7 +8,7 @@
     "meta": "bash scripts/meta.sh",
     "predev": "bun run meta",
     "dev": "vite",
-    "build": "bun run build:mainnet",
+    "build": "bun run meta && vite build",
     "build:mainnet": "NETWORK_NAME=mainnet bun run meta && vite build",
     "build:testnet": "NETWORK_NAME=testnet bun run meta && vite build",
     "build:base": "NETWORK_NAME=base bun run meta && vite build",
