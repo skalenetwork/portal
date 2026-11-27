@@ -5,7 +5,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$DIR/.."
 
 if [ -z "${NETWORK_NAME:-}" ] && [ -f "$ROOT/.env" ]; then
-  NETWORK_NAME="$(grep -E '^NETWORK_NAME=' "$ROOT/.env" | tail -1 | cut -d= -f2- | tr -d '"'"'"' ')"
+  NETWORK_NAME="$({ grep -E '^NETWORK_NAME=' "$ROOT/.env" || true; } | tail -1 | cut -d= -f2- | tr -d '"'"'"' ')"
 fi
 NETWORK_NAME="${NETWORK_NAME:-mainnet}"
 METADATA="$ROOT/skale-network/metadata"
@@ -28,8 +28,8 @@ for network in "$METADATA"/*/; do
   cp -R "$network/icons" "$ROOT/src/bridge/meta/$name/"
 done
 
-node "$DIR/generate-imports.cjs" ./src/meta/logos
-node "$DIR/generate-imports.cjs" ./src/assets/validators
-node "$DIR/generate-imports.cjs" ./src/bridge/meta
+bun "$DIR/generate-imports.cjs" ./src/meta/logos
+bun "$DIR/generate-imports.cjs" ./src/assets/validators
+bun "$DIR/generate-imports.cjs" ./src/bridge/meta
 
 bash "$DIR/generate_sitemap.sh"
