@@ -31,7 +31,7 @@ export function getChainDescription(
   network: types.SkaleNetwork,
   chainsMeta: types.ChainsMetadataMap,
   chainName: string
-): string {
+): string | undefined {
   if (chainName === constants.MAINNET_CHAIN_NAME) {
     return networks.MAINNET_DESCRIPTIONS[network]
   }
@@ -47,7 +47,7 @@ export function getChainCardBackgroundColor(
   chainsMeta: types.ChainsMetadataMap,
   chainName: string,
   theme?: 'light' | 'dark'
-): string {
+): string | undefined {
   return disabled ? '#a1a1a133' : metadata.chainBg(network, chainsMeta, chainName, undefined, theme)
 }
 

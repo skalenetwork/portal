@@ -21,7 +21,6 @@
  * @copyright SKALE Labs 2022-Present
  */
 
-export * from './Position'
 export * from './TokenData'
 export * from './TokenType'
 export * from './StepMetadata'

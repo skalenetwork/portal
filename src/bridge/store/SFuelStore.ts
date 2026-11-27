@@ -24,20 +24,20 @@
 import { create } from 'zustand'
 import { Station, StationData } from '../core/sfuel'
 
-export interface SFuelState {
+interface SFuelState {
   loading: boolean
   setLoading: (loading: boolean) => void
   mining: boolean
   setMining: (loading: boolean) => void
 
-  fromChainStation: Station
-  setFromChainStation: (station: Station) => void
+  fromChainStation: Station | undefined
+  setFromChainStation: (station: Station | undefined) => void
 
-  toChainStation: Station
-  setToChainStation: (station: Station) => void
+  toChainStation: Station | undefined
+  setToChainStation: (station: Station | undefined) => void
 
-  hubChainStation: Station
-  setHubChainStation: (station: Station) => void
+  hubChainStation: Station | undefined
+  setHubChainStation: (station: Station | undefined) => void
 
   fromChainData: StationData | undefined
   setFromChainData: (data: StationData | undefined) => void
@@ -49,20 +49,20 @@ export interface SFuelState {
   setHubChainData: (data: StationData | undefined) => void
 }
 
-export const useSFuelStore = create<SFuelState>()((set, get) => ({
+export const useSFuelStore = create<SFuelState>()((set) => ({
   loading: true,
   setLoading: (loading: boolean) => set(() => ({ loading: loading })),
   mining: false,
   setMining: (mining: boolean) => set(() => ({ mining: mining })),
 
   fromChainStation: undefined,
-  setFromChainStation: (station: Station) => set({ fromChainStation: station }),
+  setFromChainStation: (station: Station | undefined) => set({ fromChainStation: station }),
 
   toChainStation: undefined,
-  setToChainStation: (station: Station) => set({ toChainStation: station }),
+  setToChainStation: (station: Station | undefined) => set({ toChainStation: station }),
 
   hubChainStation: undefined,
-  setHubChainStation: (station: Station) => set({ hubChainStation: station }),
+  setHubChainStation: (station: Station | undefined) => set({ hubChainStation: station }),
 
   fromChainData: undefined,
   setFromChainData: (data: StationData | undefined) => set({ fromChainData: data }),

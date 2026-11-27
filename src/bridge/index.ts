@@ -1,7 +1,4 @@
 export { useMetaportStore } from './store/MetaportStore'
-export { type MetaportState } from './store/MetaportState'
-export { useUIStore } from './store/Store'
-export { type SFuelState } from './store/SFuelStore'
 export { useDisplayFunctions } from './store/DisplayFunctions'
 export { useBridgeBalanceStore } from './store/BridgeBalanceStore'
 
@@ -9,8 +6,7 @@ import * as contracts from './core/contracts'
 import * as explorer from './core/explorer'
 import './styles/theme.css'
 
-import Metaport from './components/Metaport'
-import MetaportProvider from './components/MetaportProvider'
+import MetaportProvider, { useMpc } from './components/MetaportProvider'
 import { ThemeProvider as MetaportThemeProvider, useThemeMode } from './components/ThemeProvider'
 
 import SkConnect from './components/SkConnect'
@@ -47,15 +43,13 @@ import { getBridgeBalanceChains } from './core/bridge_balance'
 import { Station } from './core/sfuel'
 import * as mp_metadata from './core/metadata'
 
-import { getWidgetTheme as getMetaportTheme, getMuiZIndex } from './core/themes'
-
 import { enforceNetwork, walletCanUseChain, targetChain } from './core/network'
 import { openWallet } from './core/appkit'
 import { walletClientToSigner } from './core/ethers'
 
 export {
-  Metaport,
   MetaportProvider,
+  useMpc,
   MetaportThemeProvider,
   MetaportCore,
   SkPaper,
@@ -80,8 +74,6 @@ export {
   NoTokenPairs,
   getAvailableTokensTotal,
   styles,
-  getMetaportTheme,
-  getMuiZIndex,
   walletClientToSigner,
   sendTransaction,
   enforceNetwork,

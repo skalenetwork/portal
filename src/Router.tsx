@@ -29,12 +29,7 @@ import { useLocation, Routes, Route, Navigate, useSearchParams } from 'react-rou
 import { CircularProgress } from '@mui/material'
 
 import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
-import {
-  useMetaportStore,
-  type MetaportState,
-  walletClientToSigner,
-  enforceNetwork
-} from '@/bridge'
+import { useMetaportStore, useMpc, walletClientToSigner, enforceNetwork } from '@/bridge'
 
 import { type types, metadata, constants, networks } from '@/core'
 
@@ -93,7 +88,7 @@ export default function Router(props: {
   const [validators, setValidators] = useState<types.st.IValidator[]>([])
   const [si, setSi] = useState<types.st.StakingInfoMap>({ 0: null, 1: null, 2: null })
 
-  const mpc = useMetaportStore((state: MetaportState) => state.mpc)
+  const mpc = useMpc()
   const transfersHistory = useMetaportStore((state) => state.transfersHistory)
   const setTransfersHistory = useMetaportStore((state) => state.setTransfersHistory)
   const [searchParams, _] = useSearchParams()

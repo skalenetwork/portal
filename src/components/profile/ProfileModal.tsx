@@ -25,7 +25,7 @@ import React from 'react'
 import Avatar from 'boring-avatars'
 import { Modal, Box, useTheme, useMediaQuery } from '@mui/material'
 import { useAccount } from 'wagmi'
-import { SkPaper, Tile, useMetaportStore } from '@/bridge'
+import { SkPaper, Tile, useMpc } from '@/bridge'
 import { helper } from '@/core'
 import ConnectWallet from '../ConnectWallet'
 import ProfileModalHeader from './ProfileModalHeader'
@@ -39,7 +39,7 @@ interface ProfileModalProps {
 
 const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) => {
   const { address } = useAccount()
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
 
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))

@@ -26,7 +26,7 @@ import Button from '@/ui/Button'
 import { type Signer, isAddress } from 'ethers'
 import { useCallback, useEffect, useState } from 'react'
 import { SkPaper, contracts, type MetaportCore } from '@/bridge'
-import { types } from '@/core'
+import { types, notify } from '@/core'
 
 import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
@@ -80,9 +80,11 @@ export default function Staking(props: {
     return () => clearInterval(intervalId)
   }, [props.address, props.sc])
 
-  useEffect(() => {
+  const [prevAddress, setPrevAddress] = useState(props.address)
+  if (prevAddress !== props.address) {
+    setPrevAddress(props.address)
     setCustomRewardAddress(props.address)
-  }, [props.address])
+  }
 
   useEffect(() => {
     loadSklPrice()

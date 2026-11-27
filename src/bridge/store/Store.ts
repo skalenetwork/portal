@@ -25,17 +25,13 @@ import { create } from 'zustand'
 import { types } from '@/core'
 
 export interface UIState {
-  theme: types.mp.Theme
+  theme: types.mp.Theme | null
   setTheme: (theme: types.mp.Theme) => void
-  open: boolean
-  setOpen: (isOpen: boolean) => void
 }
 
 export const useUIStore = create<UIState>()((set) => ({
   theme: null,
-  setTheme: (theme: types.mp.Theme) => set(() => ({ theme: theme })),
-  open: false,
-  setOpen: (isOpen: boolean) => set(() => ({ open: isOpen }))
+  setTheme: (theme: types.mp.Theme) => set(() => ({ theme: theme }))
 }))
 
 export interface CollapseState {
@@ -47,14 +43,8 @@ export interface CollapseState {
   expandedTokens: string | false
   setExpandedTokens: (expanded: string | false) => void
 
-  expandedCP: string | false
-  setExpandedCP: (expanded: string | false) => void
-
   expandedWT: string | false
   setExpandedWT: (expanded: string | false) => void
-
-  expandedTH: boolean
-  setExpandedTH: (expanded: boolean) => void
 }
 
 export const useCollapseStore = create<CollapseState>()((set) => ({
@@ -64,9 +54,7 @@ export const useCollapseStore = create<CollapseState>()((set) => ({
       expandedFrom: expanded,
       expandedTo: false,
       expandedTokens: false,
-      expandedCP: false,
-      expandedWT: false,
-      expandedTH: false
+      expandedWT: false
     })),
   expandedTo: false,
   setExpandedTo: (expanded: string | false) =>
@@ -74,9 +62,7 @@ export const useCollapseStore = create<CollapseState>()((set) => ({
       expandedTo: expanded,
       expandedFrom: false,
       expandedTokens: false,
-      expandedCP: false,
-      expandedWT: false,
-      expandedTH: false
+      expandedWT: false
     })),
   expandedTokens: false,
   setExpandedTokens: (expanded: string | false) =>
@@ -84,38 +70,14 @@ export const useCollapseStore = create<CollapseState>()((set) => ({
       expandedTokens: expanded,
       expandedFrom: false,
       expandedTo: false,
-      expandedCP: false,
-      expandedWT: false,
-      expandedTH: false
-    })),
-  expandedCP: false,
-  setExpandedCP: (expanded: string | false) =>
-    set(() => ({
-      expandedCP: expanded,
-      expandedFrom: false,
-      expandedTo: false,
-      expandedTokens: false,
-      expandedWT: false,
-      expandedTH: false
+      expandedWT: false
     })),
   expandedWT: false,
   setExpandedWT: (expanded: string | false) =>
     set(() => ({
-      expandedCP: false,
       expandedFrom: false,
       expandedTo: false,
       expandedTokens: false,
-      expandedWT: expanded,
-      expandedTH: false
-    })),
-  expandedTH: false,
-  setExpandedTH: (expanded: boolean) =>
-    set(() => ({
-      expandedCP: false,
-      expandedFrom: false,
-      expandedTo: false,
-      expandedTokens: false,
-      expandedWT: false,
-      expandedTH: expanded
+      expandedWT: expanded
     }))
 }))

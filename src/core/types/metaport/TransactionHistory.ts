@@ -22,12 +22,13 @@
  */
 
 import { AddressType } from '..'
+import { type ActionState } from './ActionState'
 
 export interface TransactionHistory {
   transactionHash: string
   timestamp: number
   chainName: string
-  txName: string
+  txName: ActionState
 }
 
 export type TrailsTransferStatus = 'succeeded' | 'failed' | 'refunded'

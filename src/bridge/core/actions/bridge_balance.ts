@@ -23,7 +23,7 @@
 
 import { Logger, type ILogObj } from 'tslog'
 import { ethers } from 'ethers'
-import { dc, units, constants, notify } from '@/core'
+import { dc, units, constants, notify, helper } from '@/core'
 
 import { WalletClient } from 'viem'
 import { type UseSwitchChainReturnType } from 'wagmi'
@@ -45,13 +45,14 @@ const log = new Logger<ILogObj>({ name: 'metaport:core:actions:bridge_balance' }
 export class RechargeBridgeBalance extends Action {
   async execute() {
     this.updateState('init')
+    const mainnetChain = this.getMainnet()
 
     const cpData = await getCommunityPoolData(
       this.address,
       this.chainName1,
       this.chainName2,
-      this.mainnet,
-      this.sChain1
+      mainnetChain,
+      this.getSChain1()
     )
 
     if (cpData.exitGasOk) {
@@ -60,7 +61,7 @@ export class RechargeBridgeBalance extends Action {
       return
     }
 
-    const mainnet = await this.connectedMainnet(this.mainnet.provider)
+    const mainnet = await this.connectedMainnet(mainnetChain.provider)
     const communityPool = await mainnet.communityPool()
     const sChain = await this.mpc.schain(this.chainName1)
     const communityLocker = await sChain.communityLocker()
@@ -140,7 +141,7 @@ export async function withdraw(
     notify.temporarySuccess('Bridge balance withdrawn', toastId)
     setLoading(false)
   } catch (err) {
-    const msg = err.message ? err.message : DEFAULT_ERROR_MSG
+    const msg = helper.toErrorLike(err).message || DEFAULT_ERROR_MSG
     notify.permanentError(msg, toastId)
     setErrorMessage(new dc.TransactionErrorMessage(msg, errorMessageClosedFallback))
   }
@@ -192,7 +193,7 @@ export async function recharge(
     await waitForActivation(communityPool, communityLocker, address, chainHash)
     notify.temporarySuccess('Bridge balance topped up', toastId)
   } catch (err) {
-    const msg = err.message ? err.message : DEFAULT_ERROR_MSG
+    const msg = helper.toErrorLike(err).message || DEFAULT_ERROR_MSG
     notify.permanentError(msg, toastId)
     setErrorMessage(new dc.TransactionErrorMessage(msg, errorMessageClosedFallback))
   } finally {

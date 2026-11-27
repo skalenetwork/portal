@@ -37,13 +37,14 @@ import { Station } from '../core/sfuel'
 import { isFaucetAvailable } from '../core/faucet'
 
 import { useMetaportStore } from '../store/MetaportStore'
+import { useMpc } from './MetaportProvider'
 import { useSFuelStore } from '../store/SFuelStore'
 import SkPaper from './SkPaper'
 
 const log = new Logger<ILogObj>({ name: 'metaport:components:SFuel' })
 
-export default function SFuelWarning(props: {}) {
-  const mpc = useMetaportStore((state) => state.mpc)
+export default function SFuelWarning() {
+  const mpc = useMpc()
   const chainName1 = useMetaportStore((state) => state.chainName1)
   const chainName2 = useMetaportStore((state) => state.chainName2)
   const token = useMetaportStore((state) => state.token)
@@ -75,7 +76,7 @@ export default function SFuelWarning(props: {}) {
 
   const { address } = useAccount()
 
-  let hubChain
+  let hubChain: string | undefined
 
   if (token && chainName2 && token.connections[chainName2] && token.connections[chainName2].hub) {
     hubChain = token.connections[chainName2].hub
@@ -84,9 +85,9 @@ export default function SFuelWarning(props: {}) {
   useEffect(() => {
     if (!chainName1 || !chainName2 || !address) return
     setLoading(true)
-    setFromChainStation(null)
-    setToChainStation(null)
-    setHubChainStation(null)
+    setFromChainStation(undefined)
+    setToChainStation(undefined)
+    setHubChainStation(undefined)
     log.info('Initializing SFuelWarning', chainName1, chainName2, hubChain, address)
     createStations()
   }, [chainName1, chainName2, hubChain, address])
@@ -108,21 +109,21 @@ export default function SFuelWarning(props: {}) {
   }
 
   async function updateStationsData() {
-    if (fromChainStation) {
+    if (fromChainStation && address) {
       setFromChainData(await fromChainStation.getData(address))
     } else {
-      setFromChainData(null)
+      setFromChainData(undefined)
     }
-    if (toChainStation) {
+    if (toChainStation && address) {
       setToChainData(await toChainStation.getData(address))
       setLoading(false)
     } else {
-      setToChainData(null)
+      setToChainData(undefined)
     }
-    if (hubChainStation) {
+    if (hubChainStation && address) {
       setHubChainData(await hubChainStation.getData(address))
     } else {
-      setHubChainData(null)
+      setHubChainData(undefined)
     }
     if (refilledFlag) {
       setMining(false)
@@ -131,6 +132,7 @@ export default function SFuelWarning(props: {}) {
   }
 
   async function doPoW() {
+    if (!address) return
     let fromPowRes
     let toPowRes
     let hubPowRes
@@ -164,7 +166,7 @@ export default function SFuelWarning(props: {}) {
       log.info('PoW failed!')
       if (fromPowRes) log.info(chainName1, fromPowRes.message)
       if (toPowRes) log.info(chainName2, toPowRes.message)
-      if (hubPowRes) log.info(hubChain, hubPowRes.message)
+      if (hubPowRes && hubChain) log.info(hubChain, hubPowRes.message)
       notify.permanentError('Failed to get sFUEL', toastId)
     } else {
       notify.temporarySuccess('sFUEL received', toastId)
@@ -188,7 +190,7 @@ export default function SFuelWarning(props: {}) {
 
   const fromFaucet = isFaucetAvailable(chainName1, mpc.config.skaleNetwork)
   const destFaucet = isFaucetAvailable(chainName2, mpc.config.skaleNetwork)
-  const hubFaucet = isFaucetAvailable(hubChain, mpc.config.skaleNetwork) || !hubChain
+  const hubFaucet = !hubChain || isFaucetAvailable(hubChain, mpc.config.skaleNetwork)
 
   const fromOk = fromChainData && fromChainData.ok
   const toOk = toChainData && toChainData.ok

@@ -3,13 +3,8 @@ import { type types } from '@/core'
 export const METAPORT_CONFIG: types.mp.Config = {
   skaleNetwork: 'base-sepolia-testnet',
   mainnetEndpoint: 'https://base-sepolia-rpc.publicnode.com/',
-  openOnLoad: true,
-  openButton: true,
 
-  chains: [
-    'mainnet',
-    'jubilant-horrible-ancha'
-  ],
+  chains: ['mainnet', 'jubilant-horrible-ancha'],
   tokens: {
     eth: {
       symbol: 'ETH'
@@ -87,8 +82,8 @@ export const METAPORT_CONFIG: types.mp.Config = {
           chains: {
             'jubilant-horrible-ancha': {}
           }
-        },
-      },
+        }
+      }
     },
     'jubilant-horrible-ancha': {
       eth: {
@@ -144,8 +139,7 @@ export const METAPORT_CONFIG: types.mp.Config = {
         },
         axiosusd: {
           address: '0x61a26022927096f444994dA1e53F0FD9487EAfcf',
-          chains: {
-          }
+          chains: {}
         }
       }
     }
@@ -154,7 +148,6 @@ export const METAPORT_CONFIG: types.mp.Config = {
     mode: 'dark',
     vibrant: false,
     primary: '#93B8EC',
-    background: '#000000',
+    background: '#000000'
   }
 }
-

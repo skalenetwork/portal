@@ -22,9 +22,9 @@
  */
 
 import { Logger, type ILogObj } from 'tslog'
-import { Contract, ContractRunner, Signer } from 'ethers'
+import { Contract, Signer } from 'ethers'
 import { skaleContracts } from '@skalenetwork/skale-contracts-ethers-v6'
-import { dc, ERC_ABIS, types, contracts } from '@/core'
+import { types, contracts } from '@/core'
 
 import SChain from './sChain'
 import MainnetChain from './mainnetChain'
@@ -34,16 +34,6 @@ import * as paymaster from './paymaster'
 export { SChain, MainnetChain, paymaster }
 
 const log = new Logger<ILogObj>({ name: 'portal:core:contracts' })
-
-export function getErcContract(
-  signerOrProvider: ContractRunner,
-  address: types.AddressType,
-  tokenType: dc.TokenTypeExtended
-): Contract {
-  const type = tokenType.toLowerCase()
-  const abi = ERC_ABIS[type]
-  return new Contract(address, abi, signerOrProvider)
-}
 
 export async function initContracts(mpc: MetaportCore): Promise<types.st.ISkaleContractsMap> {
   log.info('Initializing contracts')

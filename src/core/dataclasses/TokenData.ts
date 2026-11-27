@@ -27,15 +27,16 @@ import { AddressType } from '../types'
 import { TokenType } from './TokenType'
 
 export class TokenData {
-  address: AddressType
+  // undefined for native tokens that have no contract on this chain (e.g. ETH on mainnet)
+  address: AddressType | undefined
   keyname: string
   type: TokenType
-  meta: TokenMetadata
+  meta: TokenMetadata & { decimals: number }
   connections: ConnectedChainMap
   chain: string
 
   constructor(
-    address: AddressType,
+    address: AddressType | undefined,
     type: TokenType,
     tokenKeyname: string,
     metadata: TokenMetadata,
@@ -54,7 +55,7 @@ export class TokenData {
     this.chain = chain
   }
 
-  wrapper(destChain: string): string | undefined {
+  wrapper(destChain: string): AddressType | undefined {
     return this.connections[destChain].wrapper
   }
 

@@ -24,7 +24,6 @@
 const MS_MULTIPLIER = 1000
 
 export const DEFAULT_ERC20_DECIMALS = 18
-export const USDC_DECIMALS = 6
 
 export const DEFAULT_MP_Z_INDEX = 99000
 
@@ -45,7 +44,6 @@ export const UNWRAP_ACTION = 'unwrap'
 
 export const DEFAULT_ERROR_MSG = 'Something went wrong'
 export const TRANSFER_ERROR_MSG = 'Error during the transfer'
-export const TRANSACTION_ERROR_MSG = 'Transaction sending failed'
 
 export const BASE_METADATA_URL =
   'https://raw.githubusercontent.com/skalenetwork/skale-network/master/metadata/'

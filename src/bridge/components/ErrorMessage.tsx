@@ -20,7 +20,7 @@
  * @copyright SKALE Labs 2025-Present
  */
 
-import { useState } from 'react'
+import { type ReactElement, useState } from 'react'
 import Button from '@/ui/Button'
 import { dc } from '@/core'
 
@@ -44,7 +44,7 @@ import {
 
 import { DEFAULT_ERROR_MSG } from '../core/constants'
 
-const ERROR_ICONS = {
+const ERROR_ICONS: Record<string, ReactElement> = {
   'link-off': <Link2Off />,
   'public-off': <CircleParkingOff />,
   sentiment: <Frown />,
@@ -53,7 +53,7 @@ const ERROR_ICONS = {
   time: <Hourglass />
 }
 
-export default function Error(props: { errorMessage: dc.ErrorMessage }) {
+export default function Error(props: { errorMessage: dc.ErrorMessage | null }) {
   const [expanded, setExpanded] = useState<string | false>(false)
 
   const handleChange = (panel: string) => (_: React.SyntheticEvent, isExpanded: boolean) => {
@@ -61,6 +61,7 @@ export default function Error(props: { errorMessage: dc.ErrorMessage }) {
   }
 
   if (!props.errorMessage) return
+  const fallback = props.errorMessage.fallback
   return (
     <div>
       <div className="mt-5 text-2xl flex justify-center text-orange-600">
@@ -138,12 +139,12 @@ export default function Error(props: { errorMessage: dc.ErrorMessage }) {
           </div>
         </AccordionDetails>
       </Accordion>
-      {props.errorMessage.fallback ? (
+      {fallback ? (
         <Button
           variant="ghost"
           size="lg"
           onClick={() => {
-            props.errorMessage.fallback()
+            fallback()
           }}
           className={`w-full mt-3! md:mt-4! mb-12! md:mb-0! capitalize! text-[13px]! md:text-sm! font-semibold! py-3.5! md:py-4! bg-accent-foreground! text-accent! ease-in-out transition-transform duration-150 active:scale-[0.97]`}
         >

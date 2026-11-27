@@ -21,7 +21,7 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import Button from '@/ui/Button'
 import { useAccount, useWalletClient, useSwitchChain } from 'wagmi'
 import { types, metadata } from '@/core'
@@ -41,6 +41,7 @@ import { BALANCE_UPDATE_INTERVAL_MS } from '../core/constants'
 
 import { useCollapseStore } from '../store/Store'
 import { useMetaportStore } from '../store/MetaportStore'
+import { useMpc } from './MetaportProvider'
 
 export default function WrappedTokens() {
   const { data: walletClient } = useWalletClient()
@@ -57,15 +58,13 @@ export default function WrappedTokens() {
 
   const currentStep = useMetaportStore((state) => state.currentStep)
   const chainName1 = useMetaportStore((state) => state.chainName1)
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
   const transferInProgress = useMetaportStore((state) => state.transferInProgress)
 
   const { address } = useAccount()
 
   const expandedWT = useCollapseStore((state) => state.expandedWT)
   const setExpandedWT = useCollapseStore((state) => state.setExpandedWT)
-
-  const [filteredTokens, setFilteredTokens] = useState<types.mp.TokenDataMap>({})
 
   useEffect(() => {
     updateWrappedTokenBalances(address)
@@ -77,16 +76,16 @@ export default function WrappedTokens() {
     }
   }, [updateWrappedTokenBalances, wrappedTokenContracts, address])
 
-  useEffect(() => {
-    setFilteredTokens(
-      Object.keys(wrappedTokenBalances).reduce((acc, key) => {
+  const filteredTokens = useMemo(
+    () =>
+      Object.keys(wrappedTokenBalances).reduce<types.mp.TokenDataMap>((acc, key) => {
         if (wrappedTokenBalances[key] !== 0n) {
           acc[key] = wrappedTokens.erc20[key] ?? wrappedTokens.eth[key]
         }
         return acc
-      }, {})
-    )
-  }, [wrappedTokens, wrappedTokenBalances])
+      }, {}),
+    [wrappedTokens, wrappedTokenBalances]
+  )
 
   useEffect(() => {
     if (Object.keys(filteredTokens).length === 0) {
@@ -96,6 +95,11 @@ export default function WrappedTokens() {
       }
     }
   }, [filteredTokens])
+
+  function handleUnwrapAll() {
+    if (!address || !walletClient) return
+    unwrapAll(address, switchChainAsync, walletClient, filteredTokens)
+  }
 
   const handleChange = (panel: string) => (_: React.SyntheticEvent, isExpanded: boolean) => {
     setExpandedWT(isExpanded ? panel : false)
@@ -134,7 +138,7 @@ export default function WrappedTokens() {
             transfer.
           </p>
           <div className="mt-5">
-            {Object.keys(filteredTokens).map((key, _) => (
+            {Object.keys(filteredTokens).map((key) => (
               <div key={key} className="flex items-center w-full mt-2.5 mb-2.5 pl-5">
                 <div className="flex items-center">
                   <TokenIcon
@@ -172,11 +176,7 @@ export default function WrappedTokens() {
                 Unwrapping...
               </Button>
             ) : (
-              <Button
-                size="md"
-                className="mt-1.5 w-full!"
-                onClick={() => unwrapAll(address, switchChainAsync, walletClient, filteredTokens)}
-              >
+              <Button size="md" className="mt-1.5 w-full!" onClick={handleUnwrapAll}>
                 Unwrap all
               </Button>
             )}

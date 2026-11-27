@@ -52,7 +52,7 @@ export default function Delegate(props: {
   errorMsg: string | undefined
   setErrorMsg: (msg: string | undefined) => void
   className?: string
-  sklPrice: bigint
+  sklPrice: bigint | undefined
 }) {
   const [amount, setAmount] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(false)
@@ -140,7 +140,6 @@ export default function Delegate(props: {
           value="2 months"
           text="Delegation period"
           icon={<Clock size={14} />}
-          color={true ? undefined : 'error'}
         />
         <Tile
           grow
@@ -151,54 +150,49 @@ export default function Delegate(props: {
         />
       </SkStack>
 
-      <Tile
-        text="Delegation flow"
-        className="mb-2.5"
-        icon={<Share2 size={14} />}
-        grow
-        children={<DelegationFlow className="mt-2.5" />}
-      />
+      <Tile text="Delegation flow" className="mb-2.5" icon={<Share2 size={14} />} grow>
+        <DelegationFlow className="mt-2.5" />
+      </Tile>
 
       <SkStack>
         <Tile
           text="Enter amount to stake"
           className={styles.inputAmount}
-          children={
-            <div className="flex items-center 'amountInput'">
-              <div className="grow">
-                <Tooltip
-                  title={
-                    props.sklPrice !== undefined
-                      ? units.displaySklValueUsd(amountWei, props.sklPrice)
-                      : ''
-                  }
-                  arrow
-                >
-                  <TextField
-                    inputRef={(input) => input?.focus()}
-                    type="number"
-                    variant="standard"
-                    placeholder="0.00"
-                    value={amount}
-                    onChange={handleChange}
-                    disabled={loading}
-                    style={{ width: '100%' }}
-                    slotProps={{
-                      htmlInput: {
-                        step: '0.1',
-                        lang: 'en-US',
-                        className: 'text-foreground! text-2xl p-2!'
-                      }
-                    }}
-                  />
-                </Tooltip>
-              </div>
-              <div className="text-foreground text-[28px] font-bold mr-2.5">SKL</div>
-            </div>
-          }
           icon={<ArrowDown size={17} />}
           grow
-        />
+        >
+          <div className="flex items-center 'amountInput'">
+            <div className="grow">
+              <Tooltip
+                title={
+                  props.sklPrice !== undefined
+                    ? units.displaySklValueUsd(amountWei, props.sklPrice)
+                    : ''
+                }
+                arrow
+              >
+                <TextField
+                  inputRef={(input) => input?.focus()}
+                  type="number"
+                  variant="standard"
+                  placeholder="0.00"
+                  value={amount}
+                  onChange={handleChange}
+                  disabled={loading}
+                  style={{ width: '100%' }}
+                  slotProps={{
+                    htmlInput: {
+                      step: '0.1',
+                      lang: 'en-US',
+                      className: 'text-foreground! text-2xl p-2!'
+                    }
+                  }}
+                />
+              </Tooltip>
+            </div>
+            <div className="text-foreground text-[28px] font-bold mr-2.5">SKL</div>
+          </div>
+        </Tile>
         <Tile
           disabled={info.allowedToDelegate === 0n}
           value={units.displayBalance(info.allowedToDelegate!, 'SKL')}
@@ -210,7 +204,6 @@ export default function Delegate(props: {
           }
           text="Available to stake"
           icon={<TokenIcon tokenSymbol="skl" size="xs" />}
-          color={true ? undefined : 'error'}
           childrenRi={
             <div className="items-center flex">
               <Button

@@ -21,15 +21,15 @@
  * @copyright SKALE Labs 2022-Present
  */
 
-import { Position } from '../../dataclasses/Position'
-
 export type PaletteMode = 'light' | 'dark'
 
 export interface Theme {
   mode: PaletteMode | string
   primary?: string
   background?: string
-  position?: Position
   zIndex?: number
   vibrant?: boolean
 }
+
+/** Theme with all defaults applied, as returned by getWidgetTheme. */
+export type ResolvedTheme = Theme & Required<Pick<Theme, 'primary' | 'background' | 'zIndex'>>

@@ -45,16 +45,12 @@ export function maxBigInt(a: bigint, b: bigint): bigint {
   return a > b ? a : b
 }
 
-export function minBigInt(a: bigint, b: bigint): bigint {
-  return a < b ? a : b
-}
-
 export function shortAddress(address: types.AddressType | undefined): string {
   if (!address) return ''
   return `${address.slice(0, 4)}...${address.slice(-2)}`
 }
 
-export function shortAmount(value: string): string {
+function shortAmount(value: string): string {
   const [integerPart, decimalPart] = value.split('.')
   if (!decimalPart || decimalPart.length <= 5) return value
   return `${integerPart}.${decimalPart.slice(0, 2)}...${decimalPart.slice(-3)}`
@@ -66,28 +62,8 @@ export function shortBalance(balance: bigint | undefined, decimals?: number): st
   return shortAmount(formatUnits(balance, decimals ?? 18))
 }
 
-export function getRandom(list: Array<any>) {
-  return list[Math.floor(Math.random() * list.length)]
-}
-
-export async function sleep(ms: number): Promise<any> {
+async function sleep(ms: number): Promise<any> {
   return await new Promise((resolve) => setTimeout(resolve, ms))
-}
-
-export function sortObjectByKeys(obj: { [key: string]: any }): { [key: string]: any } {
-  const sortedKeys = Object.keys(obj).sort()
-  const sortedObject: { [key: string]: any } = {}
-
-  for (const key of sortedKeys) {
-    sortedObject[key] = obj[key]
-  }
-
-  return sortedObject
-}
-
-export function roundDown(num: number, decimals: number = constants.ROUNDING_DECIMALS): number {
-  decimals = decimals || 0
-  return Math.floor(num * Math.pow(10, decimals)) / Math.pow(10, decimals)
 }
 
 export function roundUp(num: number, decimals: number = constants.ROUNDING_DECIMALS): number {
@@ -138,4 +114,18 @@ export async function getBlockWithRetry<TBlock extends { timestamp: number }>(
 
 export function schainNameToHash(schainName: string): string {
   return keccak256(toUtf8Bytes(schainName))
+}
+
+/** Fields commonly present on errors thrown by ethers, viem and wallet providers. */
+export interface ErrorLike {
+  message?: string
+  code?: string | number
+  fault?: string
+  shortMessage?: string
+  info?: { error?: { data?: { message?: string } } }
+}
+
+/** Narrows a caught `unknown` to an object whose error fields can be read safely. */
+export function toErrorLike(err: unknown): ErrorLike {
+  return typeof err === 'object' && err !== null ? (err as ErrorLike) : {}
 }

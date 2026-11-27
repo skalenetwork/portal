@@ -58,6 +58,7 @@ export default function Validators(props: {
     <div className={gridCols}>
       {validators.map((validator: types.st.IValidator) => (
         <ValidatorCard
+          key={validator.id}
           validator={validator}
           validatorId={props.validatorId}
           setValidatorId={props.setValidatorId}

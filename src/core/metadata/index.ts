@@ -20,7 +20,11 @@
  * @copyright SKALE Labs 2025-Present
  */
 
+import { type SkaleNetwork } from '../types'
 import faucetJson from './faucet.json'
-export const FAUCET_DATA = faucetJson
+
+export type FaucetChainData = { address: string; func: string }
+export const FAUCET_DATA: Partial<Record<SkaleNetwork, Record<string, FaucetChainData> | null>> =
+  faucetJson
 
 export * from './chain'

@@ -53,8 +53,12 @@ export default function StakeAmount(props: {
   getMainnetSigner: () => Promise<Signer>
 }) {
   const { id, delType } = useParams()
-  const validatorId = Number(id) ?? -1
-  const delegationType = Number(delType) ?? types.st.DelegationType.REGULAR
+  const parsedId = Number(id)
+  const validatorId = Number.isNaN(parsedId) ? -1 : parsedId
+  const parsedDelType = Number(delType)
+  const delegationType = Number.isNaN(parsedDelType)
+    ? types.st.DelegationType.REGULAR
+    : parsedDelType
 
   const [currentValidator, setCurrentValidator] = useState<types.st.IValidator | undefined>(
     undefined

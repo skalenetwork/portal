@@ -28,7 +28,7 @@ import * as MAINNET_CHAIN_LOGOS from '../meta/logos'
 import * as VALIDATOR_LOGOS from '../assets/validators'
 
 export const DASHBOARD_URL = 'https://app.geckoboard.com/v5/dashboards/LISYTRBEVGCVGL57/inception'
-export const DUNE_SKALE_URL = 'https://dune.com/projects/SKALE'
+const DUNE_SKALE_URL = 'https://dune.com/projects/SKALE'
 
 export const BRIDGE_PAGES = [
   '/bridge',
@@ -56,7 +56,9 @@ export const STATS_API: { [key in types.SkaleNetwork]: string | null } = {
   mainnet: 'https://stats.explorer.mainnet.skalenodes.com/v2/stats/',
   testnet: null,
   legacy: null,
-  regression: null
+  regression: null,
+  base: null,
+  'base-sepolia-testnet': null
 }
 
 export const MAX_APPS_DEFAULT = 12
@@ -66,9 +68,6 @@ export const OFFCHAIN_APP = '__offchain'
 
 export const SUBMIT_PROJECT_URL =
   'https://github.com/skalenetwork/skale-network/issues/new?assignees=dmytrotkk&labels=metadata&projects=&template=app_submission.yml&title=App+Metadata+Submission'
-
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost/api'
-export const LIKES_REFRESH_INTERVAL = 20000
 
 export const SKALE_SOCIAL_LINKS = {
   x: 'https://twitter.com/skalenetwork',

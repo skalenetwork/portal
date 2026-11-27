@@ -22,7 +22,7 @@
  */
 
 import { useMemo } from 'react'
-import { useUIStore, Tile } from '@/bridge'
+import { Tile } from '@/bridge'
 import { type types, units } from '@/core'
 
 import { calculateDelegationTotals } from '@/lib/delegation/delegations'
@@ -32,7 +32,7 @@ import { CheckCheck, CircleCheckBig, Inbox, TrendingUp } from 'lucide-react'
 
 interface DelegationTotalsProps {
   delegations: types.st.IDelegation[] | null
-  sklPrice: bigint
+  sklPrice: bigint | undefined
   className?: string
 }
 
@@ -45,7 +45,6 @@ const DelegationTotals: React.FC<DelegationTotalsProps> = ({
     () => (delegations ? calculateDelegationTotals(delegations) : null),
     [delegations]
   )
-  const theme = useUIStore((state) => state.theme)
   const getTileText = (status: string, count?: number) => `${status}${count ? ` (${count})` : ''}`
 
   return (

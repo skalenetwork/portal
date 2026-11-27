@@ -44,7 +44,7 @@ export default function Reward(props: {
   customRewardAddress: types.AddressType | undefined
   setCustomRewardAddress: (customRewardAddress: types.AddressType | undefined) => void
   unstakeAllBtn?: React.ReactNode
-  sklPrice: bigint
+  sklPrice: bigint | undefined
 }) {
   const validator = getValidatorById(props.validators, props.delegationsToValidator.validatorId)
   const rewardsAmount = units.displayBalance(props.delegationsToValidator.rewards, 'SKL')

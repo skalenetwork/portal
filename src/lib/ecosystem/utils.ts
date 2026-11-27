@@ -48,7 +48,7 @@ export const getSelectedCategoriesCount = (checkedItems: string[]): number => {
 }
 
 export const filterCategories = (searchTerm: string) => {
-  return Object.entries(sortCategories(categories)).filter(([_, data]) => {
+  return Object.entries(sortCategories(categories)).filter(([, data]) => {
     const categoryMatch = data.name.toLowerCase().includes(searchTerm.toLowerCase())
     const subcategoryMatch =
       typeof data.subcategories === 'object' &&

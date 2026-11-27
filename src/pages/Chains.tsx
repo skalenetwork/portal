@@ -21,7 +21,7 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 
 import { type MetaportCore } from '@/bridge'
 import { type types, constants } from '@/core'
@@ -43,14 +43,12 @@ export default function Chains(props: {
   mpc: MetaportCore
   chainsMeta: types.ChainsMetadataMap
 }) {
-  const [_, setIntervalId] = useState<NodeJS.Timeout>()
-
   const network = props.mpc.config.skaleNetwork
 
   useEffect(() => {
     props.loadData()
     const intervalId = setInterval(props.loadData, 10000)
-    setIntervalId(intervalId)
+    return () => clearInterval(intervalId)
   }, [])
 
   const appChains = props.schains.filter(

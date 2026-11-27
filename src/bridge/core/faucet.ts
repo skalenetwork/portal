@@ -25,22 +25,20 @@ import { type types, constants, FAUCET_DATA } from '@/core'
 import SkalePowMiner from './miner'
 import MetaportCore from './metaport'
 
+function faucetData(chainName: string, skaleNetwork: types.SkaleNetwork) {
+  return FAUCET_DATA[skaleNetwork]?.[chainName]
+}
+
 function getAddress(chainName: string, skaleNetwork: types.SkaleNetwork) {
-  if (!isFaucetAvailable(chainName, skaleNetwork)) return constants.ZERO_ADDRESS
-  const faucet: { [x: string]: { [x: string]: string } } = FAUCET_DATA[skaleNetwork]
-  return faucet[chainName].address
+  return faucetData(chainName, skaleNetwork)?.address ?? constants.ZERO_ADDRESS
 }
 
 function getFunc(chainName: string, skaleNetwork: types.SkaleNetwork) {
-  if (!isFaucetAvailable(chainName, skaleNetwork)) return constants.ZERO_FUNCSIG_FAUCET
-  const faucet: { [x: string]: { [x: string]: string } } = FAUCET_DATA[skaleNetwork]
-  return faucet[chainName].func
+  return faucetData(chainName, skaleNetwork)?.func ?? constants.ZERO_FUNCSIG_FAUCET
 }
 
 export function isFaucetAvailable(chainName: string, skaleNetwork: types.SkaleNetwork) {
-  if (!FAUCET_DATA[skaleNetwork]) return false
-  const keys = Object.keys(FAUCET_DATA[skaleNetwork])
-  return keys.includes(chainName)
+  return faucetData(chainName, skaleNetwork) !== undefined
 }
 
 function getFuncData(chainName: string, address: string, skaleNetwork: types.SkaleNetwork) {

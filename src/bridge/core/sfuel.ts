@@ -23,7 +23,7 @@
 
 import { Logger, type ILogObj } from 'tslog'
 import { Provider } from 'ethers'
-import { type types, constants } from '@/core'
+import { type types, constants, helper } from '@/core'
 
 import MetaportCore from './metaport'
 import { isFaucetAvailable, getSFuel } from './faucet'
@@ -32,8 +32,9 @@ import { DEFAULT_MIN_SFUEL_WEI } from '../core/constants'
 const log = new Logger<ILogObj>({ name: 'metaport:core:sfuel' })
 
 export interface StationData {
-  balance: bigint
-  ok: boolean
+  // undefined when the balance could not be fetched
+  balance: bigint | undefined
+  ok: boolean | undefined
 }
 
 export interface StationPowRes {
@@ -42,15 +43,12 @@ export interface StationPowRes {
 }
 
 export class Station {
-  endpoint: string
   provider: Provider
 
   constructor(
     public chainName: string,
     public mpc: MetaportCore
   ) {
-    this.chainName = chainName
-    this.mpc = mpc
     this.provider = mpc.provider(chainName)
   }
 
@@ -59,8 +57,7 @@ export class Station {
       const balance = await this.provider.getBalance(address)
       return { balance, ok: balance >= DEFAULT_MIN_SFUEL_WEI }
     } catch (e) {
-      log.info(`ERROR: getSFuelData for ${this.chainName} failed!`)
-      log.info(e)
+      log.info(`ERROR: getSFuelData for ${this.chainName} failed!`, e)
       return { balance: undefined, ok: undefined }
     }
   }
@@ -83,9 +80,8 @@ export class Station {
       await getSFuel(this.chainName, address, this.mpc)
       return { ok: true, message: 'PoW finished successfully' }
     } catch (e) {
-      log.info('ERROR: PoW failed!')
-      log.info(e)
-      return { ok: false, message: e.message }
+      log.info('ERROR: PoW failed!', e)
+      return { ok: false, message: helper.toErrorLike(e).message ?? 'PoW failed' }
     }
   }
 }

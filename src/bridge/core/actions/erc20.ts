@@ -36,7 +36,9 @@ const log = new Logger<ILogObj>({ name: 'metaport:core:actions:erc20' })
 export class TransferERC20S2S extends Action {
   async execute() {
     this.updateState('init')
-    const erc20S = await this.sChain1.erc20()
+    const sChain1 = this.getSChain1()
+    const sChain2 = this.getSChain2()
+    const erc20S = await sChain1.erc20()
     const erc20SAddress = (await erc20S.getAddress()) as types.AddressType
     const checkResAllowance = await checkERC20Allowance(
       this.address,
@@ -46,13 +48,13 @@ export class TransferERC20S2S extends Action {
       this.sourceToken
     )
     const sChain = await this.connectedSChain(
-      this.sChain1.provider,
-      this.token.wrapper(this.chainName2) ? dc.CustomAbiTokenType.erc20wrap : null,
-      this.token.wrapper(this.chainName2) ? this.chainName2 : null
+      sChain1.provider,
+      this.token.wrapper(this.chainName2) ? dc.CustomAbiTokenType.erc20wrap : undefined,
+      this.token.wrapper(this.chainName2) ? this.chainName2 : undefined
     )
     const amountWei = units.toWei(this.amount, this.token.meta.decimals)
 
-    const erc20SConnected = (await sChain.erc20()).connect(this.sChain1.signer) as Contract
+    const erc20SConnected = (await sChain.erc20()).connect(sChain1.signer ?? null) as Contract
     if (!checkResAllowance.res) {
       this.updateState('approve')
 
@@ -62,10 +64,7 @@ export class TransferERC20S2S extends Action {
         erc20SAddress,
         amountWei
       )
-      const txBlock = await helper.getBlockWithRetry(
-        sChain.provider,
-        approveTx.response.blockNumber
-      )
+      const txBlock = await helper.getBlockWithRetry(sChain.provider, approveTx.receipt.blockNumber)
       this.updateState('approveDone', approveTx.response.hash, txBlock.timestamp)
       log.info('ApproveERC20S:execute - tx completed: %O', approveTx)
     }
@@ -81,23 +80,23 @@ export class TransferERC20S2S extends Action {
     const isDestinationSFuel = tokenConnection.wrapsSFuel && tokenConnection.clone // TODO!
 
     if (isDestinationSFuel) {
-      balanceOnDestination = await this.sChain2.provider.getBalance(this.address)
+      balanceOnDestination = await sChain2.provider.getBalance(this.address)
     } else {
-      balanceOnDestination = await this.sChain2.getERC20Balance(this.destToken, this.address)
+      balanceOnDestination = await sChain2.getERC20Balance(this.getDestToken(), this.address)
     }
 
     const tx = await sendTransaction(
       sChain.signer,
       erc20SConnected.transferToSchainERC20,
-      [this.chainName2, this.originAddress, amountWei, { address: this.address }],
+      [this.chainName2, this.getOriginAddress(), amountWei, { address: this.address }],
       `${this.chainName1}:erc20:transferToSchainERC20`
     )
-    const block = await helper.getBlockWithRetry(sChain.provider, tx.response.blockNumber)
+    const block = await helper.getBlockWithRetry(sChain.provider, tx.receipt.blockNumber)
     this.updateState('transferDone', tx.response.hash, block.timestamp)
     if (isDestinationSFuel) {
-      await this.sChain2.waitETHBalanceChange(this.address, balanceOnDestination)
+      await sChain2.waitETHBalanceChange(this.address, balanceOnDestination)
     } else {
-      await this.sChain2.waitERC20BalanceChange(this.destToken, this.address, balanceOnDestination)
+      await sChain2.waitERC20BalanceChange(this.getDestToken(), this.address, balanceOnDestination)
     }
     this.updateState('received')
   }
@@ -120,14 +119,18 @@ export class TransferERC20S2S extends Action {
 export class WrapERC20S extends Action {
   async execute() {
     this.updateState('init')
+    const sChain1 = this.getSChain1()
+    const wrapperAddress = this.token.wrapper(this.chainName2)
+    if (!wrapperAddress)
+      throw new Error(`No wrapper for ${this.token.keyname} on ${this.chainName2}`)
     const checkResAllowance = await checkERC20Allowance(
       this.address,
-      this.token.connections[this.chainName2].wrapper,
+      wrapperAddress,
       this.amount,
       this.token,
       this.unwrappedToken
     )
-    const sChain = await this.connectedSChain(this.sChain1.provider)
+    const sChain = await this.connectedSChain(sChain1.provider)
     const wrapperToken = this.mpc.tokenContract(
       this.chainName1,
       this.token.keyname,
@@ -136,6 +139,7 @@ export class WrapERC20S extends Action {
       dc.CustomAbiTokenType.erc20wrap,
       this.chainName2
     )
+    if (!wrapperToken) throw new Error(`No wrapper token contract for ${this.token.keyname}`)
     sChain.addToken(this.token.type, `wrap_${this.token.keyname}`, wrapperToken)
     const amountWei = units.toWei(this.amount, this.token.meta.decimals)
     if (!checkResAllowance.res) {
@@ -143,12 +147,12 @@ export class WrapERC20S extends Action {
       const approveTx = await sChain.approve(
         this.token.type,
         this.token.keyname,
-        this.token.wrapper(this.chainName2) as types.AddressType,
+        wrapperAddress,
         amountWei
       )
       const txBlock = await helper.getBlockWithRetry(
-        this.sChain1.provider,
-        approveTx.response.blockNumber
+        sChain1.provider,
+        approveTx.receipt.blockNumber
       )
       this.updateState('approveWrapDone', approveTx.response.hash, txBlock.timestamp)
     }
@@ -161,7 +165,7 @@ export class WrapERC20S extends Action {
       amountWei
     )
 
-    const block = await helper.getBlockWithRetry(this.sChain1.provider, tx.response.blockNumber)
+    const block = await helper.getBlockWithRetry(sChain1.provider, tx.receipt.blockNumber)
     this.updateState('wrapDone', tx.response.hash, block.timestamp)
   }
 
@@ -182,7 +186,7 @@ export class WrapERC20S extends Action {
 
 export class UnWrapERC20 extends Action {
   async execute() {
-    const sChain = await this.connectedSChain(this.sChain1.provider)
+    const sChain = await this.connectedSChain(this.getSChain1().provider)
     this.updateState('unwrap')
     const tokenContract = this.mpc.tokenContract(
       this.chainName1,
@@ -192,20 +196,21 @@ export class UnWrapERC20 extends Action {
       dc.CustomAbiTokenType.erc20wrap,
       findFirstWrapperChainName(this.token)
     )
+    if (!tokenContract) throw new Error(`No wrapper token contract for ${this.token.keyname}`)
     sChain.addToken(this.token.type, this.token.keyname, tokenContract)
     const amountWei = await tokenContract.balanceOf(this.address)
     const tx = await sChain.unwrap(this.token.type, this.token.keyname, this.address, amountWei)
-    const block = await helper.getBlockWithRetry(sChain.provider, tx.response.blockNumber)
+    const block = await helper.getBlockWithRetry(sChain.provider, tx.receipt.blockNumber)
     this.updateState('unwrapDone', tx.response.hash, block.timestamp)
   }
 
-  async preAction() { }
+  async preAction() {}
 }
 
 export class UnWrapERC20S extends Action {
   async execute() {
     const sChain = await this.connectedSChain(
-      this.sChain2.provider,
+      this.getSChain2().provider,
       dc.CustomAbiTokenType.erc20wrap,
       this.chainName1,
       this.chainName2
@@ -216,13 +221,13 @@ export class UnWrapERC20S extends Action {
     const tx = await sChain.unwrap(this.token.type, this.token.keyname, this.address, amountWei)
 
     log.info('UnWrapERC20S:execute - tx completed %O', tx)
-    const block = await helper.getBlockWithRetry(sChain.provider, tx.response.blockNumber)
+    const block = await helper.getBlockWithRetry(sChain.provider, tx.receipt.blockNumber)
     this.updateState('unwrapDone', tx.response.hash, block.timestamp)
   }
 
   async preAction() {
     log.info('preAction: UnWrapERC20S')
-    const tokenContract = this.sChain1.tokens[this.token.type][this.token.keyname]
+    const tokenContract = this.getSChain1().tokens[this.token.type][this.token.keyname]
     const checkResBalance = await checkERC20Balance(
       this.address,
       this.amount,
@@ -239,8 +244,11 @@ export class UnWrapERC20S extends Action {
 export class TransferERC20M2S extends Action {
   async execute() {
     this.updateState('init')
+    const mainnetChain = this.getMainnet()
+    const sChain2 = this.getSChain2()
+    const destToken = this.getDestToken()
 
-    const erc20M = await this.mainnet.erc20()
+    const erc20M = await mainnetChain.erc20()
     const erc20MAddress = (await erc20M.getAddress()) as types.AddressType
 
     // check approve + approve
@@ -253,7 +261,7 @@ export class TransferERC20M2S extends Action {
     )
     const amountWei = units.toWei(this.amount, this.token.meta.decimals)
 
-    const mainnet = await this.connectedMainnet(this.mainnet.provider)
+    const mainnet = await this.connectedMainnet(mainnetChain.provider)
     const erc20MConnected = await mainnet.erc20()
     if (!checkResAllowance.res) {
       this.updateState('approve')
@@ -267,12 +275,12 @@ export class TransferERC20M2S extends Action {
 
       const txBlock = await helper.getBlockWithRetry(
         mainnet.provider,
-        approveTx.response.blockNumber
+        approveTx.receipt.blockNumber
       )
       this.updateState('approveDone', approveTx.response.hash, txBlock.timestamp)
     }
     this.updateState('transfer')
-    const balanceOnDestination = await this.sChain2.getERC20Balance(this.destToken, this.address)
+    const balanceOnDestination = await sChain2.getERC20Balance(destToken, this.address)
 
     const tx = await sendTransaction(
       mainnet.signer,
@@ -281,10 +289,10 @@ export class TransferERC20M2S extends Action {
       `${this.chainName1}:erc20:depositERC20`
     )
 
-    const block = await helper.getBlockWithRetry(mainnet.provider, tx.response.blockNumber)
+    const block = await helper.getBlockWithRetry(mainnet.provider, tx.receipt.blockNumber)
     this.updateState('transferDone', tx.response.hash, block.timestamp)
     log.info('TransferERC20M2S:execute - tx completed %O', tx)
-    await this.sChain2.waitERC20BalanceChange(this.destToken, this.address, balanceOnDestination)
+    await sChain2.waitERC20BalanceChange(destToken, this.address, balanceOnDestination)
     this.updateState('received')
     log.info('TransferERC20M2S:execute - tokens received on destination chain')
   }
@@ -307,8 +315,11 @@ export class TransferERC20M2S extends Action {
 export class TransferERC20S2M extends Action {
   async execute() {
     this.updateState('init')
+    const sChain1 = this.getSChain1()
+    const mainnetChain = this.getMainnet()
+    const destToken = this.getDestToken()
 
-    const communityLocker = await this.sChain1.communityLocker()
+    const communityLocker = await sChain1.communityLocker()
     const isActive = await communityLocker.activeUsers(this.address)
     log.info('TransferERC20S2M: bridge balance check', {
       address: this.address,
@@ -319,7 +330,7 @@ export class TransferERC20S2M extends Action {
       throw new Error('Wallet is not active on the SKALE chain. Please top up your bridge balance.')
     }
 
-    const erc20S = await this.sChain1.erc20()
+    const erc20S = await sChain1.erc20()
     const erc20SAddress = (await erc20S.getAddress()) as types.AddressType
 
     const checkResAllowance = await checkERC20Allowance(
@@ -330,7 +341,7 @@ export class TransferERC20S2M extends Action {
       this.sourceToken
     )
     const amountWei = units.toWei(this.amount, this.token.meta.decimals)
-    const sChain = await this.connectedSChain(this.sChain1.provider)
+    const sChain = await this.connectedSChain(sChain1.provider)
     const erc20SConnected = await sChain.erc20()
     if (!checkResAllowance.res) {
       this.updateState('approve')
@@ -340,27 +351,24 @@ export class TransferERC20S2M extends Action {
         erc20SAddress,
         amountWei
       )
-      const txBlock = await helper.getBlockWithRetry(
-        sChain.provider,
-        approveTx.response.blockNumber
-      )
+      const txBlock = await helper.getBlockWithRetry(sChain.provider, approveTx.receipt.blockNumber)
       this.updateState('approveDone', approveTx.response.hash, txBlock.timestamp)
       log.info('ApproveERC20S:execute - tx completed: %O', approveTx)
     }
     this.updateState('transfer')
-    const balanceOnDestination = await this.mainnet.getERC20Balance(this.destToken, this.address)
+    const balanceOnDestination = await mainnetChain.getERC20Balance(destToken, this.address)
 
     const tx = await sendTransaction(
       sChain.signer,
       erc20SConnected.exitToMainERC20,
-      [this.originAddress, amountWei, { address: this.address }],
+      [this.getOriginAddress(), amountWei, { address: this.address }],
       `${this.chainName1}:erc20:exitToMainERC20`
     )
 
-    const block = await helper.getBlockWithRetry(sChain.provider, tx.response.blockNumber)
+    const block = await helper.getBlockWithRetry(sChain.provider, tx.receipt.blockNumber)
     this.updateState('transferDone', tx.response.hash, block.timestamp)
     log.info('TransferERC20S2M:execute - tx completed %O', tx)
-    await this.mainnet.waitERC20BalanceChange(this.destToken, this.address, balanceOnDestination)
+    await mainnetChain.waitERC20BalanceChange(destToken, this.address, balanceOnDestination)
     this.updateState('received')
     log.info('TransferERC20S2M:execute - tokens received on destination chain')
   }

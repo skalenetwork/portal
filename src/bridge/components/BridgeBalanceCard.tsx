@@ -39,6 +39,7 @@ import { styles } from '../core/css'
 
 import { useBridgeBalanceStore } from '../store/BridgeBalanceStore'
 import { useMetaportStore } from '../store/MetaportStore'
+import { useMpc } from './MetaportProvider'
 import SkPaper from './SkPaper'
 import ChainIcon from './ChainIcon'
 import Tile from './Tile'
@@ -73,7 +74,7 @@ export default function BridgeBalanceCard(props: {
   const setLoading = useBridgeBalanceStore((state) => state.setLoading)
   const updateChain = useBridgeBalanceStore((state) => state.updateChain)
 
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
   const setErrorMessage = useMetaportStore((state) => state.setErrorMessage)
 
   const { mode } = useThemeMode()
@@ -126,6 +127,7 @@ export default function BridgeBalanceCard(props: {
   }
 
   function withdrawCP() {
+    if (!walletClient || !address || !cpData || cpData.balance === null) return
     withdraw(
       mpc,
       walletClient,
@@ -143,6 +145,7 @@ export default function BridgeBalanceCard(props: {
   }
 
   async function rechargeCP() {
+    if (!walletClient || !address) return
     await recharge(
       mpc,
       walletClient,
@@ -220,32 +223,31 @@ export default function BridgeBalanceCard(props: {
         grow
         text="Top up amount"
         className={`mt-2.5 ${styles.inputAmount} ${mode === 'light' && styles.inputAmountLight}`}
-        children={
-          <div className="flex items-center mt-1 -m-2">
-            <div className="bg-card/80 p-2 rounded-lg pl-4 grow">
-              <div className="flex items-center amountInput [&_input]:text-2xl!">
-                <div className="grow">
-                  <TextField
-                    type="number"
-                    variant="standard"
-                    placeholder="0.00"
-                    value={amount}
-                    onChange={handleAmountChange}
-                    disabled={!!loading}
-                    style={{ width: '100%' }}
-                    slotProps={{
-                      htmlInput: { step: '0.1', lang: 'en-US' }
-                    }}
-                  />
-                </div>
+        icon={<Coins size={14} />}
+      >
+        <div className="flex items-center mt-1 -m-2">
+          <div className="bg-card/80 p-2 rounded-lg pl-4 grow">
+            <div className="flex items-center amountInput [&_input]:text-2xl!">
+              <div className="grow">
+                <TextField
+                  type="number"
+                  variant="standard"
+                  placeholder="0.00"
+                  value={amount}
+                  onChange={handleAmountChange}
+                  disabled={!!loading}
+                  style={{ width: '100%' }}
+                  slotProps={{
+                    htmlInput: { step: '0.1', lang: 'en-US' }
+                  }}
+                />
               </div>
             </div>
-            <TokenIcon tokenSymbol="eth" className="ml-2.5" />
-            <div className="text-xl font-bold text-foreground ml-1.5 mr-2.5">ETH</div>
           </div>
-        }
-        icon={<Coins size={14} />}
-      />
+          <TokenIcon tokenSymbol="eth" className="ml-2.5" />
+          <div className="text-xl font-bold text-foreground ml-1.5 mr-2.5">ETH</div>
+        </div>
+      </Tile>
       <div className="flex gap-2.5 mt-2.5">
         <Button
           variant="contained"

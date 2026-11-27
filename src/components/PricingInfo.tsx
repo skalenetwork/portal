@@ -21,7 +21,7 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { Calendar, ClockFading, Gem } from 'lucide-react'
+import { Calendar, ClockFading } from 'lucide-react'
 
 import { constants, units, type types, helper } from '@/core'
 import { TokenIcon, Tile } from '@/bridge'

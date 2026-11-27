@@ -29,7 +29,7 @@ import { useAccount } from 'wagmi'
 import {
   BridgeBalanceCard,
   SkPaper,
-  useMetaportStore,
+  useMpc,
   useBridgeBalanceStore,
   getBridgeBalanceChains
 } from '@/bridge'
@@ -40,7 +40,7 @@ import ConnectWallet from '../components/ConnectWallet'
 
 export default function BridgeBalance() {
   const { address } = useAccount()
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
   const initChains = useBridgeBalanceStore((state) => state.initChains)
 
   const chainNames = useMemo(() => getBridgeBalanceChains(mpc.config), [mpc.config])

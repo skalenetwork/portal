@@ -25,11 +25,11 @@ import { type types, endpoints, constants } from '@/core'
 
 import { isExtChain, getExtChain } from './network'
 
-function getMainnetExplorerUrl(skaleNetwork: string) {
+function getMainnetExplorerUrl(skaleNetwork: types.SkaleNetwork) {
   return endpoints.MAINNET_EXPLORER_URLS[skaleNetwork]
 }
 
-function getSChainExplorerUrl(skaleNetwork: string) {
+function getSChainExplorerUrl(skaleNetwork: types.SkaleNetwork) {
   return endpoints.BASE_EXPLORER_URLS[skaleNetwork]
 }
 
@@ -110,25 +110,4 @@ export function getTotalAppCounters(
     }
   }
   return totalCounters
-}
-
-export function getTopAppsByTransactions(
-  metrics: types.IMetricsChainMap,
-  topN: number
-): Array<types.IAppId> {
-  let appsWithCounters = []
-  for (let chain in metrics) {
-    for (let app in metrics[chain].apps_counters) {
-      let counters = getTotalAppCounters(metrics[chain].apps_counters[app])
-      if (counters !== null) {
-        appsWithCounters.push({
-          app,
-          chain,
-          totalTransactions: Number(counters.transactions_count)
-        })
-      }
-    }
-  }
-  appsWithCounters.sort((a, b) => b.totalTransactions - a.totalTransactions)
-  return appsWithCounters.slice(0, topN)
 }

@@ -21,8 +21,8 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { id, toBeHex, toQuantity } from 'ethers'
-import { type types } from '@/core'
+import { toQuantity } from 'ethers'
+import { networks, type types } from '@/core'
 
 export function formatSChains(schainsData: types.ISChainData[]): types.ISChain[] {
   return schainsData.map((schainData) => formatSChain(schainData.schain))
@@ -81,12 +81,10 @@ export function getFsUrl(proxyUrl: string, schainName: string, prefix: string): 
 }
 
 export function getChainId(schainName: string): string {
-  return toQuantity(toBeHex(id(schainName).substring(0, 15)))
+  return toQuantity(networks.schainChainId(schainName))
 }
 
-export function getChainIdInt(schainName: string): number {
-  return parseInt(getChainId(schainName), 16)
-}
+export const getChainIdInt = networks.schainChainId
 
 export function getAllocationTypeName(allocationType: number): string {
   switch (allocationType) {

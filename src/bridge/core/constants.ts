@@ -39,7 +39,6 @@ export const DEFAULT_MIN_SFUEL_WEI = 21000000000000n
 export const DEFAULT_ERROR_MSG = 'Ooops... Something went wrong...'
 export const TRANSFER_ERROR_MSG = 'Error during the transfer'
 
-export const DEFAULT_MP_MARGIN = '20pt'
 export const DEFAULT_MP_Z_INDEX = 99000
 
 export const SFUEL_TEXT = {
@@ -72,5 +71,3 @@ export const ETH_RESERVE_AMOUNT: { [key in types.SkaleNetwork]: number } = {
   'base-sepolia-testnet': 0.000005,
   base: 0.000005
 }
-
-export const SUCCESS_EMOJIS = ['🎉', '👌', '✅', '🙌', '🎊']

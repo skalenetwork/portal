@@ -81,7 +81,7 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
   const [token, setToken] = useState<string | undefined>(undefined)
   const [amount, setAmount] = useState<bigint>(DEFAULT_CREDITS_AMOUNT)
   const [chainBalance, setChainBalance] = useState<bigint | undefined>(undefined)
-  const [selectedSourceId, setSelectedSourceId] = useState<string | undefined>(sources[0]?.id)
+  const [chosenSourceId, setSelectedSourceId] = useState<string | undefined>(sources[0]?.id)
 
   const { address, chainId } = useAccount()
   const { data: walletClient } = useWalletClient({ chainId })
@@ -92,9 +92,7 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
   const shortAlias = metadata.getChainShortAlias(chainsMeta, schain.name)
   const tokensMeta = mpc.config.tokens
 
-  useEffect(() => {
-    if (!selectedSourceId && sources[0]) setSelectedSourceId(sources[0].id)
-  }, [sources, selectedSourceId])
+  const selectedSourceId = chosenSourceId ?? sources[0]?.id
 
   const selectedSource = useMemo(
     () => sources.find((s) => s.id === selectedSourceId),
@@ -125,17 +123,14 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
     loadChainBalance()
   }, [mpc, schain.name, address])
 
-  useEffect(() => {
-    const tokens = sourceTokens
-    const currentAddress = token ? tokens[token]?.address : undefined
-    const currentValid = currentAddress !== undefined && tokenPrices[currentAddress] !== undefined
-    if (currentValid) return
-
-    const match = Object.entries(tokens).find(
+  const currentTokenAddress = token ? sourceTokens[token]?.address : undefined
+  if (currentTokenAddress === undefined || tokenPrices[currentTokenAddress] === undefined) {
+    const match = Object.entries(sourceTokens).find(
       ([, tokenData]) => tokenData.address && tokenPrices[tokenData.address] !== undefined
     )
-    setToken(match ? match[0] : undefined)
-  }, [sourceTokens, tokenPrices, token])
+    const nextToken = match ? match[0] : undefined
+    if (nextToken !== token) setToken(nextToken)
+  }
 
   function getPricePerCreditWei(): bigint {
     if (!token || !sourceTokens[token]?.address) return 0n

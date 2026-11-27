@@ -25,7 +25,7 @@ import { Logger, type ILogObj } from 'tslog'
 import { UseSwitchChainReturnType } from 'wagmi'
 import { WalletClient } from 'viem'
 import { Contract, Provider, type Signer } from 'ethers'
-import { dc, type types, units, helper } from '@/core'
+import { constants, dc, type types, units, helper } from '@/core'
 
 import MetaportCore, { createTokenData } from '../metaport'
 import { externalEvents } from '../events'
@@ -35,6 +35,9 @@ import { walletClientToSigner } from '../ethers'
 import { MainnetChain, SChain } from '../contracts'
 
 const log = new Logger<ILogObj>({ name: 'metaport:core:actions' })
+
+export type SwitchChain = UseSwitchChainReturnType['switchChainAsync']
+export type SetAmountErrorMessage = (amountErrorMessage: string | null | undefined) => void
 
 export type ActionConstructor = (new (...args: ConstructorParameters<typeof Action>) => Action) & {
   create: typeof Action.create
@@ -60,21 +63,19 @@ export abstract class Action {
   tokenId: number
   token: dc.TokenData
 
-  walletClient: WalletClient
+  // null when the action is created only for pre-checks (no wallet interaction)
+  walletClient: WalletClient | null
 
-  sourceToken: Contract
-  destToken: Contract
-  unwrappedToken: Contract | undefined
+  sourceToken?: Contract
+  destToken?: Contract
+  unwrappedToken?: Contract
 
-  originAddress: string
+  originAddress?: string
 
-  activeStep: number
-  setActiveStep: React.Dispatch<React.SetStateAction<number>>
-
-  setAmountErrorMessage: React.Dispatch<React.SetStateAction<string>>
+  setAmountErrorMessage: SetAmountErrorMessage
   setBtnText: (btnText: string) => void
 
-  _switchChain: UseSwitchChainReturnType['switchChainAsync']
+  _switchChain: SwitchChain | null
 
   constructor(
     mpc: MetaportCore,
@@ -84,10 +85,10 @@ export abstract class Action {
     amount: string,
     tokenId: number,
     token: dc.TokenData,
-    setAmountErrorMessage: (amountErrorMessage: string) => void,
+    setAmountErrorMessage: SetAmountErrorMessage,
     setBtnText: (btnText: string) => void,
-    switchChain: UseSwitchChainReturnType['switchChainAsync'],
-    walletClient: WalletClient
+    switchChain: SwitchChain | null,
+    walletClient: WalletClient | null
   ) {
     this.mpc = mpc
     this.chainName1 = chainName1
@@ -111,10 +112,10 @@ export abstract class Action {
       amount: string,
       tokenId: number,
       token: dc.TokenData,
-      setAmountErrorMessage: (amountErrorMessage: string) => void,
+      setAmountErrorMessage: SetAmountErrorMessage,
       setBtnText: (btnText: string) => void,
-      switchChain: UseSwitchChainReturnType['switchChainAsync'],
-      walletClient: WalletClient
+      switchChain: SwitchChain | null,
+      walletClient: WalletClient | null
     ) => T,
     mpc: MetaportCore,
     chainName1: string,
@@ -123,10 +124,10 @@ export abstract class Action {
     amount: string,
     tokenId: number,
     token: dc.TokenData,
-    setAmountErrorMessage: (amountErrorMessage: string) => void,
+    setAmountErrorMessage: SetAmountErrorMessage,
     setBtnText: (btnText: string) => void,
-    switchChain: UseSwitchChainReturnType['switchChainAsync'],
-    walletClient: WalletClient
+    switchChain: SwitchChain | null,
+    walletClient: WalletClient | null
   ): Promise<T> {
     const instance = new this(
       mpc,
@@ -146,23 +147,22 @@ export abstract class Action {
   }
 
   protected async initialize(): Promise<void> {
+    let provider1: Provider
+    let provider2: Provider
     if (helper.isMainnet(this.chainName1)) {
       this.mainnet = await this.mpc.mainnet()
+      provider1 = this.mainnet.provider
     } else {
       this.sChain1 = await this.mpc.schain(this.chainName1)
+      provider1 = this.sChain1.provider
     }
     if (helper.isMainnet(this.chainName2)) {
       this.mainnet = await this.mpc.mainnet()
+      provider2 = this.mainnet.provider
     } else {
       this.sChain2 = await this.mpc.schain(this.chainName2)
+      provider2 = this.sChain2.provider
     }
-
-    const provider1 = helper.isMainnet(this.chainName1)
-      ? this.mainnet.provider
-      : this.sChain1.provider
-    const provider2 = helper.isMainnet(this.chainName2)
-      ? this.mainnet.provider
-      : this.sChain2.provider
 
     if (this.chainName2) {
       this.sourceToken = this.mpc.tokenContract(
@@ -213,6 +213,37 @@ export abstract class Action {
     }
   }
 
+  // Accessors for state that initialize() sets only for the chains/tokens this action involves.
+  // They throw if an action uses a chain or token it was not set up for.
+  protected getMainnet(): MainnetChain {
+    return this.required(this.mainnet, 'mainnet')
+  }
+
+  protected getSChain1(): SChain {
+    return this.required(this.sChain1, 'sChain1')
+  }
+
+  protected getSChain2(): SChain {
+    return this.required(this.sChain2, 'sChain2')
+  }
+
+  protected getSourceToken(): Contract {
+    return this.required(this.sourceToken, 'sourceToken')
+  }
+
+  protected getDestToken(): Contract {
+    return this.required(this.destToken, 'destToken')
+  }
+
+  protected getOriginAddress(): string {
+    return this.required(this.originAddress, 'originAddress')
+  }
+
+  private required<T>(value: T | undefined, name: string): T {
+    if (value === undefined) throw new Error(`${this.constructor.name}: ${name} is not available`)
+    return value
+  }
+
   updateState(currentState: types.mp.ActionState, transactionHash?: string, timestamp?: number) {
     log.info(`actionStateUpd: ${this.constructor.name} - ${currentState} - ${this.token.keyname} \
 - ${this.chainName1} -> ${this.chainName2}`)
@@ -237,14 +268,13 @@ export abstract class Action {
   async connectedMainnet(
     provider: Provider,
     customAbiTokenType?: dc.CustomAbiTokenType,
-    destChainName?: string,
-    chainName?: string
+    destChainName?: string
   ): Promise<MainnetChain> {
     return (await this._getConnectedChain(
       provider,
       customAbiTokenType,
       destChainName,
-      chainName
+      constants.MAINNET_CHAIN_NAME
     )) as MainnetChain
   }
 
@@ -263,14 +293,22 @@ export abstract class Action {
   }
 
   async signer(provider: Provider, chainName?: string): Promise<Signer> {
+    const { walletClient, switchChain } = this.walletAccess()
     this.updateState('switch')
     await enforceNetwork(
-      this.walletClient,
-      this._switchChain,
+      walletClient,
+      switchChain,
       this.mpc.config.skaleNetwork,
       chainName ?? this.chainName1
     )
-    return walletClientToSigner(this.walletClient)
+    return walletClientToSigner(walletClient)
+  }
+
+  walletAccess(): { walletClient: WalletClient; switchChain: SwitchChain } {
+    if (!this.walletClient || !this._switchChain) {
+      throw new Error(`${this.constructor.name}: wallet is not connected`)
+    }
+    return { walletClient: this.walletClient, switchChain: this._switchChain }
   }
 
   async _getConnectedChain(
@@ -279,14 +317,15 @@ export abstract class Action {
     destChainName?: string,
     chainName?: string
   ): Promise<MainnetChain | SChain> {
+    const { walletClient, switchChain } = this.walletAccess()
     this.updateState('switch')
     const updChainId = await enforceNetwork(
-      this.walletClient,
-      this._switchChain,
+      walletClient,
+      switchChain,
       this.mpc.config.skaleNetwork,
       chainName ?? this.chainName1
     )
-    const signer = walletClientToSigner(this.walletClient)
+    const signer = walletClientToSigner(walletClient)
 
     let chain: MainnetChain | SChain
     if (isMainnetChainId(updChainId, this.mpc.config.skaleNetwork)) {
@@ -303,7 +342,8 @@ export abstract class Action {
       customAbiTokenType,
       destChainName
     )
-    await chain.addToken(this.token.type, this.token.keyname, tokenContract)
+    // native tokens (e.g. ETH on mainnet) have no token contract
+    if (tokenContract) chain.addToken(this.token.type, this.token.keyname, tokenContract)
     return chain
   }
 }

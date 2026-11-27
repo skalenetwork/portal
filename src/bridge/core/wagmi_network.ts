@@ -25,7 +25,6 @@ import { Chain } from 'wagmi/chains'
 import { types, metadata, endpoints, networks } from '@/core'
 
 import { getExplorerUrl } from './explorer'
-import { getChainId } from './chain_id'
 import { CHAINS_META } from './metadata'
 import { isExtChain, getExtChain, extChainRpcUrl } from './network'
 
@@ -40,7 +39,7 @@ export function constructWagmiChain(network: types.SkaleNetwork, chainName: stri
   const chainsMeta = CHAINS_META[network]
   const explorerUrl = getExplorerUrl(chainsMeta[chainName], network, chainName)
   const name = metadata.getAlias(network, chainsMeta, chainName)
-  const chainId = getChainId(chainName)
+  const chainId = networks.schainChainId(chainName)
   return {
     id: chainId,
     name: name,

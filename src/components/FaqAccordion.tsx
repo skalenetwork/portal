@@ -38,6 +38,7 @@ export default function FaqAccordion() {
     <SkPaper gray className="mt-5 mb-5">
       {FAQ.map((question: any, index: number) => (
         <AccordionSection
+          key={index}
           handleChange={handleChange}
           expanded={expanded}
           panel={`panel${index}`}

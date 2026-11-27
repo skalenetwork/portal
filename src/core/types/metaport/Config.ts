@@ -25,8 +25,6 @@ import { TokenConnectionsMap, TokenMetadataMap, Theme } from '.'
 import { SkaleNetwork } from '../../types'
 
 export interface Config {
-  openOnLoad?: boolean
-  openButton?: boolean
   autoLookup?: boolean
 
   skaleNetwork: SkaleNetwork

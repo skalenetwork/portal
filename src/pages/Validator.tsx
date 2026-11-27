@@ -101,9 +101,10 @@ export default function Validator(props: {
 
   const remainingItems = Math.max(0, sortedDelegations.length - visibleItems)
 
-  useEffect(() => {
+  const handleSortChange = (newSortBy: SortType) => {
+    setSortBy(newSortBy)
     setVisibleItems(ITEMS_PER_PAGE)
-  }, [sortBy])
+  }
 
   const handleShowMore = () => {
     setVisibleItems((prevVisible) => prevVisible + ITEMS_PER_PAGE)
@@ -247,7 +248,7 @@ export default function Validator(props: {
                 icon={<Rows3 size={17} />}
                 className="grow"
               />
-              <SortToggle onChange={setSortBy} className="mr-1.25" />
+              <SortToggle onChange={handleSortChange} className="mr-1.25" />
             </div>
             {renderDelegationsContent()}
           </div>

@@ -23,46 +23,50 @@
 
 import { Contract } from 'ethers'
 import { WalletClient } from 'viem'
-import { UseSwitchChainReturnType } from 'wagmi'
 import { dc, types } from '@/core'
 
 import MetaportCore from '../core/metaport'
+import { type SetAmountErrorMessage, type SwitchChain } from '../core/actions/action'
 import { MainnetChain, SChain } from '../core/contracts'
 import { type QuoteIntentResponse } from '../core/trails'
 import { type MesonQuote, type MesonSwapStatus } from '../core/meson'
 
 export interface MetaportState {
-  ima1: MainnetChain | SChain
+  ima1: MainnetChain | SChain | null
   setIma1: (ima: MainnetChain | SChain) => void
 
-  ima2: MainnetChain | SChain
+  ima2: MainnetChain | SChain | null
   setIma2: (ima: MainnetChain | SChain) => void
 
   _imaCache: Record<string, MainnetChain | SChain>
 
-  mpc: MetaportCore
+  mpc: MetaportCore | null
   setMpc: (mpc: MetaportCore) => void
 
   amount: string
-  setAmount: (amount: string, address: `0x${string}`) => void
+  setAmount: (amount: string, address: types.AddressType | undefined) => void
 
   tokenId: number
   setTokenId: (tokenId: number) => void
 
   execute: (
-    address: string,
-    switchChain: UseSwitchChainReturnType['switchChainAsync'],
+    address: types.AddressType,
+    switchChain: SwitchChain,
     walletClient: WalletClient
   ) => void
 
   unwrapAll: (
-    address: string,
-    switchChain: UseSwitchChainReturnType['switchChainAsync'],
+    address: types.AddressType,
+    switchChain: SwitchChain,
     walletClient: WalletClient,
     tokens: types.mp.TokenDataMap
   ) => void
 
-  check: (amount: string, address: `0x${string}`, options?: { silent?: boolean }) => void
+  check: (
+    amount: string,
+    address: types.AddressType | undefined,
+    options?: { silent?: boolean }
+  ) => void
 
   currentStep: number
   setCurrentStep: (currentStep: number) => void
@@ -79,11 +83,11 @@ export interface MetaportState {
 
   addressChanged: () => void
 
-  appName1: string
-  appName2: string
+  appName1: string | null
+  appName2: string | null
 
-  setAppName1: (name: string) => void
-  setAppName2: (name: string) => void
+  setAppName1: (name: string | null) => void
+  setAppName2: (name: string | null) => void
 
   destChains: string[]
 
@@ -94,22 +98,22 @@ export interface MetaportState {
 
   tokenContracts: types.mp.TokenContractsMap
   tokenBalances: types.mp.TokenBalancesMap
-  updateTokenBalances: (address: string) => Promise<void>
+  updateTokenBalances: (address: types.AddressType | undefined) => Promise<void>
 
   wrappedTokens: types.mp.TokenDataTypesMap
   wrappedTokenContracts: types.mp.TokenContractsMap
   wrappedTokenBalances: types.mp.TokenBalancesMap
-  updateWrappedTokenBalances: (address: string) => Promise<void>
+  updateWrappedTokenBalances: (address: types.AddressType | undefined) => Promise<void>
 
-  destTokenContract: Contract
-  destTokenBalance: bigint
-  updateDestTokenBalance: (address: string) => Promise<void>
+  destTokenContract: Contract | null
+  destTokenBalance: bigint | null
+  updateDestTokenBalance: (address: types.AddressType | undefined) => Promise<void>
 
-  amountErrorMessage: string
-  setAmountErrorMessage: (amountErrorMessage: string) => void
+  amountErrorMessage: string | null
+  setAmountErrorMessage: SetAmountErrorMessage
 
-  errorMessage: dc.ErrorMessage
-  setErrorMessage: (errorMessage: dc.ErrorMessage) => void
+  errorMessage: dc.ErrorMessage | null
+  setErrorMessage: (errorMessage: dc.ErrorMessage | null) => void
 
   loading: boolean
   setLoading: (loading: boolean) => void
@@ -117,7 +121,7 @@ export interface MetaportState {
   transferInProgress: boolean
   setTransferInProgress: (loading: boolean) => void
 
-  btnText: string
+  btnText: string | null
   setBtnText: (btnText: string) => void
 
   transactionsHistory: types.mp.TransactionHistory[]

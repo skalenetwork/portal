@@ -23,7 +23,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import Button from '@/ui/Button'
 import { Container, Stack, Tab, Tabs } from '@mui/material'
-import { useSearchParams } from 'react-router-dom'
 
 import { type types } from '@/core'
 import { type MetaportCore } from '@/bridge'
@@ -55,7 +54,6 @@ export default function Ecosystem(props: {
   metrics: types.IMetrics | null
   loadData: () => Promise<void>
 }) {
-  const [searchParams] = useSearchParams()
   const {
     getCheckedItemsFromUrl,
     setCheckedItemsInUrl,
@@ -66,44 +64,30 @@ export default function Ecosystem(props: {
   } = useUrlParams()
   const { allApps, newApps, trendingApps, featuredApps } = useApps(props.chainsMeta, props.metrics)
 
-  const [checkedItems, setCheckedItems] = useState<string[]>([])
-  const [filteredApps, setFilteredApps] = useState<types.AppWithChainAndName[]>([])
-  const [searchTerm, setSearchTerm] = useState('')
-  const [activeTab, setActiveTab] = useState(0)
-  const [loaded, setLoaded] = useState<boolean>(false)
+  const [checkedItems, setCheckedItems] = useState<string[]>(getCheckedItemsFromUrl)
+  const [searchTerm, setSearchTerm] = useState(getSearchTermFromUrl)
+  const activeTab = getTabIndexFromUrl()
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     props.loadData()
-    const initialCheckedItems = getCheckedItemsFromUrl()
-    setCheckedItems(initialCheckedItems)
-    const initialTabIndex = getTabIndexFromUrl()
-    setActiveTab(initialTabIndex)
-    const initialSearchTerm = getSearchTermFromUrl()
-    setSearchTerm(initialSearchTerm)
   }, [])
 
-  useEffect(() => {
-    const currentTabIndex = getTabIndexFromUrl()
-    setActiveTab(currentTabIndex)
-  }, [searchParams, getTabIndexFromUrl])
-
-  useEffect(() => {
-    const filtered = filterAppsBySearchTerm(
-      props.mpc.config.skaleNetwork,
-      filterAppsByCategory(allApps, checkedItems),
-      searchTerm,
-      props.chainsMeta
-    )
-    setFilteredApps(filtered)
-    setLoaded(true)
-  }, [allApps, checkedItems, searchTerm, props.chainsMeta])
+  const filteredApps = useMemo(
+    () =>
+      filterAppsBySearchTerm(
+        props.mpc.config.skaleNetwork,
+        filterAppsByCategory(allApps, checkedItems),
+        searchTerm,
+        props.chainsMeta
+      ),
+    [props.mpc.config.skaleNetwork, allApps, checkedItems, searchTerm, props.chainsMeta]
+  )
   const handleSetCheckedItems = (newCheckedItems: string[]) => {
     setCheckedItems(newCheckedItems)
     setCheckedItemsInUrl(newCheckedItems)
   }
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
-    setActiveTab(newValue)
     setTabIndexInUrl(newValue)
   }
   const handleSetSearchTerm = (value: React.SetStateAction<string>) => {
@@ -237,7 +221,6 @@ export default function Ecosystem(props: {
                 skaleNetwork={props.mpc.config.skaleNetwork}
                 chainsMeta={props.chainsMeta}
                 newApps={newApps}
-                loaded={loaded}
                 trendingApps={trendingApps}
                 featuredApps={featuredApps}
               />

@@ -42,7 +42,7 @@ export async function checkEthBalance( // TODO: optimize balance checks
   try {
     units.toWei(amount, tokenData.meta.decimals)
   } catch (err) {
-    if (err.fault && err.fault === 'underflow') {
+    if (helper.toErrorLike(err).fault === 'underflow') {
       checkRes.msg = 'The amount is too small'
     } else {
       checkRes.msg = 'Incorrect amount'
@@ -67,7 +67,7 @@ export async function checkEthBalance( // TODO: optimize balance checks
     }
     return checkRes
   } catch (err) {
-    log.info(err)
+    log.info('check failed', err)
     checkRes.msg = 'Something went wrong, check developer console'
     return checkRes
   }
@@ -77,14 +77,14 @@ export async function checkERC20Balance(
   address: string,
   amount: string,
   tokenData: dc.TokenData,
-  tokenContract: Contract
+  tokenContract: Contract | undefined
 ): Promise<types.mp.CheckRes> {
   const checkRes: types.mp.CheckRes = { res: false }
   if (!amount || Number(amount) === 0) return checkRes
   try {
     units.toWei(amount, tokenData.meta.decimals)
   } catch (err) {
-    if (err.fault && err.fault === 'underflow') {
+    if (helper.toErrorLike(err).fault === 'underflow') {
       checkRes.msg = 'The amount is too small'
     } else {
       checkRes.msg = 'Incorrect amount'
@@ -92,6 +92,7 @@ export async function checkERC20Balance(
     return checkRes
   }
   try {
+    if (!tokenContract) throw new Error('token contract is not available')
     const balance = await tokenContract.balanceOf(address)
     log.info(`address: ${address}, balanceWei: ${balance}, amount: ${amount}`)
     const balanceEther = units.fromWei(balance, tokenData.meta.decimals)
@@ -102,7 +103,7 @@ export async function checkERC20Balance(
     }
     return checkRes
   } catch (err) {
-    log.info(err)
+    log.info('check failed', err)
     checkRes.msg = 'Something went wrong, check developer console'
     return checkRes
   }
@@ -113,78 +114,20 @@ export async function checkERC20Allowance(
   approvalAddress: string,
   amount: string,
   tokenData: dc.TokenData,
-  tokenContract: Contract
+  tokenContract: Contract | undefined
 ): Promise<types.mp.CheckRes> {
   const checkRes: types.mp.CheckRes = { res: false }
   if (!amount || Number(amount) === 0) return checkRes
   try {
+    if (!tokenContract) throw new Error('token contract is not available')
     const allowance = await tokenContract.allowance(address, approvalAddress)
     const allowanceEther = units.fromWei(allowance, tokenData.meta.decimals)
     log.info(`allowanceEther: ${allowanceEther}, amount: ${amount}`)
     checkRes.res = Number(allowanceEther) >= Number(amount)
     return checkRes
   } catch (err) {
-    log.info(err)
+    log.info('check failed', err)
     checkRes.msg = 'Something went wrong, check developer console'
     return checkRes
   }
-}
-
-export async function checkERC721(
-  address: string,
-  approvalAddress: string,
-  tokenId: number,
-  tokenContract: Contract
-): Promise<types.mp.CheckRes> {
-  let approvedAddress: string
-  const checkRes: types.mp.CheckRes = { res: true, approved: false }
-  if (!tokenId) return checkRes
-  try {
-    approvedAddress = await tokenContract.getApproved(tokenId)
-    log.info(`approvedAddress: ${approvedAddress}, address: ${address}`)
-  } catch (err) {
-    log.info(err)
-    checkRes.msg = 'tokenId does not exist, try again'
-    return checkRes
-  }
-  try {
-    const currentOwner = await tokenContract.ownerOf(tokenId)
-    log.info(`currentOwner: ${currentOwner}, address: ${address}`)
-    if (!helper.addressesEqual(currentOwner, address)) {
-      checkRes.msg = 'This account is not an owner of this tokenId'
-      return checkRes
-    }
-  } catch (err) {
-    log.info(err)
-    checkRes.msg = 'Something went wrong, check developer console'
-    return checkRes
-  }
-  checkRes.approved = helper.addressesEqual(approvedAddress, approvalAddress)
-  return checkRes
-}
-
-export async function checkERC1155(
-  address: string,
-  approvalAddress: string,
-  tokenId: number,
-  amount: string,
-  tokenData: dc.TokenData,
-  tokenContract: Contract
-): Promise<types.mp.CheckRes> {
-  const checkRes: types.mp.CheckRes = { res: true, approved: false }
-  if (!tokenId || !amount) return checkRes
-
-  try {
-    const balance = await tokenContract.balanceOf(address, tokenId)
-    log.info(`address: ${address}, balanceEther: ${balance}, amount: ${amount}`)
-    if (Number(amount) > Number(balance)) {
-      checkRes.msg = `Current balance: ${balance} ${tokenData.meta.symbol}`
-    }
-    checkRes.approved = await tokenContract.isApprovedForAll(address, approvalAddress)
-  } catch (err) {
-    log.info(err)
-    checkRes.msg = 'Something went wrong, check developer console'
-    return checkRes
-  }
-  return checkRes
 }

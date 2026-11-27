@@ -4,8 +4,6 @@ import nebulaConnections from './nebula'
 
 export const METAPORT_CONFIG: types.mp.Config = {
   skaleNetwork: 'legacy',
-  openOnLoad: true,
-  openButton: true,
   mainnetEndpoint: 'https://ethereum-hoodi-rpc.publicnode.com',
   chains: [
     'mainnet',
@@ -49,14 +47,13 @@ export const METAPORT_CONFIG: types.mp.Config = {
       }
     },
     'spanish-smug-auva': {
-      erc20: {
-      }
-    },
+      erc20: {}
+    }
   },
   theme: {
     mode: 'dark',
     vibrant: false,
     primary: '#93B8EC',
-    background: '#000000',
-  },
+    background: '#000000'
+  }
 }

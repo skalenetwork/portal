@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * @file WidgetUI.ts
+ * @file SkConnect.tsx
  * @copyright SKALE Labs 2023-Present
  */
 

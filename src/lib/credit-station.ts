@@ -51,7 +51,7 @@ export function getCreditStationSources(
   return contracts.CREDIT_STATION_SOURCES[network] ?? []
 }
 
-export async function ensureGasBalance(signer: JsonRpcSigner): Promise<void> {
+async function ensureGasBalance(signer: JsonRpcSigner): Promise<void> {
   const balance = await signer.provider.getBalance(signer.address)
   if (balance === 0n) {
     throw new Error('Insufficient ETH balance to pay for gas fees')
@@ -81,7 +81,7 @@ export async function initAllLedgerContracts(
   const results = await Promise.all(
     schains.map(async (schain) => [schain.name, await getLedgerContract(mpc, schain.name)])
   )
-  return Object.fromEntries(results.filter(([_, contract]) => contract !== undefined))
+  return Object.fromEntries(results.filter(([, contract]) => contract !== undefined))
 }
 
 function getLedgerContractAddress(
@@ -91,13 +91,11 @@ function getLedgerContractAddress(
   return contracts.CREDIT_STATION_LEDGER_CONTRACTS[network][schainName]
 }
 
-const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000'
-
 function isValidAddress(address: string | undefined): boolean {
-  return address !== undefined && address !== ZERO_ADDRESS
+  return address !== undefined && address !== constants.ZERO_ADDRESS
 }
 
-export async function getCreditStationForSource(
+async function getCreditStationForSource(
   mpc: MetaportCore,
   source: contracts.CreditStationSource
 ): Promise<Contract | undefined> {
@@ -129,7 +127,7 @@ export async function initAllCreditStations(
   )
 }
 
-export async function getLedgerContract(
+async function getLedgerContract(
   mpc: MetaportCore,
   schainName: string
 ): Promise<Contract | undefined> {
@@ -141,7 +139,7 @@ export async function getLedgerContract(
   return (await instance.getContract('Ledger')) as Contract
 }
 
-export interface TokenInfo {
+interface TokenInfo {
   symbol?: string
   name?: string
   decimals?: number
@@ -154,7 +152,7 @@ const ERC20_METADATA_ABI = [
 ]
 const tokenInfoCache: Record<string, Promise<TokenInfo>> = {}
 
-export async function getTokenInfo(
+async function getTokenInfo(
   mpc: MetaportCore,
   chainName: string,
   tokenAddress: string
@@ -192,7 +190,7 @@ export async function getTokenSymbol(
   return (await getTokenInfo(mpc, chainName, tokenAddress)).symbol
 }
 
-export async function getTokenPrices(
+async function getTokenPrices(
   creditStation: Contract | undefined
 ): Promise<Record<string, bigint> | undefined> {
   if (!creditStation) return
@@ -344,7 +342,7 @@ async function fillTimestamps(payments: Payment[], creditStation: Contract): Pro
   }
 }
 
-export async function getPaymentsByAddress(
+async function getPaymentsByAddress(
   creditStation: Contract | undefined,
   sourceId: string,
   address: string,
@@ -366,13 +364,12 @@ async function getPaymentIfExists(
     const rawPayment = await creditStation.getPaymentInfo(paymentId)
     return toPayment(paymentId, sourceId, rawPayment, schains)
   } catch (error: any) {
-    // PaymentIdDoesNotExist — ids below the deployment offset
-    if (error?.code === 'CALL_EXCEPTION') return null
+    if (error?.revert?.name === 'PaymentIdDoesNotExist') return null
     throw error
   }
 }
 
-export async function getAllPayments(
+async function getAllPayments(
   creditStation: Contract | undefined,
   sourceId: string,
   schains: types.ISChain[]

@@ -21,7 +21,7 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { type ReactElement, useState, useEffect } from 'react'
+import { type ReactElement, useState } from 'react'
 import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
@@ -50,9 +50,11 @@ export default function Message(props: {
   const closable = props.closable ?? true
   const gray = props.gray ?? true
 
-  useEffect(() => {
+  const [prevMessage, setPrevMessage] = useState({ text: props.text, type: props.type })
+  if (prevMessage.text !== props.text || prevMessage.type !== props.type) {
+    setPrevMessage({ text: props.text, type: props.type })
     setShow(true)
-  }, [props.text, props.type])
+  }
 
   const handleClose = () => {
     setShow(false)

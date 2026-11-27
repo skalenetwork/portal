@@ -73,7 +73,7 @@ export abstract class StepMetadata {
     public type: ActionType,
     public from: string,
     public to: string
-  ) { }
+  ) {}
 }
 
 export class TransferStepMetadata extends StepMetadata {

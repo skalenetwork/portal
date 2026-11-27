@@ -61,6 +61,11 @@ function resolveChainId(chainName: string, skaleNetwork: types.SkaleNetwork): nu
   return NETWORK_MAINNET_CHAINS[skaleNetwork].id
 }
 
+function requireAddress(address: string | undefined, what: string): string {
+  if (!address) throw new Error(`No ${what} address configured`)
+  return address
+}
+
 function resolveDestTokenAddress(
   config: types.mp.Config,
   chainName: string,
@@ -68,7 +73,10 @@ function resolveDestTokenAddress(
   tokenType: string
 ): string {
   const destChainName = isExtChain(chainName) ? chainName : 'mainnet'
-  return config.connections[destChainName][tokenType][tokenKeyname].address
+  return requireAddress(
+    config.connections[destChainName][tokenType][tokenKeyname].address,
+    `${tokenKeyname} token on ${destChainName}`
+  )
 }
 
 async function sendTrailsDeposit(
@@ -77,21 +85,18 @@ async function sendTrailsDeposit(
   chainName: string,
   depositTx: { to: string; data: string; value: bigint }
 ): Promise<Hash> {
+  const { walletClient, switchChain } = action.walletAccess()
+  if (!walletClient.account) throw new Error('Wallet client has no account')
   action.updateState('switch')
-  await enforceNetwork(
-    action.walletClient,
-    action._switchChain,
-    action.mpc.config.skaleNetwork,
-    chainName
-  )
+  await enforceNetwork(walletClient, switchChain, action.mpc.config.skaleNetwork, chainName)
   action.updateState('trailsDeposit')
-  return action.walletClient.sendTransaction({
-    account: action.walletClient.account!,
+  return walletClient.sendTransaction({
+    account: walletClient.account,
     chain: null,
     to: depositTx.to as Hex,
     data: depositTx.data as Hex,
     value: depositTx.value
-  } as unknown as Parameters<typeof action.walletClient.sendTransaction>[0])
+  } as unknown as Parameters<typeof walletClient.sendTransaction>[0])
 }
 
 export class TransferTrailsExt2M extends Action {
@@ -112,8 +117,9 @@ export class TransferTrailsExt2M extends Action {
 
     const depositTx = quote.intent.depositTransaction
 
-    const txHash = await sendTrailsDeposit(this, this.sChain1!.provider, this.chainName1, depositTx)
-    await this.sChain1!.provider.waitForTransaction(txHash, 1)
+    const sChain1 = this.getSChain1()
+    const txHash = await sendTrailsDeposit(this, sChain1.provider, this.chainName1, depositTx)
+    await sChain1.provider.waitForTransaction(txHash, 1)
 
     this.updateState('trailsExecuting')
     await executeIntent(intentId, txHash)
@@ -142,18 +148,18 @@ export class TransferTrailsExt2M extends Action {
     const originChainId = resolveChainId(this.chainName1, this.mpc.config.skaleNetwork)
     const destinationChainId = resolveChainId(this.chainName2, this.mpc.config.skaleNetwork)
     const amountWei = units.toWei(this.amount, this.token.meta.decimals)
-    const destTokenAddress = resolveDestTokenAddress(
-      this.mpc.config,
-      this.chainName2,
-      this.token.keyname,
-      this.token.type
-    )
 
     try {
+      const destTokenAddress = resolveDestTokenAddress(
+        this.mpc.config,
+        this.chainName2,
+        this.token.keyname,
+        this.token.type
+      )
       this.trailsQuote = await quoteIntent({
         ownerAddress: this.address,
         originChainId,
-        originTokenAddress: this.token.address,
+        originTokenAddress: requireAddress(this.token.address, `${this.token.keyname} token`),
         originTokenAmount: amountWei,
         destinationChainId,
         destinationTokenAddress: destTokenAddress
@@ -185,10 +191,13 @@ export class TransferTrailsExt2S extends Action {
 
     const depositTx = quote.intent.depositTransaction
 
-    const balanceOnDestination = await this.sChain2.getERC20Balance(this.destToken, this.address)
+    const sChain1 = this.getSChain1()
+    const sChain2 = this.getSChain2()
+    const destToken = this.getDestToken()
+    const balanceOnDestination = await sChain2.getERC20Balance(destToken, this.address)
 
-    const txHash = await sendTrailsDeposit(this, this.sChain1!.provider, this.chainName1, depositTx)
-    await this.sChain1!.provider.waitForTransaction(txHash, 1)
+    const txHash = await sendTrailsDeposit(this, sChain1.provider, this.chainName1, depositTx)
+    await sChain1.provider.waitForTransaction(txHash, 1)
 
     this.updateState('trailsExecuting')
     await executeIntent(intentId, txHash)
@@ -196,7 +205,7 @@ export class TransferTrailsExt2S extends Action {
     this.updateState('trailsWaiting')
     await waitReceipt(intentId)
 
-    await this.sChain2.waitERC20BalanceChange(this.destToken, this.address, balanceOnDestination)
+    await sChain2.waitERC20BalanceChange(destToken, this.address, balanceOnDestination)
     this.setTrailsImaCompleted?.()
 
     this.updateState('received')
@@ -251,7 +260,7 @@ export class TransferTrailsExt2S extends Action {
       this.trailsQuote = await quoteIntent({
         ownerAddress: this.address,
         originChainId,
-        originTokenAddress: this.token.address,
+        originTokenAddress: requireAddress(this.token.address, `${this.token.keyname} token`),
         originTokenAmount: amountWei,
         destinationChainId: mainnetChainId,
         destinationTokenAddress: mainnetTokenAddress,
@@ -297,8 +306,9 @@ export class TransferTrailsM2Ext extends Action {
 
     const depositTx = quote.intent.depositTransaction
 
-    const txHash = await sendTrailsDeposit(this, this.mainnet.provider, 'mainnet', depositTx)
-    await this.mainnet.provider.waitForTransaction(txHash, 1)
+    const mainnet = this.getMainnet()
+    const txHash = await sendTrailsDeposit(this, mainnet.provider, 'mainnet', depositTx)
+    await mainnet.provider.waitForTransaction(txHash, 1)
 
     this.updateState('trailsExecuting')
     await executeIntent(intentId, txHash)
@@ -321,16 +331,20 @@ export class TransferTrailsM2Ext extends Action {
     const originChainId = NETWORK_MAINNET_CHAINS[this.mpc.config.skaleNetwork].id
     const destinationChainId = getExtChain(this.chainName2).id
     const amountWei = units.toWei(this.amount, this.token.meta.decimals)
-    const destTokenAddress = resolveDestTokenAddress(
-      this.mpc.config,
-      this.chainName2,
-      this.token.keyname,
-      this.token.type
-    )
-    const mainnetTokenAddress =
-      this.mpc.config.connections['mainnet'][this.token.type][this.token.keyname].address
 
     try {
+      const destTokenAddress = resolveDestTokenAddress(
+        this.mpc.config,
+        this.chainName2,
+        this.token.keyname,
+        this.token.type
+      )
+      const mainnetTokenAddress = resolveDestTokenAddress(
+        this.mpc.config,
+        'mainnet',
+        this.token.keyname,
+        this.token.type
+      )
       this.trailsQuote = await quoteIntent({
         ownerAddress: this.address,
         originChainId,

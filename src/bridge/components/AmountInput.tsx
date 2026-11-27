@@ -24,7 +24,7 @@
 import React from 'react'
 import Button from '@/ui/Button'
 import { useAccount } from 'wagmi'
-import { dc, units } from '@/core'
+import { constants, dc, units } from '@/core'
 
 import TextField from '@mui/material/TextField'
 
@@ -32,6 +32,7 @@ import { ETH_RESERVE_AMOUNT } from '../core/constants'
 
 import TokenList from './TokenList'
 import { useMetaportStore } from '../store/MetaportStore'
+import { useMpc } from './MetaportProvider'
 import { useCollapseStore } from '../store/Store'
 import { styles } from '../core/css'
 import { useThemeMode } from './ThemeProvider'
@@ -48,9 +49,9 @@ export default function AmountInput() {
 
   const tokenBalances = useMetaportStore((state) => state.tokenBalances)
   const token = useMetaportStore((state) => state.token)
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
 
-  const maxAmount = tokenBalances[token?.keyname]
+  const maxAmount = token ? tokenBalances[token.keyname] : undefined
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (parseFloat(event.target.value) < 0) {
@@ -68,11 +69,12 @@ export default function AmountInput() {
   }
 
   const setMaxAmount = () => {
+    if (!token || maxAmount === undefined) return
     let maxAmountWei: bigint = maxAmount
     if (token.type === dc.TokenType.eth) {
       const reserveAmountEth = units.toWei(
         ETH_RESERVE_AMOUNT[mpc.config.skaleNetwork].toString(),
-        token.meta.decimals
+        token.meta.decimals ?? constants.DEFAULT_ERC20_DECIMALS
       )
       maxAmountWei = maxAmount - reserveAmountEth
     }

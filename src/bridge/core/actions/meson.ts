@@ -60,7 +60,7 @@ export class TransferMesonExt2S extends Action {
 
     const testnet = isTestnet(this.mpc.config.skaleNetwork)
 
-    const signer = await this.signer(this.sChain1!.provider, this.chainName1)
+    const signer = await this.signer(this.getSChain1().provider, this.chainName1)
 
     this.updateState('mesonQuoting')
     const encodeResp = await encodeSwap(
@@ -76,7 +76,7 @@ export class TransferMesonExt2S extends Action {
     if (tx) {
       this.updateState('mesonApproving')
       await approveMesonIfNeeded(
-        this.sourceToken,
+        this.getSourceToken(),
         signer,
         tx.to,
         quote.amount,
@@ -87,7 +87,7 @@ export class TransferMesonExt2S extends Action {
     this.updateState('mesonSigning')
     const hexEthHeader = utf8ToHex('\x19Ethereum Signed Message:\n52')
     const msg = signingRequest.message.replace(hexEthHeader, '')
-    const signature = await this.walletClient.request({
+    const signature = await this.walletAccess().walletClient.request({
       method: 'personal_sign',
       params: [msg as `0x${string}`, this.address as `0x${string}`]
     })
@@ -159,7 +159,7 @@ export class TransferMesonS2Ext extends Action {
 
     const testnet = isTestnet(this.mpc.config.skaleNetwork)
 
-    const signer = await this.signer(this.sChain1!.provider, this.chainName1)
+    const signer = await this.signer(this.getSChain1().provider, this.chainName1)
 
     this.updateState('mesonQuoting')
     const encodeResp = await encodeSwap(
@@ -175,7 +175,7 @@ export class TransferMesonS2Ext extends Action {
     if (tx) {
       this.updateState('mesonApproving')
       await approveMesonIfNeeded(
-        this.sourceToken,
+        this.getSourceToken(),
         signer,
         tx.to,
         quote.amount,
@@ -186,7 +186,7 @@ export class TransferMesonS2Ext extends Action {
     this.updateState('mesonSigning')
     const hexEthHeader = utf8ToHex('\x19Ethereum Signed Message:\n52')
     const msg = signingRequest.message.replace(hexEthHeader, '')
-    const signature = await this.walletClient.request({
+    const signature = await this.walletAccess().walletClient.request({
       method: 'personal_sign',
       params: [msg as `0x${string}`, this.address as `0x${string}`]
     })

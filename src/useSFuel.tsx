@@ -26,101 +26,88 @@ import { Logger, type ILogObj } from 'tslog'
 import { useAccount } from 'wagmi'
 import { type MetaportCore, Station } from '@/bridge'
 import { DEFAULT_MIN_SFUEL_WEI, SFUEL_CHECK_INTERVAL } from '@/lib/constants'
-import { types, notify } from '@/core'
+import { type types, notify } from '@/core'
 
 const log = new Logger<ILogObj>({ name: 'useSFuel' })
 
-interface SFuelState {
+interface SFuelStatus {
+  address: types.AddressType
   sFuelOk: boolean
-  isMining: boolean
-  chainsWithFaucet: string[]
-  totalChainsWithStation: number
   chainsWithEnoughSFuel: number
-  currentAddress: types.AddressType | null
-  loading: boolean
-  intervalId: number | null
+}
+
+async function fetchSFuelStatus(
+  address: types.AddressType,
+  chains: string[],
+  mpc: MetaportCore
+): Promise<SFuelStatus> {
+  let chainsWithEnoughSFuel = 0
+  for (const chain of chains) {
+    const { balance } = await new Station(chain, mpc).getData(address)
+    if (balance !== undefined && balance >= DEFAULT_MIN_SFUEL_WEI) chainsWithEnoughSFuel++
+  }
+  return { address, sFuelOk: chainsWithEnoughSFuel === chains.length, chainsWithEnoughSFuel }
 }
 
 export function usesFuel(mpc: MetaportCore) {
   const { address } = useAccount()
-  const [state, setState] = useState<SFuelState>({
-    sFuelOk: true,
-    isMining: false,
-    chainsWithFaucet: [] as string[],
-    totalChainsWithStation: 0,
-    chainsWithEnoughSFuel: 0,
-    currentAddress: null,
-    loading: true,
-    intervalId: null
-  })
+  // status is keyed by address so a stale result for a previous account is never shown
+  const [status, setStatus] = useState<SFuelStatus | null>(null)
+  const [isMining, setIsMining] = useState(false)
 
-  const checkFaucetAvailability = useCallback(async () => {
-    const chainsWithFaucet = await Promise.all(
-      mpc.config.chains.map(async (chain) => {
-        const station = new Station(chain, mpc)
-        return (await station.isFaucetAvailable()) ? chain : null
-      })
-    ).then((chains) => chains.filter((chain): chain is string => chain !== null))
-    setState((prev) => ({
-      ...prev,
-      chainsWithFaucet,
-      totalChainsWithStation: chainsWithFaucet.length
-    }))
-  }, [mpc.config.chains, mpc.config.skaleNetwork])
-
-  const checkSFuelBalance = useCallback(
-    async (currentAddress: types.AddressType): Promise<void> => {
-      if (!currentAddress || state.chainsWithFaucet.length === 0) return
-      if (state.currentAddress !== currentAddress) {
-        setState((prev) => ({ ...prev, currentAddress, loading: true }))
-      }
-      let chainsWithEnoughSFuel = 0
-      let sFuelOk = true
-      for (const chain of state.chainsWithFaucet) {
-        const { balance } = await new Station(chain, mpc).getData(currentAddress)
-        if (balance >= DEFAULT_MIN_SFUEL_WEI) {
-          chainsWithEnoughSFuel++
-        } else {
-          sFuelOk = false
-        }
-      }
-      setState((prev) => ({ ...prev, sFuelOk, chainsWithEnoughSFuel, loading: false }))
-    },
-    [state.chainsWithFaucet, mpc]
+  const chainsWithFaucet = useMemo(
+    () => mpc.config.chains.filter((chain) => new Station(chain, mpc).isFaucetAvailable()),
+    [mpc]
   )
+
+  useEffect(() => {
+    if (!address || chainsWithFaucet.length === 0) return
+    let cancelled = false
+    const check = async () => {
+      const next = await fetchSFuelStatus(address, chainsWithFaucet, mpc)
+      if (!cancelled) setStatus(next)
+    }
+    check()
+    const intervalId = setInterval(check, SFUEL_CHECK_INTERVAL)
+    return () => {
+      cancelled = true
+      clearInterval(intervalId)
+    }
+  }, [address, chainsWithFaucet, mpc])
 
   const mineSFuel = useCallback(async () => {
     if (!address) return
-    setState((prev) => ({ ...prev, isMining: true }))
+    setIsMining(true)
     const toastId = notify.loading('Recharging sFUEL...')
     let errorOccurred = false
     let chainsWithEnoughSFuel = 0
 
-    for (const chain of state.chainsWithFaucet) {
+    for (const chain of chainsWithFaucet) {
       try {
         const station = new Station(chain, mpc)
         const { balance } = await station.getData(address)
-        if (balance < DEFAULT_MIN_SFUEL_WEI) {
+        if (balance === undefined) {
+          // balance unknown: don't mine blindly, and don't count the chain as ok
+          log.error(`Failed to fetch sFuel balance on chain ${chain}`)
+          errorOccurred = true
+        } else if (balance >= DEFAULT_MIN_SFUEL_WEI) {
+          chainsWithEnoughSFuel++
+        } else {
           log.info(`Mining sFuel on chain ${chain}`)
           notify.loading(`Mining sFUEL on ${chain}...`, { id: toastId })
           const powResult = await station.doPoW(address)
-          if (!powResult.ok) {
+          if (powResult.ok) {
+            chainsWithEnoughSFuel++
+          } else {
             log.error(`Failed to mine sFuel on chain ${chain}: ${powResult.message}`)
             errorOccurred = true
-          } else {
-            chainsWithEnoughSFuel++
           }
-        } else {
-          chainsWithEnoughSFuel++
         }
       } catch (error) {
         log.error(`Error processing chain ${chain}:`, error)
         errorOccurred = true
       }
-      setState((prev) => ({
-        ...prev,
-        chainsWithEnoughSFuel
-      }))
+      setStatus({ address, sFuelOk: false, chainsWithEnoughSFuel })
     }
 
     if (errorOccurred) {
@@ -131,60 +118,26 @@ export function usesFuel(mpc: MetaportCore) {
       notify.temporarySuccess('sFUEL recharged on all chains', toastId)
     }
 
-    setState((prev) => ({
-      ...prev,
-      sFuelOk: !errorOccurred,
-      isMining: false,
-      chainsWithEnoughSFuel
-    }))
-  }, [address, state.chainsWithFaucet, mpc])
+    setStatus({ address, sFuelOk: !errorOccurred, chainsWithEnoughSFuel })
+    setIsMining(false)
+  }, [address, chainsWithFaucet, mpc])
 
-  useEffect(() => {
-    checkFaucetAvailability()
-  }, [checkFaucetAvailability])
-
-  useEffect(() => {
-    const checkAndSetInterval = async () => {
-      if (address !== state.currentAddress && state.intervalId) {
-        clearInterval(state.intervalId)
-        setState((prev) => ({
-          ...prev,
-          intervalId: null
-        }))
-      }
-      if (address) {
-        await checkSFuelBalance(address)
-        setState((prev) => ({ ...prev, intervalId: newIntervalId }))
-        const newIntervalId = setInterval(checkSFuelBalance, SFUEL_CHECK_INTERVAL)
-      } else {
-        setState((prev) => ({
-          ...prev,
-          sFuelOk: true,
-          chainsWithEnoughSFuel: 0,
-          isChecking: false,
-          currentAddress: null,
-          intervalId: null
-        }))
-      }
-    }
-    checkAndSetInterval()
-    return () => {
-      if (state.intervalId) {
-        clearInterval(state.intervalId)
-      }
-    }
-  }, [address, checkSFuelBalance])
-
-  const sFuelCompletionPercentage = useMemo(() => {
-    if (state.totalChainsWithStation === 0) return 100
-    return Math.round((state.chainsWithEnoughSFuel / state.totalChainsWithStation) * 100)
-  }, [state.chainsWithEnoughSFuel, state.totalChainsWithStation])
+  const totalChainsWithStation = chainsWithFaucet.length
+  const current = status !== null && status.address === address ? status : null
+  const chainsWithEnoughSFuel = current?.chainsWithEnoughSFuel ?? 0
+  const sFuelCompletionPercentage =
+    totalChainsWithStation === 0
+      ? 100
+      : Math.round((chainsWithEnoughSFuel / totalChainsWithStation) * 100)
 
   return {
-    ...state,
-    mineSFuel,
-    totalChainsWithStation: state.chainsWithFaucet.length,
-    chainsWithEnoughSFuel: state.chainsWithEnoughSFuel,
-    sFuelCompletionPercentage
+    sFuelOk: current?.sFuelOk ?? true,
+    isMining,
+    loading: !!address && totalChainsWithStation > 0 && current === null,
+    chainsWithFaucet,
+    totalChainsWithStation,
+    chainsWithEnoughSFuel,
+    sFuelCompletionPercentage,
+    mineSFuel
   }
 }

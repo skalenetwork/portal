@@ -27,7 +27,7 @@ import CssBaseline from '@mui/material/CssBaseline'
 
 import { type types, endpoints, networks } from '@/core'
 import { useAccount } from 'wagmi'
-import { useMetaportStore, contracts } from '@/bridge'
+import { useMpc, contracts } from '@/bridge'
 
 import Header from './Header'
 import SkDrawer from './SkDrawer'
@@ -41,7 +41,7 @@ import { getValidatorDelegations } from '@/lib/delegation/staking'
 import { getValidator } from '@/lib/delegation'
 
 export default function Portal() {
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
 
   const [schains, setSchains] = useState<types.ISChain[]>([])
   const [metrics, setMetrics] = useState<types.IMetrics | null>(null)
@@ -59,7 +59,6 @@ export default function Portal() {
   const statsApi = STATS_API[mpc.config.skaleNetwork]
 
   const { address } = useAccount()
-  if (!mpc) return <div></div>
 
   const openProfileModal = () => setIsProfileModalOpen(true)
   const closeProfileModal = () => setIsProfileModalOpen(false)

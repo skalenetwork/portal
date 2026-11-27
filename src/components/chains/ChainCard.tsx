@@ -48,8 +48,6 @@ const ChainCard: React.FC<{
   const url = `/chains/${shortAlias}`
   const chainMeta = chainsMeta[schain.name]
 
-  console.log(mode)
-
   return (
     <SkPaper gray fullHeight className="sk-app-card">
       <Link to={url}>

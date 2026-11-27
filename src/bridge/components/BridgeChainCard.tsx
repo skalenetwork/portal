@@ -42,7 +42,7 @@ interface ChainCardProps {
   chainsMeta: types.ChainsMetadataMap
   onClick: () => void
   disabled: boolean
-  from: boolean
+  from?: boolean
 }
 
 export default function BridgeChainCard(props: ChainCardProps) {
@@ -57,8 +57,8 @@ export default function BridgeChainCard(props: ChainCardProps) {
     chainName,
     mode
   )
-  const firstSentence = extractFirstSentence(chainDescription)
-  const descriptionColor = getContrastTextColor(backgroundColor)
+  const firstSentence = chainDescription ? extractFirstSentence(chainDescription) : ''
+  const descriptionColor = getContrastTextColor(backgroundColor ?? '')
 
   const theme = useTheme()
   const isSmallScreen = useMediaQuery(theme.breakpoints.down('sm'))

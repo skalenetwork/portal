@@ -21,7 +21,7 @@
  * @copyright SKALE Labs 2024-Present
  */
 
-import { useEffect } from 'react'
+import { type JSX, useEffect } from 'react'
 import Button from '@/ui/Button'
 import { Link } from 'react-router-dom'
 import { Container, Stack } from '@mui/material'

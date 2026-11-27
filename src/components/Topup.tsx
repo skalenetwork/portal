@@ -72,20 +72,15 @@ export default function Topup(props: {
   return (
     <div>
       <SkStack className="mb-2.5">
-        <Tile
-          text="Top-up period (months)"
-          icon={<ClockPlus size={14} />}
-          children={
-            <MonthSelector
-              className="text-foreground mt-2"
-              max={maxTopupPeriod}
-              topupPeriod={props.topupPeriod}
-              setTopupPeriod={props.setTopupPeriod}
-              setErrorMsg={props.setErrorMsg}
-            />
-          }
-          className="w-full!"
-        />
+        <Tile text="Top-up period (months)" icon={<ClockPlus size={14} />} className="w-full!">
+          <MonthSelector
+            className="text-foreground mt-2"
+            max={maxTopupPeriod}
+            topupPeriod={props.topupPeriod}
+            setTopupPeriod={props.setTopupPeriod}
+            setErrorMsg={props.setErrorMsg}
+          />
+        </Tile>
       </SkStack>
       <SkStack>
         <Tile

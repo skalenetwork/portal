@@ -56,7 +56,6 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
   payment,
   chainsMeta,
   ledgerContract,
-  creditStation,
   source,
   isAdmin = false,
   setErrorMsg
@@ -110,7 +109,7 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
     const checkFulfillment = async () => {
       try {
         setIsFulfilled(await ledgerContract.isFulfilled(payment.id))
-      } catch (error) {}
+      } catch {}
     }
     checkFulfillment()
     const interval = setInterval(checkFulfillment, 10000)
@@ -119,6 +118,10 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
 
   async function fulfillPayment() {
     if (!ledgerContract) return
+    if (!walletClient) {
+      notify.permanentError('Something is wrong with your wallet, try again')
+      return
+    }
     setLoading(true)
     setErrorMsg(undefined)
 

@@ -30,7 +30,7 @@ import Menu from '@mui/material/Menu'
 import { type Category } from '@/lib/ecosystem/categories'
 import SearchBar, { highlightMatch } from './SearchBar'
 import SubcategoryList from './SubcategoryList'
-import { TextSearch, ChevronDown, ChevronUp, Circle, Shapes } from 'lucide-react'
+import { ChevronDown, ChevronUp, Circle, Shapes } from 'lucide-react'
 
 interface CategoryDisplayProps {
   checkedItems: string[]

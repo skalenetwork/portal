@@ -26,7 +26,7 @@ import { Tooltip } from '@mui/material'
 import MetaportCore from '../core/metaport'
 
 export default function TokenBalance(props: {
-  balance: bigint
+  balance: bigint | null | undefined
   symbol: string
   decimals?: number
   primary?: boolean

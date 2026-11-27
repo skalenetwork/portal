@@ -36,13 +36,19 @@ function isMesonBridge(config: types.mp.Config, token: dc.TokenData, to: string)
   return token.connections[to]?.bridge === 'meson'
 }
 
+function transferStep(from: string, to: string, tokenType: dc.TokenType): dc.StepMetadata {
+  const actionType = dc.getActionType(from, to, tokenType)
+  if (!actionType) throw new Error(`No transfer action for ${from} -> ${to} (${tokenType})`)
+  return new dc.TransferStepMetadata(actionType, from, to)
+}
+
 export function getStepsMetadata(
   config: types.mp.Config,
   token: dc.TokenData,
-  to: string
+  to: string | undefined
 ): dc.StepMetadata[] {
   const steps: dc.StepMetadata[] = []
-  if (token === undefined || token === null || to === null || to === '') return steps
+  if (!token || !to) return steps
 
   if (isMesonBridge(config, token, to)) {
     const isExtSource = isExtChain(token.chain)
@@ -110,13 +116,7 @@ export function getStepsMetadata(
   if (token.connections[toChain].wrapper) {
     steps.push(new dc.WrapStepMetadata(token.chain, to))
   }
-  steps.push(
-    new dc.TransferStepMetadata(
-      dc.getActionType(token.chain, toChain, token.type),
-      token.chain,
-      toChain
-    )
-  )
+  steps.push(transferStep(token.chain, toChain, token.type))
   if (hubTokenOptions.wrapper && !isCloneToClone) {
     steps.push(new dc.UnwrapStepMetadata(token.chain, toChain))
   }
@@ -125,7 +125,7 @@ export function getStepsMetadata(
     if (tokenOptionsHub.wrapper && !isCloneToClone) {
       steps.push(new dc.WrapStepMetadata(toChain, to))
     }
-    steps.push(new dc.TransferStepMetadata(dc.getActionType(toChain, to, token.type), toChain, to))
+    steps.push(transferStep(toChain, to, token.type))
   }
   if (to === constants.MAINNET_CHAIN_NAME && token.keyname === 'eth') {
     steps.push(new dc.UnlockStepMetadata(token.chain, to))

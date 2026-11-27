@@ -29,7 +29,7 @@ import { HOME_CARD_COLORS } from '@/lib/constants'
 
 export default function PageCard(props: {
   name: string
-  icon: any
+  icon: string
   description: string
   bgKey: string
   url?: string

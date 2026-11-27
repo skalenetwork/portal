@@ -31,16 +31,14 @@ export type DisplayFunctions = {
   showTo: () => boolean
   showSwitch: () => boolean
   showInput: () => boolean
-  showStepper: (address: types.AddressType) => boolean
-  showWT: (address: types.AddressType) => boolean
-  showTH: (address: types.AddressType) => boolean
+  showStepper: (address: types.AddressType | undefined) => boolean
+  showWT: (address: types.AddressType | undefined) => boolean
 }
 
 export const useDisplayFunctions = (): DisplayFunctions => {
   const expandedFrom = useCollapseStore((state) => state.expandedFrom)
   const expandedTo = useCollapseStore((state) => state.expandedTo)
   const expandedTokens = useCollapseStore((state) => state.expandedTokens)
-  const expandedTH = useCollapseStore((state) => state.expandedTH)
   const expandedWT = useCollapseStore((state) => state.expandedWT)
 
   const token = useMetaportStore((state) => state.token)
@@ -50,24 +48,22 @@ export const useDisplayFunctions = (): DisplayFunctions => {
   const hubOk = (hubChainData && hubChainData.ok) || !hubChainData
 
   const showFrom = (): boolean => {
-    return !expandedTo && !expandedTokens && !errorMessage && !expandedTH
+    return !expandedTo && !expandedTokens && !errorMessage
   }
 
   const showTo = (): boolean => {
-    return !expandedFrom && !expandedTokens && !errorMessage && !expandedWT && !expandedTH
+    return !expandedFrom && !expandedTokens && !errorMessage && !expandedWT
   }
 
   const showInput = (): boolean => {
-    return !expandedFrom && !expandedTo && !errorMessage && !expandedWT && !expandedTH
+    return !expandedFrom && !expandedTo && !errorMessage && !expandedWT
   }
 
   const showSwitch = (): boolean => {
-    return (
-      !expandedFrom && !expandedTo && !expandedTokens && !errorMessage && !expandedWT && !expandedTH
-    )
+    return !expandedFrom && !expandedTo && !expandedTokens && !errorMessage && !expandedWT
   }
 
-  const showStepper = (address: types.AddressType): boolean => {
+  const showStepper = (address: types.AddressType | undefined): boolean => {
     return (
       !expandedFrom &&
       !expandedTo &&
@@ -75,27 +71,12 @@ export const useDisplayFunctions = (): DisplayFunctions => {
       !errorMessage &&
       hubOk &&
       !expandedWT &&
-      !expandedTH &&
       !!address
     )
   }
 
-  const showWT = (address: types.AddressType): boolean => {
-    return (
-      !expandedFrom &&
-      !expandedTo &&
-      !expandedTokens &&
-      !errorMessage &&
-      !expandedTH &&
-      !!address &&
-      !!token
-    )
-  }
-
-  const showTH = (address: types.AddressType): boolean => {
-    return (
-      !expandedFrom && !expandedTo && !expandedTokens && !errorMessage && !expandedWT && !!address
-    )
+  const showWT = (address: types.AddressType | undefined): boolean => {
+    return !expandedFrom && !expandedTo && !expandedTokens && !errorMessage && !!address && !!token
   }
 
   return {
@@ -104,7 +85,6 @@ export const useDisplayFunctions = (): DisplayFunctions => {
     showInput,
     showSwitch,
     showStepper,
-    showWT,
-    showTH
+    showWT
   }
 }

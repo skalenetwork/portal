@@ -33,9 +33,11 @@ const log = new Logger<ILogObj>({ name: 'metaport:core:actions:eth' })
 export class TransferEthM2S extends Action {
   async execute() {
     this.updateState('init')
+    const mainnetChain = this.getMainnet()
+    const sChain2 = this.getSChain2()
     const amountWei = units.toWei(this.amount, this.token.meta.decimals)
-    const sChainBalanceBefore = await this.sChain2.ethBalance(this.address)
-    const mainnet = await this.connectedMainnet(this.mainnet.provider)
+    const sChainBalanceBefore = await sChain2.ethBalance(this.address)
+    const mainnet = await this.connectedMainnet(mainnetChain.provider)
     const ethM = await mainnet.eth()
     this.updateState('transferETH')
 
@@ -46,15 +48,15 @@ export class TransferEthM2S extends Action {
       'mainnet:eth:deposit'
     )
 
-    const block = await helper.getBlockWithRetry(this.mainnet.provider, tx.response.blockNumber)
+    const block = await helper.getBlockWithRetry(mainnetChain.provider, tx.receipt.blockNumber)
     this.updateState('transferETHDone', tx.response.hash, block.timestamp)
-    await this.sChain2.waitETHBalanceChange(this.address, sChainBalanceBefore)
+    await sChain2.waitETHBalanceChange(this.address, sChainBalanceBefore)
     this.updateState('receivedETH')
   }
 
   async preAction() {
     const checkResBalance = await checkEthBalance(
-      this.mainnet,
+      this.getMainnet(),
       this.address,
       this.amount,
       this.token,
@@ -72,8 +74,10 @@ export class TransferEthS2M extends Action {
   async execute() {
     log.info('TransferEthS2M: started')
     this.updateState('init')
+    const sChain1 = this.getSChain1()
+    const mainnetChain = this.getMainnet()
 
-    const communityLocker = await this.sChain1.communityLocker()
+    const communityLocker = await sChain1.communityLocker()
     const isActive = await communityLocker.activeUsers(this.address)
     log.info('TransferEthS2M: bridge balance check', {
       address: this.address,
@@ -85,10 +89,10 @@ export class TransferEthS2M extends Action {
     }
 
     const amountWei = units.toWei(this.amount, this.token.meta.decimals)
-    const sChain = await this.connectedSChain(this.sChain1.provider)
+    const sChain = await this.connectedSChain(sChain1.provider)
 
     const ethS = await sChain.eth()
-    const lockedETHAmount = await this.mainnet.lockedETHAmount(this.address)
+    const lockedETHAmount = await mainnetChain.lockedETHAmount(this.address)
 
     this.updateState('transferETH')
 
@@ -99,15 +103,15 @@ export class TransferEthS2M extends Action {
       'mainnet:eth:exitToMain'
     )
 
-    const block = await helper.getBlockWithRetry(this.sChain1.provider, tx.response.blockNumber)
+    const block = await helper.getBlockWithRetry(sChain1.provider, tx.receipt.blockNumber)
     this.updateState('transferETHDone', tx.response.hash, block.timestamp)
-    await this.mainnet.waitLockedETHAmountChange(this.address, lockedETHAmount)
+    await mainnetChain.waitLockedETHAmountChange(this.address, lockedETHAmount)
     this.updateState('receivedETH')
   }
 
   async preAction() {
     const checkResBalance = await checkEthBalance(
-      this.sChain1,
+      this.getSChain1(),
       this.address,
       this.amount,
       this.token,
@@ -128,12 +132,8 @@ export class UnlockEthM extends Action {
 
   async execute() {
     this.updateState('init')
-    const mainnet = await this.connectedMainnet(
-      this.mainnet.provider,
-      undefined,
-      undefined,
-      this.chainName2
-    )
+    const mainnetChain = this.getMainnet()
+    const mainnet = await this.connectedMainnet(mainnetChain.provider)
     const ethM = await mainnet.eth()
     this.updateState('unlock')
 
@@ -143,7 +143,7 @@ export class UnlockEthM extends Action {
       [{ address: this.address }],
       'mainnet:eth:getMyEth'
     )
-    const block = await helper.getBlockWithRetry(this.mainnet.provider, tx.response.blockNumber)
+    const block = await helper.getBlockWithRetry(mainnetChain.provider, tx.receipt.blockNumber)
     this.updateState('unlockDone', tx.response.hash, block.timestamp)
   }
 }

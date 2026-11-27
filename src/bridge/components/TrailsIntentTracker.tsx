@@ -44,6 +44,7 @@ import { getTxUrl } from '../core/explorer'
 import { CHAINS_META } from '../core/metadata'
 import { chainIdToName } from '../core/network'
 import { useMetaportStore } from '../store/MetaportStore'
+import { useMpc } from './MetaportProvider'
 import { dc, metadata, types } from '@/core'
 import localStyles from './TransactionData/TransactionData.module.scss'
 
@@ -125,20 +126,20 @@ function TxStepRow({ step, skaleNetwork }: { step: TxStep; skaleNetwork: types.S
 
 export default function TrailsIntentTracker() {
   const intentId = useMetaportStore((state) => state.trailsIntentId)
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
   const skaleNetwork: types.SkaleNetwork = mpc?.config?.skaleNetwork ?? 'mainnet'
   const stepsMetadata = useMetaportStore((state) => state.stepsMetadata)
   const chainName2 = useMetaportStore((state) => state.chainName2)
   const trailsImaCompleted = useMetaportStore((state) => state.trailsImaCompleted)
 
   const [receipt, setReceipt] = useState<Awaited<ReturnType<typeof getIntentReceipt>> | null>(null)
+  if (!intentId && receipt !== null) setReceipt(null)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const setTrackerReady = (ready: boolean) =>
     useMetaportStore.setState({ trailsTrackerReady: ready })
 
   useEffect(() => {
     if (!intentId) {
-      setReceipt(null)
       setTrackerReady(false)
       return
     }

@@ -35,12 +35,13 @@ export type TokenContractsMap = {
 
 export abstract class BaseChain {
   provider: Provider
-  instance: Instance
+  // null for external (non-SKALE) chains, which have no IMA contracts
+  instance: Instance | null
   tokens: TokenContractsMap
-  signer: Signer
+  signer?: Signer
   _contractsCache: Map<string, Contract>
 
-  constructor(provider: Provider, instance: Instance, signer?: Signer) {
+  constructor(provider: Provider, instance: Instance | null, signer?: Signer) {
     this.provider = provider
     this.instance = instance
     this.signer = signer
@@ -106,6 +107,7 @@ export abstract class BaseChain {
   async getContract(name: string): Promise<Contract> {
     let contract = this._contractsCache.get(name)
     if (!contract) {
+      if (!this.instance) throw new Error(`No IMA instance to load ${name} from`)
       contract = (await this.instance.getContract(name)) as Contract
       this._contractsCache.set(name, contract)
     }
@@ -130,7 +132,7 @@ export abstract class BaseChain {
     try {
       if (typeof tokenId === 'string') tokenId = Number(tokenId)
       return await tokenContract.ownerOf(tokenId)
-    } catch (err) {
+    } catch {
       return constants.ZERO_ADDRESS
     }
   }

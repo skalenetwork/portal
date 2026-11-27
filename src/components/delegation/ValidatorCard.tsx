@@ -40,8 +40,6 @@ export default function ValidatorCard(props: {
   size?: 'md' | 'lg'
   showButton?: boolean
 }) {
-  if (!props.validator.trusted) return
-
   const size = props.size ?? 'md'
   const showButton = props.showButton ?? false
   const description = props.validator.description ? props.validator.description : 'No description'
@@ -51,6 +49,7 @@ export default function ValidatorCard(props: {
   )
   const location = useLocation()
   const isStakeValidatorPage = location.pathname === '/staking/new'
+  if (!props.validator.trusted) return
 
   const linkTo = props.validator.acceptNewRequests
     ? `/staking/new/${props.delegationType}/${props.validator.id}`

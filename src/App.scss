@@ -40,10 +40,6 @@ body {
   border-radius: 140px;
 }
 
-.bridge-light .logo {
-  filter: invert(0.85);
-}
-
 .MuiAppBar-positionFixed {
   background-image: none !important;
   padding: 0;
@@ -86,12 +82,6 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-}
-
-@media only screen and (min-device-width: 320px) and (max-device-width: 480px) {
-  .br__modalWrap {
-    height: 100vh;
-  }
 }
 
 .scrollable {
@@ -151,29 +141,6 @@ body {
 .borderLight {
   border: 1px solid var(--border-light) !important;
   box-sizing: border-box !important;
-}
-
-.radius {
-  border-radius: var(--radius) !important;
-}
-
-.br__tileIns {
-  height: 115px;
-}
-
-.br__tileLogo {
-  img {
-    max-height: 100%;
-    max-width: 100%;
-    padding: 20px;
-  }
-}
-
-.br__tileBott {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  z-index: 2;
 }
 
 .AppWrap {
@@ -269,28 +236,6 @@ body {
   padding: 8px 11px !important;
 }
 
-.cardBtn {
-  background: transparent !important;
-  text-transform: none !important;
-  color: #ffffffe6 !important;
-  padding: 6px 10px 0px 12px !important;
-  font-size: 0.7rem !important;
-  min-width: 55px;
-
-  width: 100%;
-
-  font-weight: 700 !important;
-
-  svg {
-    width: 8pt;
-    height: 8pt;
-  }
-
-  .MuiButton-startIcon {
-    margin-right: 5px !important;
-  }
-}
-
 .MuiToggleButton-root {
   border-radius: 25px !important;
   padding: 4px 10px;
@@ -306,11 +251,6 @@ code {
   overflow: hidden;
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
-}
-
-.inheritSize:has(.br__tileDefaultLogo) {
-  width: 100% !important;
-  height: inherit;
 }
 
 .br__tileDefaultLogo {
@@ -379,10 +319,6 @@ code {
   background: var(--background);
 }
 
-.dark .titleSectionBg {
-  background: var(--background);
-}
-
 .titleSectionOut {
   background: var(--muted);
   border-radius: 25px;
@@ -410,10 +346,6 @@ button:focus {
 .divider {
   border-bottom: 1px var(--border) solid;
   padding-bottom: 10px;
-}
-
-.whiteLink {
-  border-bottom: 1px #ffffff solid;
 }
 
 input::-webkit-outer-spin-button,
@@ -678,20 +610,6 @@ input[type=number] {
   right: 15px;
 }
 
-.fade-enter.fade-enter-active {
-  opacity: 1;
-  transform: translate(0, 0);
-
-  transition: opacity 150ms ease-out, transform 200ms ease;
-}
-
-.fade-exit.fade-exit-active {
-  opacity: 0;
-  transform: translate(0, 30px);
-
-  transition: opacity 150ms ease-out, transform 200ms ease;
-}
-
 .sk-select {
   .MuiSelect-select {
     border: none !important;
@@ -746,18 +664,9 @@ input[type=number] {
   height: 70px;
 }
 
-.validatorIconDelegation {
-  margin-left: -15px;
-  margin-top: -15px;
-}
-
 .creditHistoryIcon {
   margin-left: -15px;
   margin-top: -28px;
-}
-
-.rotate-90.active {
-  transform: rotate(90deg);
 }
 
 .MuiSkeleton-root {
@@ -860,18 +769,8 @@ input[type=number] {
   padding: 8px 12px !important;
 }
 
-.delegationFlowText {
-  border-top: 2px #4a4a4a solid;
-  margin: 0 10px;
-  padding: 2px 5px 0 5px;
-}
-
 .delegationFlowIcon {
   margin-top: -20px;
-}
-
-.dark .home-banner::before {
-  filter: invert(0) brightness(1);
 }
 
 ::-webkit-scrollbar-track {

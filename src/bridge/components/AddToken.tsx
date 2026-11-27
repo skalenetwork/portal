@@ -31,6 +31,7 @@ import IconButton from '@mui/material/IconButton'
 
 import MetaportCore, { createTokenData } from '../core/metaport'
 import { enforceNetwork } from '../core/network'
+import { openWallet } from '../core/appkit'
 import { ICONS_BASE_URL } from '../core/constants'
 import { BadgePlus, Coins } from 'lucide-react'
 
@@ -60,6 +61,10 @@ export default function AddToken(props: {
   }
 
   async function addToken() {
+    if (!walletClient) {
+      openWallet()
+      return
+    }
     setLoading(true)
     const destToken = createTokenData(
       props.token.keyname,
@@ -69,22 +74,21 @@ export default function AddToken(props: {
     )
     const iconUrl = getIconUrl(props.token)
     try {
+      const { address } = destToken
+      if (!address) throw new Error(`No ${props.destChainName} address for token`)
       await enforceNetwork(
         walletClient,
         switchChainAsync,
         props.mpc.config.skaleNetwork,
         props.destChainName
       )
-      const wasAdded = await window.ethereum.request({
-        method: 'wallet_watchAsset',
-        params: {
-          type: 'ERC20',
-          options: {
-            address: destToken.address,
-            symbol: destToken.meta.symbol.toUpperCase(),
-            decimals: destToken.meta.decimals,
-            image: (await isIconAvailable(iconUrl)) ? iconUrl : undefined
-          }
+      const wasAdded = await walletClient.watchAsset({
+        type: 'ERC20',
+        options: {
+          address,
+          symbol: destToken.meta.symbol.toUpperCase(),
+          decimals: destToken.meta.decimals,
+          image: (await isIconAvailable(iconUrl)) ? iconUrl : undefined
         }
       })
       if (wasAdded) {
@@ -92,7 +96,7 @@ export default function AddToken(props: {
       } else {
         notify.permanentError('Token was not added')
       }
-    } catch (error) {
+    } catch {
       notify.permanentError('Failed to add token')
     } finally {
       setLoading(false)

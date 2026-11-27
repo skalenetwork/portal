@@ -63,10 +63,10 @@ export function getProxyEndpoint(network: types.SkaleNetwork) {
 }
 
 export function get(
-  mainnetEndpoint: string,
+  mainnetEndpoint: string | undefined,
   network: types.SkaleNetwork,
   chainName: string
-): string {
+): string | undefined {
   if (chainName === constants.MAINNET_CHAIN_NAME) return mainnetEndpoint
   return schain(network, chainName)
 }

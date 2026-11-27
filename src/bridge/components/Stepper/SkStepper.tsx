@@ -20,6 +20,7 @@ import ChainIcon from '../ChainIcon'
 import AddToken from '../AddToken'
 
 import { useMetaportStore } from '../../store/MetaportStore'
+import { useMpc } from '../MetaportProvider'
 import { BALANCE_UPDATE_INTERVAL_MS } from '../../core/constants'
 import { CHAINS_META } from '../../core/metadata'
 import { Check, RotateCcw, Send, SendToBack, Coins } from 'lucide-react'
@@ -62,7 +63,7 @@ export default function SkStepper(props: { skaleNetwork: types.SkaleNetwork }) {
   const startOver = useMetaportStore((state) => state.startOver)
 
   const token = useMetaportStore((state) => state.token)
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
   const chainName2 = useMetaportStore((state) => state.chainName2)
   const ima2 = useMetaportStore((state) => state.ima2)
 
@@ -111,6 +112,8 @@ export default function SkStepper(props: { skaleNetwork: types.SkaleNetwork }) {
       units.toWei(String(cpData.recommendedRechargeAmount), constants.DEFAULT_ERC20_DECIMALS)
 
   const actionDisabled =
+    !address ||
+    !walletClient ||
     amountErrorMessage ||
     trailsQuoteError ||
     mesonQuoteError ||
@@ -119,6 +122,11 @@ export default function SkStepper(props: { skaleNetwork: types.SkaleNetwork }) {
     Number(amount) === 0 ||
     rechargeNotReady ||
     rechargeInsufficientBalance
+
+  function handleExecute() {
+    if (!address || !walletClient) return
+    execute(address, switchChainAsync, walletClient)
+  }
 
   function stepBtnText(step: dc.StepMetadata): string {
     if (step.type === dc.ActionType.recharge && cpData.recommendedRechargeAmount == null)
@@ -153,7 +161,7 @@ export default function SkStepper(props: { skaleNetwork: types.SkaleNetwork }) {
             bg-accent-foreground! text-accent! disabled:text-foreground/70! disabled:bg-accent-foreground/15!
             
             ease-in-out transition-transform duration-150 active:scale-[0.97]`}
-            onClick={() => execute(address, switchChainAsync, walletClient)}
+            onClick={handleExecute}
             disabled={!!actionDisabled}
           >
             {Number(amount) === 0 ? 'Enter an amount' : stepBtnText(step)}
@@ -223,7 +231,7 @@ export default function SkStepper(props: { skaleNetwork: types.SkaleNetwork }) {
                             btn-action mt-1.5 w-full capitalize! text-accent! p-3.5!
                             bg-accent-foreground! disabled:bg-accent-foreground/15! disabled:text-foreground/70!
                             ease-in-out transition-transform duration-150 active:scale-[0.97]`}
-                          onClick={() => execute(address, switchChainAsync, walletClient)}
+                          onClick={handleExecute}
                           disabled={!!actionDisabled}
                         >
                           {amount === '' || Number(amount) === 0
@@ -252,13 +260,15 @@ export default function SkStepper(props: { skaleNetwork: types.SkaleNetwork }) {
                 </div>
               </span>
               <div className="flex items-center gap-2">
-                <AddToken
-                  token={token}
-                  destChainName={chainName2}
-                  mpc={mpc}
-                  provider={ima2.provider}
-                  iconOnly
-                />
+                {token && ima2 && (
+                  <AddToken
+                    token={token}
+                    destChainName={chainName2}
+                    mpc={mpc}
+                    provider={ima2.provider}
+                    iconOnly
+                  />
+                )}
                 <span>
                   <IconButton
                     onClick={startOver}

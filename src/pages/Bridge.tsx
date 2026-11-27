@@ -21,13 +21,14 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from '@/ui/Button'
 import { useSearchParams, Link } from 'react-router-dom'
 
 import { useAccount } from 'wagmi'
 import {
   useMetaportStore,
+  useMpc,
   SkPaper,
   TransactionData,
   History,
@@ -59,8 +60,9 @@ function getEmptyTokenParams(): TokenParams {
 export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [tokenParams, setTokenParams] = useState<TokenParams>(getEmptyTokenParams())
+  const appliedTokenParams = useRef<TokenParams | null>(null)
 
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
 
   const {
     chainName1,
@@ -127,7 +129,9 @@ export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
       }
       return null
     }
-    unusable().then((chainName) => active && setUnsupportedChain(chainName))
+    unusable()
+      .catch(() => null)
+      .then((chainName) => active && setUnsupportedChain(chainName))
     return () => {
       active = false
     }
@@ -161,6 +165,7 @@ export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
   useEffect(() => {
     if (
       tokens &&
+      appliedTokenParams.current !== tokenParams &&
       tokenParams.type != null &&
       tokenParams.keyname &&
       tokens[tokenParams.type] &&
@@ -168,7 +173,7 @@ export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
       validKeyname(tokenParams.keyname, tokenParams.type, chainName1, chainName2)
     ) {
       setToken(tokens[tokenParams.type][tokenParams.keyname])
-      setTokenParams(getEmptyTokenParams())
+      appliedTokenParams.current = tokenParams
       return
     }
 

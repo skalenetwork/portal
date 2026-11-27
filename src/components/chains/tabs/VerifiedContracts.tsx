@@ -23,7 +23,7 @@
 
 import { useState, useEffect } from 'react'
 import Button from '@/ui/Button'
-import { type MetaportCore, SkPaper, explorer } from '@/bridge'
+import { type MetaportCore, explorer } from '@/bridge'
 
 import LoadingIcon from '@/ui/LoadingIcon'
 import ExpandCircleDownRoundedIcon from '@mui/icons-material/ExpandCircleDownRounded'

@@ -3,13 +3,13 @@ import { useRef, useState } from 'react'
 import IconButton from '@mui/material/IconButton'
 import { ArrowDown, ArrowDownUp } from 'lucide-react'
 
-import { useUIStore } from '../store/Store'
+import { useMetaportTheme } from './MetaportProvider'
 import { useMetaportStore } from '../store/MetaportStore'
 
 export default function SwitchDirection() {
   const myElement = useRef<HTMLDivElement | null>(null)
 
-  const metaportTheme = useUIStore((state) => state.theme)
+  const metaportTheme = useMetaportTheme()
 
   const chainName1 = useMetaportStore((state) => state.chainName1)
   const chainName2 = useMetaportStore((state) => state.chainName2)
@@ -43,7 +43,7 @@ export default function SwitchDirection() {
     const app1 = appName1
     await setChainName1(chainName2)
     setAppName1(appName2)
-    await setChainName2(chain1, token)
+    await setChainName2(chain1, token ?? undefined)
     setAppName2(app1)
     startOver()
   }

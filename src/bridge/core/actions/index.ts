@@ -46,7 +46,7 @@ export function getActionName(
   chainName1: string,
   chainName2: string,
   tokenType: dc.TokenType
-): string {
+): string | undefined {
   if (!chainName1 || !chainName2 || !tokenType) return
   log.info(`Getting action name: ${chainName1} ${chainName2} ${tokenType}`)
   let postfix = S2S_POSTFIX

@@ -24,7 +24,7 @@
 import { Logger, type ILogObj } from 'tslog'
 import { WalletClient } from 'viem'
 import { create } from 'zustand'
-import { dc, types, constants, units, notify } from '@/core'
+import { dc, types, constants, units, notify, helper } from '@/core'
 
 import { MetaportState } from './MetaportState'
 
@@ -33,7 +33,7 @@ import { getEmptyTokenDataMap } from '../core/tokens/helper'
 import { DEFAULT_ERROR_MSG, TRANSFER_ERROR_MSG } from '../core/constants'
 import { ACTIONS } from '../core/actions'
 import { MainnetChain, SChain } from '../core/contracts'
-import { ActionConstructor } from '../core/actions/action'
+import { type ActionConstructor, type SwitchChain } from '../core/actions/action'
 import { isTrailsAction } from '../core/actions/trails'
 import { isMesonAction } from '../core/actions/meson'
 import { getEmptyCommunityPoolData, getCommunityPoolData } from '../core/community_pool'
@@ -57,19 +57,18 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
   updateCPData: async (address: string, chainName1: string, chainName2: string) => {
     if (!chainName1 || !chainName2 || chainName1 === constants.MAINNET_CHAIN_NAME) return
     const mpc = get().mpc
-    if (!get()._cpMainnet) {
-      set({ _cpMainnet: await mpc.mainnet() })
+    if (!mpc) return
+    let cpMainnet = get()._cpMainnet
+    if (!cpMainnet) {
+      cpMainnet = await mpc.mainnet()
+      set({ _cpMainnet: cpMainnet })
     }
-    if (!get()._cpSChain || get()._cpChainName !== chainName1) {
-      set({ _cpSChain: await mpc.schain(chainName1), _cpChainName: chainName1 })
+    let cpSChain = get()._cpSChain
+    if (!cpSChain || get()._cpChainName !== chainName1) {
+      cpSChain = await mpc.schain(chainName1)
+      set({ _cpSChain: cpSChain, _cpChainName: chainName1 })
     }
-    const cpData = await getCommunityPoolData(
-      address,
-      chainName1,
-      chainName2,
-      get()._cpMainnet,
-      get()._cpSChain
-    )
+    const cpData = await getCommunityPoolData(address, chainName1, chainName2, cpMainnet, cpSChain)
     set({ cpData })
   },
 
@@ -88,14 +87,14 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
   mpc: null,
   setMpc: (mpc: MetaportCore) => set(() => ({ mpc: mpc })),
 
-  tokenId: null,
+  tokenId: 0,
   setTokenId: (tokenId: number) =>
     set(() => {
       return { tokenId: tokenId }
     }),
 
   amount: '',
-  setAmount: (amount: string, address: `0x${string}`) =>
+  setAmount: (amount: string, address: types.AddressType | undefined) =>
     set((state) => {
       state.check(amount, address)
       return {
@@ -114,19 +113,21 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
     }),
 
   unwrapAll: async (
-    address: `0x${string}`,
-    switchChain: any,
+    address: types.AddressType,
+    switchChain: SwitchChain,
     walletClient: WalletClient,
     tokens: types.mp.TokenDataMap
   ) => {
     log.info('Running unwrapAll')
-    set({ loading: true, errorMessage: undefined })
+    const mpc = get().mpc
+    if (!mpc) return
+    set({ loading: true, errorMessage: null })
     notify.temporaryInfo('Unwrapping all tokens...')
     try {
       for (const key of Object.keys(tokens)) {
         const stepMetadata = get().stepsMetadata[get().currentStep]
-        const action = await (ACTIONS.unwrap_stuck.create as any)(
-          get().mpc,
+        const action = await ACTIONS.unwrap_stuck.create(
+          mpc,
           stepMetadata.from,
           stepMetadata.to,
           address,
@@ -143,7 +144,7 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
       notify.temporarySuccess('Tokens unwrapped successfully')
     } catch (err) {
       console.error(err)
-      const msg = err.message ? err.message : DEFAULT_ERROR_MSG
+      const msg = helper.toErrorLike(err).message || DEFAULT_ERROR_MSG
       const errorMessage = new dc.TransactionErrorMessage(msg, get().errorMessageClosedFallback)
       notify.permanentError(errorMessage.headline || errorMessage.text || 'Bridge transfer failed')
       set({ errorMessage })
@@ -153,9 +154,16 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
     }
   },
 
-  execute: async (address: `0x${string}`, switchChain: any, walletClient: WalletClient) => {
+  execute: async (
+    address: types.AddressType,
+    switchChain: SwitchChain,
+    walletClient: WalletClient
+  ) => {
     log.info('Running execute')
-    if (get().stepsMetadata[get().currentStep]) {
+    const mpc = get().mpc
+    const token = get().token
+    // steps only exist once a token is selected, see MetaportCore.tokenChanged
+    if (mpc && token && get().stepsMetadata[get().currentStep]) {
       set({
         loading: true,
         transferInProgress: true
@@ -163,14 +171,14 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
       try {
         const stepMetadata = get().stepsMetadata[get().currentStep]
         const ActionClass: ActionConstructor = ACTIONS[stepMetadata.type]
-        const action = await (ActionClass.create as any)(
-          get().mpc,
+        const action = await ActionClass.create(
+          mpc,
           stepMetadata.from,
           stepMetadata.to,
           address,
           get().amount,
           get().tokenId,
-          get().token,
+          token,
           get().setAmountErrorMessage,
           get().setBtnText,
           switchChain,
@@ -187,9 +195,10 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
           action.setMesonSwapStatus = (status) => set({ mesonSwapStatus: status })
         }
         await action.execute()
-      } catch (err) {
-        console.error(err)
-        const msg = err.message
+      } catch (e) {
+        console.error(e)
+        const err = helper.toErrorLike(e)
+        const msg = err.message ?? ''
         let headline
         if (err.code && err.code === 'ACTION_REJECTED') {
           headline = 'Transaction signing was rejected'
@@ -227,7 +236,7 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
           chainName1: get().chainName1,
           chainName2: get().chainName2,
           amount: get().amount,
-          tokenKeyname: get().token.keyname,
+          tokenKeyname: token.keyname,
           address: address,
           timestamp: Math.floor(Date.now() / 1000)
         }
@@ -263,15 +272,15 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
   },
 
   errorMessageClosedFallback() {
-    set({ loading: false, errorMessage: undefined, transferInProgress: get().currentStep !== 0 })
+    set({ loading: false, errorMessage: null, transferInProgress: get().currentStep !== 0 })
   },
 
   startOver() {
     set({
       loading: false,
-      errorMessage: undefined,
+      errorMessage: null,
       amount: '',
-      tokenId: null,
+      tokenId: 0,
       currentStep: 0,
       transferInProgress: false,
       destTokenBalance: null,
@@ -288,10 +297,16 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
     })
   },
 
-  check: async (amount: string, address: types.AddressType, options?: { silent?: boolean }) => {
+  check: async (
+    amount: string,
+    address: types.AddressType | undefined,
+    options?: { silent?: boolean }
+  ) => {
     const silent = options?.silent ?? false
     const requestId = ++checkRequestId
-    if (get().stepsMetadata[get().currentStep] && address) {
+    const mpc = get().mpc
+    const token = get().token
+    if (mpc && token && get().stepsMetadata[get().currentStep] && address) {
       if (!silent) {
         set({
           loading: true,
@@ -313,7 +328,8 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
               String(get().cpData.recommendedRechargeAmount),
               constants.DEFAULT_ERC20_DECIMALS
             )
-            if (get().cpData.accountBalance != null && get().cpData.accountBalance < rechargeWei) {
+            const accountBalance = get().cpData.accountBalance
+            if (accountBalance !== null && accountBalance < rechargeWei) {
               stepMetadata.btnText = 'Insufficient ETH for top up'
             } else {
               stepMetadata.btnText = `Top up ${get().cpData.recommendedRechargeAmount} ETH`
@@ -348,14 +364,14 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
         }
 
         const ActionClass: ActionConstructor = ACTIONS[checkStep.type]
-        const action = await (ActionClass.create as any)(
-          get().mpc,
+        const action = await ActionClass.create(
+          mpc,
           checkStep.from,
           checkStep.to,
           address,
           amount,
           get().tokenId,
-          get().token,
+          token,
           get().setAmountErrorMessage,
           get().setBtnText,
           null,
@@ -370,14 +386,14 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
           set({ trailsQuote: action.trailsQuote, trailsQuoteError: action.trailsQuoteError })
         } else if (trailsM2ExtStep) {
           const TrailsClass: ActionConstructor = ACTIONS[trailsM2ExtStep.type]
-          const trailsAction = await (TrailsClass.create as any)(
-            get().mpc,
+          const trailsAction = await TrailsClass.create(
+            mpc,
             trailsM2ExtStep.from,
             trailsM2ExtStep.to,
             address,
             amount,
             get().tokenId,
-            get().token,
+            token,
             () => {},
             get().setBtnText,
             null,
@@ -400,8 +416,9 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
         } else {
           set({ mesonQuote: null, mesonQuoteError: null })
         }
-      } catch (err) {
-        console.error(err)
+      } catch (e) {
+        console.error(e)
+        const err = helper.toErrorLike(e)
         if (!silent && requestId === checkRequestId) {
           const msg = err.code && err.fault ? `${err.code} - ${err.fault}` : 'Something went wrong'
 
@@ -409,7 +426,7 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
 
           set({
             errorMessage: new dc.TransactionErrorMessage(
-              err.message,
+              err.message ?? '',
               get().errorMessageClosedFallback,
               msg,
               false
@@ -439,13 +456,15 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
   appName1: null,
   appName2: null,
 
-  setAppName1: (name: string) => set(() => ({ appName1: name })),
-  setAppName2: (name: string) => set(() => ({ appName2: name })),
+  setAppName1: (name: string | null) => set(() => ({ appName1: name })),
+  setAppName2: (name: string | null) => set(() => ({ appName2: name })),
 
   destChains: [],
 
   setChainName1: async (name: string, customToken?: dc.TokenData) => {
-    const result = await get().mpc.chainChanged(name, get().chainName2, customToken ?? get().token)
+    const mpc = get().mpc
+    if (!mpc) return
+    const result = await mpc.chainChanged(name, get().chainName2, customToken ?? get().token)
     set({
       ...result,
       trailsQuote: null,
@@ -462,7 +481,9 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
   },
 
   setChainName2: async (name: string, customToken?: dc.TokenData) => {
-    const result = await get().mpc.chainChanged(get().chainName1, name, customToken ?? get().token)
+    const mpc = get().mpc
+    if (!mpc) return
+    const result = await mpc.chainChanged(get().chainName1, name, customToken ?? get().token)
     set({
       ...result,
       trailsQuote: null,
@@ -479,7 +500,9 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
   },
 
   swapChains: async () => {
-    const result = await get().mpc.chainChanged(get().chainName2, get().chainName1, get().token)
+    const mpc = get().mpc
+    if (!mpc) return
+    const result = await mpc.chainChanged(get().chainName2, get().chainName1, get().token)
     set({
       ...result,
       trailsQuote: null,
@@ -496,7 +519,8 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
   },
 
   addressChanged: () => {
-    if (get().transferInProgress) {
+    const token = get().token
+    if (get().transferInProgress && token) {
       get().setTransfersHistory([
         ...get().transfersHistory,
         {
@@ -504,7 +528,7 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
           chainName1: get().chainName1,
           chainName2: get().chainName2,
           amount: get().amount,
-          tokenKeyname: get().token.keyname,
+          tokenKeyname: token.keyname,
           address: undefined
         }
       ])
@@ -523,8 +547,10 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
   token: null,
 
   setToken: async (token: dc.TokenData | null) => {
+    const mpc = get().mpc
+    if (!mpc) return
     set({
-      ...get().mpc.tokenChanged(get().chainName1, get().ima2, token, get().chainName2),
+      ...mpc.tokenChanged(get().chainName1, get().ima2, token, get().chainName2),
       trailsQuote: null,
       trailsQuoteError: null,
       trailsIntentId: null,
@@ -548,54 +574,62 @@ export const useMetaportStore = create<MetaportState>()((set, get) => ({
   destTokenContract: null,
   destTokenBalance: null,
 
-  updateDestTokenBalance: async (address: string) => {
+  updateDestTokenBalance: async (address: types.AddressType | undefined) => {
     if (!address) {
       set({ destTokenBalance: null })
       return
     }
-    if (get().destTokenContract) {
-      const balance = await get().mpc.tokenBalance(get().destTokenContract, address)
+    const { mpc, destTokenContract, token, ima2 } = get()
+    if (destTokenContract) {
+      if (!mpc) return
+      const balance = await mpc.tokenBalance(destTokenContract, address)
       set({ destTokenBalance: balance })
     } else {
       if (
-        get().token &&
-        get().token.type === dc.TokenType.eth &&
-        get().chainName2 === constants.MAINNET_CHAIN_NAME
+        token &&
+        token.type === dc.TokenType.eth &&
+        get().chainName2 === constants.MAINNET_CHAIN_NAME &&
+        ima2
       ) {
-        set({ destTokenBalance: await get().ima2.ethBalance(address) })
+        set({ destTokenBalance: await ima2.ethBalance(address) })
       }
     }
   },
 
-  updateTokenBalances: async (address: string) => {
+  updateTokenBalances: async (address: types.AddressType | undefined) => {
     if (!address) {
       set({ tokenBalances: {} })
       return
     }
-    const tokenBalances = await get().mpc.tokenBalances(get().tokenContracts, address)
-    if (get().chainName1 === constants.MAINNET_CHAIN_NAME) {
-      tokenBalances.eth = await get().ima1.ethBalance(address)
+    const { mpc, ima1 } = get()
+    if (!mpc) return
+    const tokenBalances = await mpc.tokenBalances(get().tokenContracts, address)
+    if (get().chainName1 === constants.MAINNET_CHAIN_NAME && ima1) {
+      tokenBalances.eth = await ima1.ethBalance(address)
     }
     set({
       tokenBalances: tokenBalances
     })
   },
 
-  updateWrappedTokenBalances: async (address: string) => {
+  updateWrappedTokenBalances: async (address: types.AddressType | undefined) => {
     if (!address) {
       set({ wrappedTokenBalances: {} })
       return
     }
+    const mpc = get().mpc
+    if (!mpc) return
     set({
-      wrappedTokenBalances: await get().mpc.tokenBalances(get().wrappedTokenContracts, address)
+      wrappedTokenBalances: await mpc.tokenBalances(get().wrappedTokenContracts, address)
     })
   },
 
   amountErrorMessage: null,
-  setAmountErrorMessage: (em: string) => set(() => ({ amountErrorMessage: em })),
+  setAmountErrorMessage: (em: string | null | undefined) =>
+    set(() => ({ amountErrorMessage: em ?? null })),
 
   errorMessage: null,
-  setErrorMessage: (em: dc.ErrorMessage) => set(() => ({ errorMessage: em })),
+  setErrorMessage: (em: dc.ErrorMessage | null) => set(() => ({ errorMessage: em })),
 
   loading: false,
   setLoading: (loading: boolean) => set(() => ({ loading: loading })),

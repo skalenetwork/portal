@@ -21,7 +21,7 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { type ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { type types } from '@/core'
 import { useCopy } from '@/ui'
 
@@ -41,8 +41,8 @@ export default function Tile(props: {
   color?: types.pm.DueDateStatus
   progressColor?: types.pm.DueDateStatus
   progress?: number
-  children?: ReactElement | ReactElement[] | false
-  childrenRi?: ReactElement | ReactElement[] | null | ''
+  children?: ReactNode
+  childrenRi?: ReactNode
   size?: 'lg' | 'md' | 'xl'
   textColor?: string
   disabled?: boolean | null
@@ -52,8 +52,6 @@ export default function Tile(props: {
   tooltip?: string
 }) {
   const theme = useTheme()
-  let color = props.color ? theme.palette[props.color].main : 'rgba(0, 0, 0, 0.6)'
-  color = props.transparent ? 'transparent' : color
   const size = props.size ?? 'lg'
   const [copied, copy] = useCopy()
 

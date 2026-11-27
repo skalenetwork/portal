@@ -21,7 +21,6 @@
  * @copyright SKALE Labs 2024-Present
  */
 
-import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Tooltip } from '@mui/material'
 
@@ -43,13 +42,8 @@ export default function HubTile(props: {
   bg?: boolean
   showStats?: boolean
 }) {
-  const [schainMetrics, setSchainMetrics] = useState<types.IChainMetrics | null>(null)
+  const schainMetrics = props.metrics?.metrics[props.schainName] ?? null
   const { mode } = useThemeMode()
-  useEffect(() => {
-    if (props.metrics !== null && props.metrics.metrics[props.schainName]) {
-      setSchainMetrics(props.metrics.metrics[props.schainName])
-    }
-  }, [props.metrics])
 
   const chainMeta = props.chainsMeta[props.schainName]
 

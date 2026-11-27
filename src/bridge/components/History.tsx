@@ -38,6 +38,7 @@ import { explorerUrl as mesonExplorerUrl } from '../core/meson'
 import Tooltip from '@mui/material/Tooltip'
 
 import { useMetaportStore } from '../store/MetaportStore'
+import { useMpc } from './MetaportProvider'
 import { CHAINS_META } from '../core/metadata'
 
 function isTrailsTransfer(transfer: types.mp.TransferHistory): boolean {
@@ -91,7 +92,7 @@ export default function History(props: {
   const transactionsHistory = useMetaportStore((state) => state.transactionsHistory)
   const transfersHistory = useMetaportStore((state) => state.transfersHistory)
 
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
 
   const summaryOnly = props.summaryOnly ?? props.size === 'sm'
   const size = props.size ?? 'sm'

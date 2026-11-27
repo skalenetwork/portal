@@ -23,9 +23,8 @@
 
 import { Logger, type ILogObj } from 'tslog'
 import { Interface } from 'ethers'
-import { encodeFunctionData, erc20Abi } from 'viem'
+import { bytesToHex, concat, encodeFunctionData, erc20Abi, numberToHex, type Hex } from 'viem'
 import { Payload } from '@0xsequence/wallet-primitives'
-import { Bytes } from 'ox'
 import {
   TradeType,
   TrailsApi,
@@ -80,8 +79,6 @@ const HYDRATE_EXECUTE_AND_SWEEP_ABI = [
 const HYDRATE_CMD_ERC20_BALANCE_SELF = 0x30
 const APPROVE_AMOUNT_OFFSET = 36
 
-type Hex = `0x${string}`
-
 function placeholderOffset(calldata: string): number {
   const sentinel = TRAILS_HYDRATE_PLACEHOLDER_AMOUNT.toString(16).padStart(64, '0')
   const hex = calldata.toLowerCase()
@@ -91,14 +88,14 @@ function placeholderOffset(calldata: string): number {
   return -1
 }
 
-function hydrateSection(callIndex: number, token: string, offset: number): Bytes.Bytes {
-  return Bytes.concat(
-    Bytes.fromNumber(callIndex, { size: 1 }),
-    Bytes.fromNumber(HYDRATE_CMD_ERC20_BALANCE_SELF, { size: 1 }),
-    Bytes.fromNumber(offset, { size: 2 }),
-    Bytes.fromHex(token.toLowerCase() as Hex),
-    Bytes.fromNumber(0, { size: 1 })
-  )
+function hydrateSection(callIndex: number, token: string, offset: number): Hex {
+  return concat([
+    numberToHex(callIndex, { size: 1 }),
+    numberToHex(HYDRATE_CMD_ERC20_BALANCE_SELF, { size: 1 }),
+    numberToHex(offset, { size: 2 }),
+    token.toLowerCase() as Hex,
+    numberToHex(0, { size: 1 })
+  ])
 }
 
 const packedCall = (to: string, data: string) => ({
@@ -133,7 +130,7 @@ export function wrapWithTrailsHydrate(
     abi: HYDRATE_EXECUTE_AND_SWEEP_ABI,
     functionName: 'hydrateExecuteAndSweep',
     args: [
-      Bytes.toHex(
+      bytesToHex(
         Payload.encode({
           type: 'call',
           space: 0n,
@@ -141,12 +138,7 @@ export function wrapWithTrailsHydrate(
           calls: [packedCall(token, approve), packedCall(target, hydrated)]
         })
       ),
-      Bytes.toHex(
-        Bytes.concat(
-          hydrateSection(0, token, APPROVE_AMOUNT_OFFSET),
-          hydrateSection(1, token, offset)
-        )
-      ),
+      concat([hydrateSection(0, token, APPROVE_AMOUNT_OFFSET), hydrateSection(1, token, offset)]),
       sweepTarget as Hex,
       [token as Hex],
       false

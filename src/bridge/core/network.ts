@@ -28,7 +28,6 @@ import { type Connector, type UseSwitchChainReturnType } from 'wagmi'
 import {
   mainnet,
   hoodi,
-  holesky,
   base,
   baseSepolia,
   arbitrum,
@@ -85,7 +84,6 @@ export function getExtChain(chainName: string): Chain {
   return chain
 }
 
-export const MAINNET_CHAINS = [mainnet, hoodi, holesky, base, baseSepolia]
 export const NETWORK_MAINNET_CHAINS: { [network in types.SkaleNetwork]: Chain } = {
   mainnet: mainnet,
   testnet: hoodi,
@@ -96,7 +94,7 @@ export const NETWORK_MAINNET_CHAINS: { [network in types.SkaleNetwork]: Chain } 
 }
 
 export function isMainnetChainId(
-  chainId: number | BigInt,
+  chainId: number | bigint,
   skaleNetwork: types.SkaleNetwork
 ): boolean {
   return Number(chainId) === NETWORK_MAINNET_CHAINS[skaleNetwork].id
@@ -115,7 +113,7 @@ export function chainIdToName(chainId: number, skaleNetwork: types.SkaleNetwork)
   return _chainIdToExtName[chainId] ?? constants.MAINNET_CHAIN_NAME
 }
 
-export function mainnetProvider(mainnetEndpoint: string): Provider {
+export function mainnetProvider(mainnetEndpoint: string | undefined): Provider {
   return new JsonRpcProvider(mainnetEndpoint)
 }
 
@@ -123,7 +121,7 @@ export function sChainProvider(network: types.SkaleNetwork, chainName: string): 
   if (isExtChain(chainName)) {
     return new JsonRpcProvider(extChainRpcUrl(chainName))
   }
-  const endpoint = endpoints.get(null, network, chainName)
+  const endpoint = endpoints.get(undefined, network, chainName)
   return new JsonRpcProvider(endpoint)
 }
 
@@ -139,7 +137,7 @@ type WalletConnectProvider = {
 
 const UNSUPPORTED_METHOD_CODES = [4200, -32601]
 
-export function isUnsupportedChainMethod(error: unknown): boolean {
+function isUnsupportedChainMethod(error: unknown): boolean {
   for (let e = error; e; e = (e as { cause?: unknown }).cause) {
     if (UNSUPPORTED_METHOD_CODES.includes((e as { code?: number }).code as number)) return true
   }
@@ -161,6 +159,17 @@ export async function walletCanUseChain(
   )
 }
 
+const SWITCH_POLL_ATTEMPTS = 20
+const SWITCH_POLL_INTERVAL_MS = 250
+
+async function waitForChain(walletClient: WalletClient, chainId: number): Promise<boolean> {
+  for (let i = 0; i < SWITCH_POLL_ATTEMPTS; i++) {
+    if ((await walletClient.getChainId()) === chainId) return true
+    await new Promise((resolve) => setTimeout(resolve, SWITCH_POLL_INTERVAL_MS))
+  }
+  return false
+}
+
 export async function enforceNetwork(
   walletClient: WalletClient,
   switchChain: UseSwitchChainReturnType['switchChainAsync'],
@@ -175,10 +184,16 @@ export async function enforceNetwork(
   } catch (error) {
     if (isUnsupportedChainMethod(error)) {
       throw new Error(
-        `Your wallet cannot add ${chainName}. Use a wallet that supports custom networks.`
+        `Your wallet cannot add ${chainName}. Use a wallet that supports custom networks.`,
+        { cause: error }
       )
     }
     throw error
+  }
+  if (!(await waitForChain(walletClient, id))) {
+    throw new Error(
+      `Wallet did not switch to ${chainName}. Switch network in your wallet and retry.`
+    )
   }
   return id
 }

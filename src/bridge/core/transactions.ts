@@ -28,7 +28,7 @@ import { types } from '@/core'
 const log = new Logger<ILogObj>({ name: 'metaport:core:transactions' })
 
 export async function sendTransaction(
-  signer: Signer,
+  signer: Signer | undefined,
   func: ContractMethod,
   args: any[],
   name: string,
@@ -36,6 +36,7 @@ export async function sendTransaction(
   value?: bigint
 ): Promise<types.mp.TxResponse> {
   log.info('💡 Sending transaction: ' + name)
+  if (!signer) throw new Error(`No signer to send ${name}`)
   const tx = await func.populateTransaction(...args)
   if (value !== undefined) {
     tx.value = value
@@ -44,7 +45,9 @@ export async function sendTransaction(
   log.info(
     `⏳ ${name} mining - tx: ${response.hash}, nonce: ${response.nonce}, gasLimit: ${response.gasLimit}`
   )
-  await response.wait(confirmations)
+  const receipt = await response.wait(confirmations)
+  // wait() resolves to null only when confirmations is 0
+  if (!receipt) throw new Error(`${name}: no receipt for ${response.hash}`)
   log.info('✅ ' + name + ' mined - tx: ' + response.hash)
-  return { response }
+  return { response, receipt }
 }

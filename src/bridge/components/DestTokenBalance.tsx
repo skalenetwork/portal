@@ -3,12 +3,13 @@ import { useAccount } from 'wagmi'
 
 import TokenBalance from './TokenBalance'
 import { useMetaportStore } from '../store/MetaportStore'
+import { useMpc } from './MetaportProvider'
 import { BALANCE_UPDATE_INTERVAL_MS } from '../core/constants'
 
 export default function DestTokenBalance() {
   const { address } = useAccount()
 
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
   const token = useMetaportStore((state) => state.token)
   const destTokenBalance = useMetaportStore((state) => state.destTokenBalance)
   const updateDestTokenBalance = useMetaportStore((state) => state.updateDestTokenBalance)

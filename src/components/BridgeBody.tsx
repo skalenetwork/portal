@@ -21,7 +21,7 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { type types, metadata, constants, networks } from '@/core'
+import { type types, networks } from '@/core'
 import { NETWORKS } from '@/lib/constants'
 import Collapse from '@mui/material/Collapse'
 import PopularActions from './PopularActions'
@@ -34,7 +34,7 @@ import {
   ChainsList,
   SkConnect,
   useMetaportStore,
-  useUIStore,
+  useMpc,
   AmountErrorMessage,
   TokenBalance,
   DestTokenBalance,
@@ -64,29 +64,19 @@ export default function BridgeBody(props: { chainsMeta: types.ChainsMetadataMap 
   const setChainName2 = useMetaportStore((state) => state.setChainName2)
   const swapChains = useMetaportStore((state) => state.swapChains)
 
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
   const tokenBalances = useMetaportStore((state) => state.tokenBalances)
 
   const errorMessage = useMetaportStore((state) => state.errorMessage)
 
   const transferInProgress = useMetaportStore((state) => state.transferInProgress)
 
-  const theme = useUIStore((state) => state.theme)
-
   const { address } = useAccount()
-
-  const sourceBg = theme.vibrant
-    ? metadata.chainBg(mpc.config.skaleNetwork, props.chainsMeta, chainName1)
-    : constants.GRAY_BG
-  const destBg = theme.vibrant
-    ? metadata.chainBg(mpc.config.skaleNetwork, props.chainsMeta, chainName2)
-    : constants.GRAY_BG
 
   const stepsMetadata = useMetaportStore((state) => state.stepsMetadata)
   const currentStep = useMetaportStore((state) => state.currentStep)
   const trailsQuote = useMetaportStore((state) => state.trailsQuote)
   const trailsQuoteError = useMetaportStore((state) => state.trailsQuoteError)
-  const trailsIntentId = useMetaportStore((state) => state.trailsIntentId)
   const trailsTrackerReady = useMetaportStore((state) => state.trailsTrackerReady)
 
   const mesonQuote = useMetaportStore((state) => state.mesonQuote)
@@ -121,7 +111,6 @@ export default function BridgeBody(props: { chainsMeta: types.ChainsMetadataMap 
                   balance={tokenBalances[token.keyname]}
                   symbol={token.meta.symbol}
                   decimals={token.meta.decimals ?? undefined}
-                  truncate={10}
                   mpc={mpc}
                 />
               ) : null

@@ -21,20 +21,16 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { MetaportProvider, getMetaportTheme, useThemeMode } from '@/bridge'
-import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles'
+import { MetaportProvider, useThemeMode } from '@/bridge'
 import { Toaster, type ToasterProps } from 'sonner'
 
 import Portal from './Portal'
 
 import { METAPORT_CONFIG } from './data/metaportConfig'
-import { createMuiTheme } from '@/lib/themes'
 
-METAPORT_CONFIG.mainnetEndpoint = import.meta.env.VITE_MAINNET_ENDPOINT
+METAPORT_CONFIG.mainnetEndpoint =
+  import.meta.env.VITE_MAINNET_ENDPOINT || METAPORT_CONFIG.mainnetEndpoint
 METAPORT_CONFIG.projectId = import.meta.env.VITE_WC_PROJECT_ID
-
-const mpTheme = getMetaportTheme(METAPORT_CONFIG.theme)
-const muiTheme = createMuiTheme(mpTheme)
 
 function ThemedToaster(props: Omit<ToasterProps, 'theme'>) {
   const { mode } = useThemeMode()
@@ -43,15 +39,11 @@ function ThemedToaster(props: Omit<ToasterProps, 'theme'>) {
 export default function App() {
   return (
     <div className="min-h-screen">
-      <StyledEngineProvider injectFirst>
-        <ThemeProvider theme={muiTheme}>
-          <MetaportProvider config={METAPORT_CONFIG}>
-            <div className="app-shell">
-              <Portal />
-            </div>
-          </MetaportProvider>
-        </ThemeProvider>
-      </StyledEngineProvider>
+      <MetaportProvider config={METAPORT_CONFIG}>
+        <div className="app-shell">
+          <Portal />
+        </div>
+      </MetaportProvider>
       <ThemedToaster
         position="bottom-right"
         richColors

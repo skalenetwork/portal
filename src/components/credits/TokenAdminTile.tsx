@@ -196,33 +196,6 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
               grow
               text="Enter the new price"
               className={styles.inputAmount}
-              children={
-                <div className="flex items-center amountInput">
-                  <div className="grow">
-                    <TextField
-                      inputRef={(input) => input?.focus()}
-                      type="number"
-                      variant="standard"
-                      placeholder="0.00"
-                      value={price}
-                      onChange={handleAmountChange}
-                      disabled={!!loading}
-                      style={{ width: '100%' }}
-                      sx={{
-                        '& .MuiInputBase-input': {
-                          color: 'var(--foreground)'
-                        }
-                      }}
-                      slotProps={{
-                        htmlInput: { step: '0.1', lang: 'en-US' }
-                      }}
-                    />
-                  </div>
-                  <div className="text-xs p font-bold text-foreground! mr-2.5 uppercase">
-                    {token.symbol}
-                  </div>
-                </div>
-              }
               icon={
                 <TokenIcon
                   tokenSymbol={token.symbol.toLowerCase()}
@@ -230,7 +203,33 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
                   iconUrl={token.iconUrl}
                 />
               }
-            />
+            >
+              <div className="flex items-center amountInput">
+                <div className="grow">
+                  <TextField
+                    inputRef={(input) => input?.focus()}
+                    type="number"
+                    variant="standard"
+                    placeholder="0.00"
+                    value={price}
+                    onChange={handleAmountChange}
+                    disabled={!!loading}
+                    style={{ width: '100%' }}
+                    sx={{
+                      '& .MuiInputBase-input': {
+                        color: 'var(--foreground)'
+                      }
+                    }}
+                    slotProps={{
+                      htmlInput: { step: '0.1', lang: 'en-US' }
+                    }}
+                  />
+                </div>
+                <div className="text-xs p font-bold text-foreground! mr-2.5 uppercase">
+                  {token.symbol}
+                </div>
+              </div>
+            </Tile>
           </SkPaper>
           <Button
             size="md"

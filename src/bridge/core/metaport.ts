@@ -153,7 +153,7 @@ export default class MetaportCore {
    * // To get all tokens from 'a'
    * const tokens = mpc.tokens('a');
    */
-  tokens(from: string, to?: string | null): types.mp.TokenDataTypesMap {
+  tokens(from: string, to: string | null = null): types.mp.TokenDataTypesMap {
     if (from === undefined || from === null || from === '') return getEmptyTokenDataMap()
     return createTokensMap(from, to, this.#config)
   }
@@ -170,13 +170,12 @@ export default class MetaportCore {
     tokenContracts: types.mp.TokenContractsMap,
     address: string
   ): Promise<types.mp.TokenBalancesMap> {
-    const balances: types.mp.TokenBalancesMap = {}
-    const tokenKeynames = Object.keys(tokenContracts)
-    for (const tokenKeyname of tokenKeynames) {
-      if (!tokenContracts[tokenKeyname]) continue
-      balances[tokenKeyname] = await tokenContracts[tokenKeyname].balanceOf(address)
-    }
-    return balances
+    const entries = await Promise.all(
+      Object.entries(tokenContracts)
+        .filter(([, contract]) => contract)
+        .map(async ([keyname, contract]) => [keyname, await contract.balanceOf(address)] as const)
+    )
+    return Object.fromEntries(entries)
   }
 
   tokenContracts(
@@ -189,12 +188,12 @@ export default class MetaportCore {
     const contracts: types.mp.TokenContractsMap = {}
     if (tokens[tokenType]) {
       Object.keys(tokens[tokenType]).forEach((tokenKeyname) => {
-        let destChainName
+        let destChainName: string | null = null
         if (customAbiTokenType === dc.CustomAbiTokenType.erc20wrap) {
           destChainName = findFirstWrapperChainName(tokens[tokenType][tokenKeyname])
           if (!destChainName) return
         }
-        contracts[tokenKeyname] = this.tokenContract(
+        const contract = this.tokenContract(
           chainName,
           tokenKeyname,
           tokenType,
@@ -202,6 +201,7 @@ export default class MetaportCore {
           customAbiTokenType,
           destChainName
         )
+        if (contract) contracts[tokenKeyname] = contract
       })
     }
     return contracts
@@ -212,14 +212,17 @@ export default class MetaportCore {
     tokenKeyname: string,
     tokenType: dc.TokenType,
     provider: Provider,
-    customAbiTokenType?: dc.TokenTypeExtended,
-    destChainName?: string
+    customAbiTokenType?: dc.TokenTypeExtended | null,
+    destChainName?: string | null
   ): Contract | undefined {
     const token = this.#config.connections[chainName][tokenType][tokenKeyname]
     if (!token.address) return
-    const abi = customAbiTokenType ? ERC_ABIS[customAbiTokenType].abi : ERC_ABIS[tokenType].abi
-    const address = customAbiTokenType ? token.chains[destChainName].wrapper : token.address
-    return new Contract(address, abi, provider)
+    if (!customAbiTokenType) return new Contract(token.address, ERC_ABIS[tokenType].abi, provider)
+    const wrapper = destChainName ? token.chains[destChainName]?.wrapper : undefined
+    if (!wrapper) {
+      throw new Error(`No ${customAbiTokenType} wrapper for ${tokenKeyname} on ${chainName}`)
+    }
+    return new Contract(wrapper, ERC_ABIS[customAbiTokenType].abi, provider)
   }
 
   originAddress(
@@ -236,7 +239,7 @@ export default class MetaportCore {
     return token.chains[isClone ? chainName1 : chainName2].wrapper ?? token.address
   }
 
-  endpoint(chainName: string): string {
+  endpoint(chainName: string): string | undefined {
     if (isExtChain(chainName)) return extChainRpcUrl(chainName)
     return endpoints.get(this.#config.mainnetEndpoint, this.#config.skaleNetwork, chainName)
   }
@@ -285,7 +288,7 @@ export default class MetaportCore {
       log.debug(`returning cached ima for ${chainName}`)
       return this.#imaCache[chainName] as SChain
     }
-    let provider = externalProvider ?? sChainProvider(this.#config.skaleNetwork, chainName)
+    const provider = externalProvider ?? sChainProvider(this.#config.skaleNetwork, chainName)
     let instance: Instance | null = null
     if (!isExtChain(chainName)) {
       instance = await this.getInstance(
@@ -294,7 +297,7 @@ export default class MetaportCore {
         contracts.PREDEPLOYED_ALIAS
       )
     }
-    const schain = new SChain(provider, instance as Instance, signer)
+    const schain = new SChain(provider, instance, signer)
     if (externalProvider === undefined && signer === undefined) {
       log.debug(`caching ima for ${chainName}`)
       this.#imaCache[chainName] = schain
@@ -311,7 +314,7 @@ export default class MetaportCore {
 
   tokenChanged(
     chainName1: string,
-    ima2: MainnetChain | SChain,
+    ima2: MainnetChain | SChain | null,
     token: dc.TokenData | null | undefined,
     destChainName?: string
   ): Partial<MetaportState> {
@@ -324,16 +327,10 @@ export default class MetaportCore {
         amount: '',
         currentStep: 0
       }
-    let destTokenContract
-    if (destChainName) {
-      destTokenContract = this.tokenContract(
-        destChainName,
-        token.keyname,
-        token.type,
-        ima2.provider,
-        null,
-        chainName1
-      )
+    let destTokenContract: Contract | null = null
+    if (destChainName && ima2) {
+      destTokenContract =
+        this.tokenContract(destChainName, token.keyname, token.type, ima2.provider) ?? null
     }
     return {
       token,
@@ -349,7 +346,7 @@ export default class MetaportCore {
   async chainChanged(
     chainName1: string,
     chainName2: string,
-    prevToken: dc.TokenData
+    prevToken: dc.TokenData | null
   ): Promise<Partial<MetaportState>> {
     if (chainName1 === '' || chainName2 === '') {
       return { chainName1, chainName2 }
@@ -376,11 +373,12 @@ export default class MetaportCore {
     )
 
     if (tokens.eth?.eth && chainName1 !== constants.MAINNET_CHAIN_NAME && !isExt1) {
-      tokenContracts.eth = this.tokenContract(chainName1, 'eth', dc.TokenType.eth, ima1.provider)
+      const ethContract = this.tokenContract(chainName1, 'eth', dc.TokenType.eth, ima1.provider)
+      if (ethContract) tokenContracts.eth = ethContract
 
       const destChainName = findFirstWrapperChainName(tokens.eth.eth)
       if (destChainName) {
-        wrappedTokenContracts.eth = this.tokenContract(
+        const wrappedEthContract = this.tokenContract(
           chainName1,
           'eth',
           dc.TokenType.eth,
@@ -388,15 +386,11 @@ export default class MetaportCore {
           dc.CustomAbiTokenType.erc20wrap,
           destChainName
         )
+        if (wrappedEthContract) wrappedTokenContracts.eth = wrappedEthContract
       }
     }
 
-    const prevTokenKeyname = prevToken?.keyname
-    const prevTokenType = prevToken?.type
-    const token =
-      prevTokenKeyname && tokens[prevTokenType][prevTokenKeyname]
-        ? tokens[prevTokenType][prevTokenKeyname]
-        : null
+    const token = (prevToken && tokens[prevToken.type][prevToken.keyname]) || null
 
     return {
       ima1,

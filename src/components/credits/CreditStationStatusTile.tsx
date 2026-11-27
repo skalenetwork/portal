@@ -88,7 +88,7 @@ const CreditStationStatusTile: React.FC<CreditStationStatusTileProps> = ({
       await sendTransaction(signer, method, [], `creditStation:${action}`)
       notify.temporarySuccess(`Credit station ${action}d`)
       await loadPausedStatus()
-    } catch (error) {
+    } catch {
       setErrorMsg('Transaction failed')
       notify.permanentError('Transaction failed')
     } finally {

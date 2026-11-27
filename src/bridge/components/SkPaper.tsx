@@ -21,12 +21,12 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { ReactElement } from 'react'
+import type { ReactNode } from 'react'
 import styles from '../styles/styles.module.scss'
 
 export default function SkPaper(props: {
   className?: string
-  children?: ReactElement | ReactElement[] | undefined | null
+  children?: ReactNode
   background?: string
   gray?: boolean
   rounded?: boolean

@@ -58,6 +58,7 @@ export default function Stats() {
           }}
           className="invert-100 dark:invert-0"
           src={DASHBOARD_URL}
+          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         ></iframe>
       </Stack>
     </Container>

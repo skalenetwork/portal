@@ -52,7 +52,7 @@ export default function Summary(props: {
   retrieveUnlocked: (rewardInfo: types.st.IRewardInfo) => Promise<void>
   loading: types.st.IRewardInfo | types.st.IDelegationInfo | false
   customAddress: types.AddressType | undefined
-  sklPrice: bigint
+  sklPrice: bigint | undefined
 }) {
   function getTitle() {
     if (props.type === types.st.DelegationType.ESCROW) return 'Escrow'

@@ -21,7 +21,7 @@
  * @copyright SKALE Labs 2022-Present
  */
 
-import { dc, types } from '@/core'
+import { types } from '@/core'
 import { DEFAULT_MP_Z_INDEX } from './constants'
 
 const defaultThemes = {
@@ -29,14 +29,12 @@ const defaultThemes = {
     primary: '#29FF94',
     background: '#000000',
     mode: 'dark',
-    position: dc.Positions.bottomRight,
     zIndex: DEFAULT_MP_Z_INDEX
   },
   light: {
     primary: '#173CFF',
     background: '#EFEFEF',
     mode: 'light',
-    position: dc.Positions.bottomRight,
     zIndex: DEFAULT_MP_Z_INDEX
   }
 }
@@ -55,22 +53,28 @@ const MUI_ELEMENTS = [
 
 const INDEX_STEP = 50
 
-export function getWidgetTheme(theme: types.mp.Theme | null | undefined): types.mp.Theme {
-  if (!theme) return defaultThemes.dark as types.mp.Theme
+function defaultTheme(mode: string): types.mp.ResolvedTheme {
+  return mode === 'light' ? defaultThemes.light : defaultThemes.dark
+}
+
+export function getWidgetTheme(theme: types.mp.Theme | null | undefined): types.mp.ResolvedTheme {
+  if (!theme) return defaultThemes.dark
   if (theme.mode && Object.keys(theme).length === 1) {
-    return defaultThemes[theme.mode] as types.mp.Theme
+    return defaultTheme(theme.mode)
   }
-  if (theme.position === undefined) theme.position = dc.Positions.bottomRight
-  if (theme.zIndex === undefined) theme.zIndex = DEFAULT_MP_Z_INDEX
-  if (theme.background === undefined) theme.background = defaultThemes[theme.mode].background
-  if (theme.primary === undefined) theme.primary = defaultThemes[theme.mode].primary
-  return theme
+  return {
+    ...theme,
+    zIndex: theme.zIndex ?? DEFAULT_MP_Z_INDEX,
+    background: theme.background ?? defaultTheme(theme.mode).background,
+    primary: theme.primary ?? defaultTheme(theme.mode).primary
+  }
 }
 
 export function getOverlayZIndex(theme: types.mp.Theme): number {
-  return theme.zIndex + (MUI_ELEMENTS.length + 1) * INDEX_STEP
+  return (theme.zIndex ?? DEFAULT_MP_Z_INDEX) + (MUI_ELEMENTS.length + 1) * INDEX_STEP
 }
 
-export function getMuiZIndex(theme: types.mp.Theme): object {
-  return MUI_ELEMENTS.reduce((x, y, i) => ((x[y] = theme.zIndex + (i + 1) * INDEX_STEP), x), {})
+export function getMuiZIndex(theme: types.mp.Theme): Record<string, number> {
+  const zIndex = theme.zIndex ?? DEFAULT_MP_Z_INDEX
+  return Object.fromEntries(MUI_ELEMENTS.map((name, i) => [name, zIndex + (i + 1) * INDEX_STEP]))
 }

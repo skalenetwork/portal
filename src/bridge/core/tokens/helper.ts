@@ -27,15 +27,17 @@ export function getEmptyTokenDataMap(): types.mp.TokenDataTypesMap {
   return { eth: {}, erc20: {}, erc721: {}, erc721meta: {}, erc1155: {} }
 }
 
-export function getAvailableTokenNumers(availableTokens): number[] {
+export function getAvailableTokenNumers(availableTokens: types.mp.TokenDataTypesMap): number[] {
   return Object.entries(availableTokens).map(([_key, value]) => Object.entries(value).length)
 }
 
-export function getAvailableTokensTotal(availableTokens): number {
+export function getAvailableTokensTotal(availableTokens: types.mp.TokenDataTypesMap): number {
   return getAvailableTokenNumers(availableTokens).reduce((a, b) => a + b, 0)
 }
 
-export function getDefaultToken(availableTokens: types.mp.TokenDataTypesMap): dc.TokenData {
+export function getDefaultToken(
+  availableTokens: types.mp.TokenDataTypesMap | undefined
+): dc.TokenData | undefined {
   if (availableTokens === undefined) return
   const availableTokenNumers = getAvailableTokenNumers(availableTokens)
   if (helper.eqArrays(availableTokenNumers, [0, 1, 0, 0, 0])) {

@@ -36,9 +36,24 @@ import { styles } from '../core/css'
 import { useUIStore } from '../store/Store'
 import { useMetaportStore } from '../store/MetaportStore'
 import MetaportCore from '../core/metaport'
-import { createWallet, setWalletTheme } from '../core/appkit'
+import { getWagmiConfig, initWallet, setWalletTheme } from '../core/appkit'
 
 const queryClient = new QueryClient()
+
+// The store starts with `mpc: null` and `theme: null`; MetaportProvider doesn't render its
+// children until both are set, so a null in these hooks means they are used outside the provider.
+
+export function useMpc(): MetaportCore {
+  const mpc = useMetaportStore((state) => state.mpc)
+  if (!mpc) throw new Error('useMpc must be used within MetaportProvider')
+  return mpc
+}
+
+export function useMetaportTheme(): types.mp.Theme {
+  const theme = useUIStore((state) => state.theme)
+  if (!theme) throw new Error('useMetaportTheme must be used within MetaportProvider')
+  return theme
+}
 
 export default function MetaportProvider(props: {
   config: types.mp.Config
@@ -48,15 +63,12 @@ export default function MetaportProvider(props: {
   const setTheme = useUIStore((state) => state.setTheme)
   const setMpc = useMetaportStore((state) => state.setMpc)
   const addTransaction = useMetaportStore((state) => state.addTransaction)
-  const setOpen = useUIStore((state) => state.setOpen)
   const metaportTheme = useUIStore((state) => state.theme)
+  const mpc = useMetaportStore((state) => state.mpc)
 
-  const widgetTheme = getWidgetTheme(props.config.theme)
-
-  const wagmiConfig = useMemo(
-    () => createWallet(props.config, widgetTheme),
-    [props.config.skaleNetwork, props.config.projectId, props.config.chains.join(',')]
-  )
+  const { config } = props
+  const widgetTheme = useMemo(() => getWidgetTheme(config.theme), [config.theme])
+  const wagmiConfig = useMemo(() => getWagmiConfig(config), [config])
 
   const theme = useMemo(() => {
     const disabledInputColor = 'color-mix(in srgb, var(--color-foreground) 50%, transparent)'
@@ -81,45 +93,48 @@ export default function MetaportProvider(props: {
         }
       }
     })
-  }, [widgetTheme.mode, widgetTheme.background, widgetTheme.primary, widgetTheme.zIndex])
-
-  function actionStateUpdated(e: CustomEvent) {
-    const actionStateUpdate: types.mp.ActionStateUpdate = e.detail
-    if (!actionStateUpdate.transactionHash) return
-    const done =
-      actionStateUpdate.actionState === 'unlockDone' ||
-      actionStateUpdate.actionState === 'unwrapDone'
-    addTransaction({
-      transactionHash: actionStateUpdate.transactionHash,
-      timestamp: actionStateUpdate.timestamp,
-      chainName: done
-        ? actionStateUpdate.actionData.chainName2
-        : actionStateUpdate.actionData.chainName1,
-      txName: actionStateUpdate.actionState
-    })
-  }
+  }, [widgetTheme])
 
   useEffect(() => {
-    setOpen(props.config.openOnLoad)
+    function actionStateUpdated(e: CustomEvent) {
+      const actionStateUpdate: types.mp.ActionStateUpdate = e.detail
+      if (!actionStateUpdate.transactionHash || actionStateUpdate.timestamp === undefined) return
+      const done =
+        actionStateUpdate.actionState === 'unlockDone' ||
+        actionStateUpdate.actionState === 'unwrapDone'
+      addTransaction({
+        transactionHash: actionStateUpdate.transactionHash,
+        timestamp: actionStateUpdate.timestamp,
+        chainName: done
+          ? actionStateUpdate.actionData.chainName2
+          : actionStateUpdate.actionData.chainName1,
+        txName: actionStateUpdate.actionState
+      })
+    }
     window.addEventListener('metaport_actionStateUpdated', actionStateUpdated as EventListener)
     return () => {
       window.removeEventListener('metaport_actionStateUpdated', actionStateUpdated as EventListener)
     }
-  }, [])
+  }, [addTransaction])
 
   useEffect(() => {
     setTheme(widgetTheme)
-  }, [setTheme])
+  }, [setTheme, widgetTheme])
 
   useEffect(() => {
-    setMpc(new MetaportCore(props.config))
-  }, [setMpc])
+    setMpc(new MetaportCore(config))
+  }, [setMpc, config])
+
+  // must run before setWalletTheme, which targets the wallet initWallet selects
+  useEffect(() => {
+    initWallet(config)
+  }, [config])
 
   useEffect(() => {
     setWalletTheme(widgetTheme.mode as 'light' | 'dark')
   }, [widgetTheme.mode])
 
-  if (!metaportTheme) return null
+  if (!metaportTheme || !mpc) return null
 
   return (
     <WagmiProvider config={wagmiConfig}>

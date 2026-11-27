@@ -21,8 +21,9 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { type TransactionResponse } from 'ethers'
+import { type TransactionReceipt, type TransactionResponse } from 'ethers'
 
 export interface TxResponse {
   response: TransactionResponse
+  receipt: TransactionReceipt
 }

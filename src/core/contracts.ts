@@ -144,7 +144,10 @@ export const CREDIT_STATION_LEDGER_CONTRACTS: {
   }
 }
 
-export const PAYMASTER_CONTRACTS = {
+export const PAYMASTER_CONTRACTS: Record<
+  types.SkaleNetwork | 'staging',
+  { chain: string; address: types.AddressType }
+> = {
   mainnet: {
     chain: 'elated-tan-skat',
     address: '0x0d66cA00CbAD4219734D7FDF921dD7Caadc1F78D'
@@ -162,6 +165,14 @@ export const PAYMASTER_CONTRACTS = {
     address: '0x'
   },
   testnet: {
+    chain: '',
+    address: '0x'
+  },
+  base: {
+    chain: '',
+    address: '0x'
+  },
+  'base-sepolia-testnet': {
     chain: '',
     address: '0x'
   }

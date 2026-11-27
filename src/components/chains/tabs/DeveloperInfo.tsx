@@ -42,10 +42,7 @@ import {
   FileDigit,
   GlobeLock,
   HardDrive,
-  Rabbit,
   RadioTower,
-  ScanQrCode,
-  UserRoundCheck,
   UserStar
 } from 'lucide-react'
 

@@ -24,7 +24,7 @@
 import Container from '@mui/material/Container'
 import Button from '@/ui/Button'
 import Stack from '@mui/material/Stack'
-import { History as TransfersHistory, SkPaper, useMetaportStore } from '@/bridge'
+import { History as TransfersHistory, useMetaportStore, useMpc } from '@/bridge'
 
 import { ArrowLeftRight, Trash2 } from 'lucide-react'
 
@@ -33,7 +33,7 @@ import { META_TAGS } from '@/lib/meta'
 import BridgeMenu from '../components/BridgeMenu'
 
 export default function History() {
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
   const transfersHistory = useMetaportStore((state) => state.transfersHistory)
   const clearTransactionsHistory = useMetaportStore((state) => state.clearTransactionsHistory)
 

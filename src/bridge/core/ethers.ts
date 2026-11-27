@@ -20,54 +20,12 @@
  * @copyright SKALE Labs 2024-Present
  */
 
-import * as React from 'react'
+import { BrowserProvider, JsonRpcSigner, type Eip1193Provider } from 'ethers'
+import { type WalletClient } from 'viem'
 
-import {
-  type UseWalletClientReturnType,
-  useWalletClient,
-  usePublicClient,
-  type UsePublicClientReturnType
-} from 'wagmi'
-import { BrowserProvider, JsonRpcSigner, Eip1193Provider } from 'ethers'
-
-import { FallbackProvider, JsonRpcProvider } from 'ethers'
-import { type HttpTransport } from 'viem'
-
-export function walletClientToSigner(walletClient: UseWalletClientReturnType['data']) {
+export function walletClientToSigner(walletClient: WalletClient) {
   const { account, transport } = walletClient
+  if (!account) throw new Error('Wallet client has no account')
   const provider = new BrowserProvider(transport as Eip1193Provider, 'any')
-  const signer = new JsonRpcSigner(provider, account.address)
-  return signer
-}
-
-/** Hook to convert a viem Wallet Client to an ethers.js Signer. */
-export function useEthersSigner({ chainId }: { chainId?: number } = {}) {
-  const { data: walletClient } = useWalletClient({ chainId })
-  return React.useMemo(
-    () => (walletClient ? walletClientToSigner(walletClient) : undefined),
-    [walletClient]
-  )
-}
-
-export function publicClientToProvider(publicClient: UsePublicClientReturnType) {
-  const { chain, transport } = publicClient
-  const network = {
-    chainId: chain.id,
-    name: chain.name,
-    ensAddress: chain.contracts?.ensRegistry?.address
-  }
-  if (transport.type === 'fallback') {
-    const providers = (transport.transports as ReturnType<HttpTransport>[]).map(
-      ({ value }) => new JsonRpcProvider(value?.url, network)
-    )
-    if (providers.length === 1) return providers[0]
-    return new FallbackProvider(providers)
-  }
-  return new JsonRpcProvider(transport.url, network)
-}
-
-/** Hook to convert a viem Public Client to an ethers.js Provider. */
-export function useEthersProvider({ chainId }: { chainId?: number } = {}) {
-  const publicClient = usePublicClient({ chainId })
-  return React.useMemo(() => publicClientToProvider(publicClient), [publicClient])
+  return new JsonRpcSigner(provider, account.address)
 }

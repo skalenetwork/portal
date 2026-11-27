@@ -19,10 +19,7 @@ export default function ChainIcon(props: {
   const size = props.size ?? 'sm'
   const className = styles.chainIcon + ' ' + styles[`chainIcon${size}`]
   const bg = props.bg ?? true
-  let chainsMeta = props.chainsMeta
-  if (props.chainsMeta === undefined) {
-    chainsMeta = CHAINS_META[props.skaleNetwork]
-  }
+  const chainsMeta = props.chainsMeta ?? CHAINS_META[props.skaleNetwork]
   if (iconPath !== undefined) {
     return (
       <div

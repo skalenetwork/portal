@@ -42,7 +42,7 @@ export default function Delegations(props: {
   customAddress: types.AddressType | undefined
   customRewardAddress: types.AddressType | undefined
   setCustomRewardAddress: (customRewardAddress: types.AddressType | undefined) => void
-  sklPrice: bigint
+  sklPrice: bigint | undefined
 }) {
   const loaded = props.si[types.st.DelegationType.REGULAR] !== null
   const noDelegations =
@@ -102,6 +102,7 @@ export default function Delegations(props: {
                 loading={props.loading}
                 unstake={props.unstake}
                 cancelRequest={props.cancelRequest}
+                address={props.address}
                 customAddress={props.customAddress}
                 customRewardAddress={props.customRewardAddress}
                 setCustomRewardAddress={props.setCustomRewardAddress}
@@ -120,6 +121,7 @@ export default function Delegations(props: {
                 loading={props.loading}
                 unstake={props.unstake}
                 cancelRequest={props.cancelRequest}
+                address={props.address}
                 customAddress={props.customAddress}
                 customRewardAddress={props.customRewardAddress}
                 setCustomRewardAddress={props.setCustomRewardAddress}

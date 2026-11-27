@@ -22,7 +22,10 @@
  */
 
 import { isHexString, getNumber, randomBytes, keccak256, toBeHex, toBigInt } from 'ethers'
+import { Logger, type ILogObj } from 'tslog'
 import { MAX_NUMBER } from './constants'
+
+const log = new Logger<ILogObj>({ name: 'metaport:core:miner' })
 
 interface Params {
   difficulty?: bigint
@@ -39,14 +42,13 @@ export default class SkalePowMiner {
     nonce: string | number,
     gas: string | number,
     from: string
-  ): Promise<any> {
-    let address = from
-    nonce = isHexString(nonce) ? getNumber(nonce) : (nonce as number)
-    gas = isHexString(gas) ? getNumber(gas) : (gas as number)
-    return await this.mineFreeGas(gas as number, address, nonce as number)
+  ): Promise<bigint> {
+    const nonceNum = isHexString(nonce) ? getNumber(nonce) : Number(nonce)
+    const gasNum = isHexString(gas) ? getNumber(gas) : Number(gas)
+    return await this.mineFreeGas(gasNum, from, nonceNum)
   }
 
-  public async mineFreeGas(gasAmount: number, address: string, nonce: number): Promise<BigInt> {
+  public async mineFreeGas(gasAmount: number, address: string, nonce: number): Promise<bigint> {
     let nonceHash = toBigInt(keccak256(toBeHex(nonce, 32)))
     let addressHash = toBigInt(keccak256(address))
     let nonceAddressXOR = nonceHash ^ addressHash
@@ -67,8 +69,7 @@ export default class SkalePowMiner {
         await new Promise<void>((resolve) => setTimeout(resolve, 0))
       }
     }
-    const end = performance.now()
-    console.log(`PoW execution time: ${end - start} ms`)
+    log.debug(`PoW execution time: ${performance.now() - start} ms`)
     return toBigInt(candidate)
   }
 }

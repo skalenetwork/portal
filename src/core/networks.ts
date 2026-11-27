@@ -23,6 +23,7 @@
 
 import { type types } from '.'
 import { NetworksConfig } from './types'
+import { id } from 'ethers'
 
 export const networks: NetworksConfig = {
   mainnet: {
@@ -115,4 +116,9 @@ export function hasFeatureInAny(
   feature: types.NetworkFeature
 ): boolean {
   return networkNames.some((network) => hasFeature(network, feature))
+}
+
+/** SKALE chain id: the first 13 hex digits of keccak256(chainName). */
+export function schainChainId(schainName: string): number {
+  return Number(id(schainName).slice(0, 15))
 }

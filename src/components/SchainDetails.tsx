@@ -22,8 +22,10 @@
  */
 
 import { useState } from 'react'
+import { useWalletClient } from 'wagmi'
+import { type Chain } from 'viem'
 import Button from '@/ui/Button'
-import { type MetaportCore, SkPaper, explorer, Tile } from '@/bridge'
+import { type MetaportCore, SkPaper, explorer, Tile, openWallet } from '@/bridge'
 import { type types, metadata, constants, endpoints, networks, notify } from '@/core'
 
 import ArrowBackIosNewRoundedIcon from '@mui/icons-material/ArrowBackIosNewRounded'
@@ -33,7 +35,7 @@ import SkStack from './SkStack'
 import Breadcrumbs from './Breadcrumbs'
 import CollapsibleDescription from './CollapsibleDescription'
 import Logo from './Logo'
-import { getRpcUrl, getChainId } from '@/lib/chain'
+import { getRpcUrl, getChainIdInt } from '@/lib/chain'
 import { formatNumber } from '@/lib/timeHelper'
 import ChainTabsSection from './chains/tabs/ChainTabsSection'
 import CategoriesChips from './ecosystem/CategoriesChips'
@@ -59,6 +61,7 @@ export default function SchainDetails(props: {
 }) {
   const [loading, setLoading] = useState<boolean>(false)
   const [added, setAdded] = useState<boolean>(false)
+  const { data: walletClient } = useWalletClient()
 
   const network = props.mpc.config.skaleNetwork
   const proxyBase = endpoints.getProxyEndpoint(network)
@@ -69,31 +72,30 @@ export default function SchainDetails(props: {
     network,
     props.chain.name
   )
-  const chainId = getChainId(props.chain.name)
-
-  const networkParams = {
-    chainId,
-    chainName: metadata.getAlias(network, props.chainsMeta, props.chain.name),
-    rpcUrls: [rpcUrl],
+  const chain: Chain = {
+    id: getChainIdInt(props.chain.name),
+    name: metadata.getAlias(network, props.chainsMeta, props.chain.name),
     nativeCurrency: {
       name: networks.NATIVE_TOKEN_SYMBOLS[network],
       symbol: networks.NATIVE_TOKEN_SYMBOLS[network],
       decimals: 18
     },
-    blockExplorerUrls: [explorerUrl]
+    rpcUrls: { default: { http: [rpcUrl] } },
+    blockExplorers: { default: { name: 'SKALE Explorer', url: explorerUrl } }
   }
 
   async function addNetwork() {
+    if (!walletClient) {
+      openWallet()
+      return
+    }
     setLoading(true)
     try {
-      await window.ethereum.request({
-        method: 'wallet_addEthereumChain',
-        params: [networkParams]
-      })
+      await walletClient.addChain({ chain })
       setAdded(true)
-      notify.temporarySuccess(`Connected to ${networkParams.chainName}`)
-    } catch (e) {
-      console.error(e)
+      notify.temporarySuccess(`Connected to ${chain.name}`)
+    } catch {
+      notify.permanentError(`Failed to add ${chain.name}`)
     } finally {
       setLoading(false)
     }
