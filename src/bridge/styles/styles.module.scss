@@ -1,0 +1,261 @@
+.paper {
+    padding: 10px;
+    border-radius: var(--radius);
+    backdrop-filter: blur(6px);
+}
+
+.fullHeight {
+    height: 100%;
+}
+
+.modalContainer {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    transform: translate(-50%, 0);
+}
+
+.backdropBlur {
+    backdrop-filter: blur(5px);
+}
+
+button {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+.metaport {
+
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+
+    :global(.MuiAccordion-root) {
+        background-color: transparent !important;
+        background-image: none !important;
+    }
+
+    :global(.MuiAccordion-root:before) {
+        display: none !important;
+    }
+
+    :global(.MuiLinearProgress-root) {
+        border-radius: 20px;
+    }
+
+    :global(.MuiButton-root) {
+        font-weight: 600 !important;
+        box-shadow: none !important;
+        border-radius: var(--radius) !important;
+    }
+
+    :global(.Mui-disabled) {
+        :global(.MuiAccordionSummary-expandIconWrapper) {
+            display: none !important;
+        }
+
+        opacity: 1 !important;
+    }
+
+    :global(.MuiAccordionDetails-root) {
+        padding: 0 !important;
+    }
+}
+
+.chainIconBg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.chainIconBgxxs {
+    width: 17px;
+    height: 17px;
+    border-radius: 6px;
+}
+
+.chainIconBgxs {
+    width: 23px;
+    height: 23px;
+    border-radius: 8px;
+}
+
+.chainIconBgs {
+    width: 26px;
+    height: 26px;
+    border-radius: 20px;
+}
+
+.chainIconBgsm {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+}
+
+.chainIconBgmd {
+    width: 55px;
+    height: 55px;
+    border-radius: 15px;
+}
+
+.chainIconBglg {
+    width: 87px;
+    height: 87px;
+    border-radius: 30px;
+}
+
+.chainIconBgxl {
+    width: 160px;
+    height: 160px;
+    border-radius: 40px;
+}
+
+.chainIcon {
+    display: block;
+}
+
+.chainIconxxs {
+    width: 12px;
+    height: 12px;
+
+    svg {
+        width: 12px;
+        height: 12px;
+    }
+}
+
+.chainIconxs {
+    width: 17px;
+    height: 17px;
+
+    svg {
+        width: 17px;
+        height: 17px;
+    }
+}
+
+.chainIcons {
+    width: 20px;
+    height: 20px;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.chainIconsm {
+    width: 26px;
+    height: 26px;
+
+    svg {
+        width: 26px;
+        height: 26px;
+    }
+}
+
+.chainIconmd {
+    width: 37px;
+    height: 37px;
+
+    svg {
+        width: 37;
+        height: 37;
+    }
+}
+
+.chainIconlg {
+    width: 45px;
+    height: 45px;
+}
+
+.chainIconxl {
+    width: 100px;
+    height: 100px;
+}
+
+:global(.spin) {
+    transform: rotate(360deg);
+}
+
+.inputAmountLight {
+    input {
+        color: black;
+    }
+}
+
+.inputAmount {
+
+    img {
+        border-radius: 50%;
+    }
+
+    :global .MuiInput-root::after {
+        border-bottom: none !important;
+    }
+
+    :global .MuiInput-root::before {
+        border-bottom: none !important;
+    }
+
+    :global(input) {
+        border-radius: 4px 0 0 4px;
+        padding: 15px 17px;
+        font-weight: bold !important;
+        font-size: 28px;
+        transition: font-size 0.2s ease-in-out;
+    }
+
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+        /* display: none; <- Crashes Chrome on hover */
+        -webkit-appearance: none;
+        margin: 0;
+        /* <-- Apparently some margin are still there even though it's hidden */
+    }
+
+    :global input[type=number] {
+        -moz-appearance: textfield;
+        /* Firefox */
+    }
+}
+
+.skInputLight {
+    input {
+        color: black;
+    }
+}
+
+.skInput {
+    .MuiOutlinedInput-input {
+        padding: 14px 0 !important;
+    }
+
+    .MuiOutlinedInput-notchedOutline {
+        display: none;
+    }
+
+    input {
+        font-size: 0.9025rem !important;
+        line-height: 1.6 !important;
+        font-weight: 600 !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+            'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+            sans-serif !important;
+    }
+}
+
+.bridgeModalScroll {
+    max-height: calc(100vh - 200px);
+    overflow: auto;
+}
+
+.chainsModalScroll {
+    max-height: calc(100vh - 70px);
+    overflow: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}

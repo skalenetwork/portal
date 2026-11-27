@@ -21,10 +21,11 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { type types, metadata, constants, networks } from '@/core'
-import { NETWORKS } from '../core/constants'
+import { type types, networks } from '@/core'
+import { NETWORKS } from '@/lib/constants'
 import Collapse from '@mui/material/Collapse'
 import PopularActions from './PopularActions'
+import { useAccount } from 'wagmi'
 import {
   SkPaper,
   AmountInput,
@@ -33,8 +34,7 @@ import {
   ChainsList,
   SkConnect,
   useMetaportStore,
-  useUIStore,
-  useWagmiAccount,
+  useMpc,
   AmountErrorMessage,
   TokenBalance,
   DestTokenBalance,
@@ -48,7 +48,7 @@ import {
   MesonSwapTracker,
   NoTokenPairs,
   getAvailableTokensTotal
-} from '@skalenetwork/metaport'
+} from '@/bridge'
 
 export default function BridgeBody(props: { chainsMeta: types.ChainsMetadataMap }) {
   const { showFrom, showTo, showInput, showSwitch, showWT, showStepper } = useDisplayFunctions()
@@ -64,29 +64,19 @@ export default function BridgeBody(props: { chainsMeta: types.ChainsMetadataMap 
   const setChainName2 = useMetaportStore((state) => state.setChainName2)
   const swapChains = useMetaportStore((state) => state.swapChains)
 
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
   const tokenBalances = useMetaportStore((state) => state.tokenBalances)
 
   const errorMessage = useMetaportStore((state) => state.errorMessage)
 
   const transferInProgress = useMetaportStore((state) => state.transferInProgress)
 
-  const theme = useUIStore((state) => state.theme)
-
-  const { address } = useWagmiAccount()
-
-  const sourceBg = theme.vibrant
-    ? metadata.chainBg(mpc.config.skaleNetwork, props.chainsMeta, chainName1)
-    : constants.GRAY_BG
-  const destBg = theme.vibrant
-    ? metadata.chainBg(mpc.config.skaleNetwork, props.chainsMeta, chainName2)
-    : constants.GRAY_BG
+  const { address } = useAccount()
 
   const stepsMetadata = useMetaportStore((state) => state.stepsMetadata)
   const currentStep = useMetaportStore((state) => state.currentStep)
   const trailsQuote = useMetaportStore((state) => state.trailsQuote)
   const trailsQuoteError = useMetaportStore((state) => state.trailsQuoteError)
-  const trailsIntentId = useMetaportStore((state) => state.trailsIntentId)
   const trailsTrackerReady = useMetaportStore((state) => state.trailsTrackerReady)
 
   const mesonQuote = useMetaportStore((state) => state.mesonQuote)
@@ -121,7 +111,6 @@ export default function BridgeBody(props: { chainsMeta: types.ChainsMetadataMap 
                   balance={tokenBalances[token.keyname]}
                   symbol={token.meta.symbol}
                   decimals={token.meta.decimals ?? undefined}
-                  truncate={10}
                   mpc={mpc}
                 />
               ) : null

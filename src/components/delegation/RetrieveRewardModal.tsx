@@ -20,9 +20,10 @@
  * @copyright SKALE Labs 2024-Present
  */
 
-import { useState, useEffect, ChangeEvent } from 'react'
+import { useState, ChangeEvent } from 'react'
+import Button from '@/ui/Button'
 import { isAddress } from 'ethers'
-import { SkPaper, Tile, useThemeMode, styles } from '@skalenetwork/metaport'
+import { SkPaper, Tile, useThemeMode, styles } from '@/bridge'
 import { type types, helper } from '@/core'
 
 import {
@@ -30,7 +31,6 @@ import {
   Container,
   TextField,
   Box,
-  Button,
   Modal,
   InputAdornment,
   useMediaQuery,
@@ -41,7 +41,7 @@ import Message from '../Message'
 import SkBtn from '../SkBtn'
 
 import Avatar from 'boring-avatars'
-import { AVATAR_COLORS } from '../../core/constants'
+import { AVATAR_COLORS } from '@/ui'
 
 export default function RetrieveRewardModal(props: {
   address: types.AddressType | undefined
@@ -55,15 +55,17 @@ export default function RetrieveRewardModal(props: {
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const [edit, setEdit] = useState(false)
-  const [inputAddress, setInputAddress] = useState<string | undefined>(props.customRewardAddress)
+  const [inputAddress, setInputAddress] = useState<string | undefined>(props.address)
+  const [prevAddress, setPrevAddress] = useState(props.address)
   const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined)
   const [open, setOpen] = useState(false)
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
 
-  useEffect(() => {
+  if (props.address !== prevAddress) {
+    setPrevAddress(props.address)
     setInputAddress(props.address)
-  }, [props.address])
+  }
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setInputAddress(event.target.value)
@@ -82,10 +84,10 @@ export default function RetrieveRewardModal(props: {
   return (
     <div>
       <Button
-        size="small"
+        size="sm"
         onClick={handleOpen}
         disabled={props.disabled}
-        className="btn btnSm text-xs bg-accent-foreground! text-accent! align-center! disabled:text-foreground/70! disabled:bg-accent-foreground/15!"
+        className="text-xs align-center!"
       >
         Retrieve
       </Button>
@@ -98,7 +100,7 @@ export default function RetrieveRewardModal(props: {
       >
         <Box
           sx={{
-            position: 'absolute' as 'absolute',
+            position: 'absolute' as const,
             top: '50%',
             left: '50%',
             transform: 'translate(-50%, -50%)',
@@ -145,85 +147,80 @@ export default function RetrieveRewardModal(props: {
                         size={20}
                       />
                     }
-                    children={
-                      <div className="flex justify-end mt-2">
-                        <Button
-                          variant="text"
-                          className="btnSm bg-accent-foreground! text-accent!"
-                          onClick={() => setEdit(!edit)}
-                        >
-                          Change
-                        </Button>
-                      </div>
-                    }
-                  />
+                  >
+                    <div className="flex justify-end mt-2">
+                      <Button
+                        size="sm"
+
+                        onClick={() => setEdit(!edit)}
+                      >
+                        Change
+                      </Button>
+                    </div>
+                  </Tile>
                 ) : (
                   <Tile
                     text="Receiver address"
                     className="styles.inputAmount"
-                    children={
-                      <div className="flex items-center">
-                        <div className="grow">
-                          <TextField
-                            fullWidth
-                            placeholder="Enter wallet address"
-                            value={inputAddress}
-                            onChange={handleChange}
-                            className={`${styles.skInput} ${mode === 'light' && styles.skInputLight} bg-card! border border-border rounded-full shadow-xs`}
-                            sx={{
-                              '& .MuiOutlinedInput-root': { borderRadius: '25px' },
-                              '& fieldset': { border: 'none' }
-                            }}
-                            slotProps={{
-                              input: {
-                                startAdornment: (
-                                  <InputAdornment position="start">
-                                    <Avatar
-                                      variant="marble"
-                                      name={inputAddress}
-                                      colors={AVATAR_COLORS}
-                                      size={20}
-                                    />
-                                  </InputAdornment>
-                                )
-                              }
-                            }}
-                          />
-                        </div>
-                        <div>
-                          <div>
-                            <Button
-                              variant="contained"
-                              className="btnSm text-accent! bg-accent-foreground! ml-2.5!"
-                              onClick={saveAddress}
-                            >
-                              Save
-                            </Button>
-                            <Button
-                              variant="text"
-                              className="btnSm text-foreground! font-semibold hover:bg-foreground/10! ml-1.5!"
-                              onClick={() => {
-                                setInputAddress(props.address)
-                                props.setCustomRewardAddress(props.address)
-                                setEdit(false)
-                                setErrorMsg(undefined)
-                              }}
-                            >
-                              Reset
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    }
                     icon={<User size={17} />}
                     grow
-                  />
+                  >
+                    <div className="flex items-center">
+                      <div className="grow">
+                        <TextField
+                          fullWidth
+                          placeholder="Enter wallet address"
+                          value={inputAddress}
+                          onChange={handleChange}
+                          className={`${styles.skInput} ${mode === 'light' && styles.skInputLight} bg-card! border border-border rounded-full shadow-xs`}
+                          sx={{
+                            '& .MuiOutlinedInput-root': { borderRadius: '25px' },
+                            '& fieldset': { border: 'none' }
+                          }}
+                          slotProps={{
+                            input: {
+                              startAdornment: (
+                                <InputAdornment position="start">
+                                  <Avatar
+                                    variant="marble"
+                                    name={inputAddress}
+                                    colors={AVATAR_COLORS}
+                                    size={20}
+                                  />
+                                </InputAdornment>
+                              )
+                            }
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <div>
+                          <Button size="sm" className="ml-2.5!" onClick={saveAddress}>
+                            Save
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="font-semibold hover:bg-foreground/10! ml-1.5!"
+                            onClick={() => {
+                              setInputAddress(props.address)
+                              props.setCustomRewardAddress(props.address)
+                              setEdit(false)
+                              setErrorMsg(undefined)
+                            }}
+                          >
+                            Reset
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </Tile>
                 )}
                 <SkBtn
                   text={props.loading ? 'Retrieving' : 'Retrieve'}
                   disabled={props.disabled || edit}
                   onClick={props.retrieveRewards}
-                  className="mr-1.5! mt-2.5! w-full! btnMd"
+                  className="mr-1.5! mt-2.5! w-full!"
                 />
               </SkPaper>
             </SkPaper>

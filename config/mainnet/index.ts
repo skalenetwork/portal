@@ -12,10 +12,8 @@ export const METAPORT_CONFIG: types.mp.Config = {
     primary: '#93B8EC',
     background: '#000000'
   },
-  mainnetEndpoint: 'https://cloudflare-eth.com/',
+  mainnetEndpoint: 'https://ethereum-rpc.publicnode.com',
   skaleNetwork: 'mainnet',
-  openButton: true,
-  openOnLoad: true,
   chains: [
     'mainnet',
     'elated-tan-skat', // europa hub
@@ -130,7 +128,7 @@ export const METAPORT_CONFIG: types.mp.Config = {
     flag: {
       name: 'FLAG',
       iconUrl: 'https://assets.coingecko.com/coins/images/20726/standard/token_logo.ico',
-      symbol: 'FLAG',
+      symbol: 'FLAG'
     },
     reth: {
       name: 'Rocket Pool ETH',
