@@ -1,6 +1,4 @@
 {
-  "buildCommand": "bun run build",
-  "installCommand": "bunx bun@1.4.0 install --frozen-lockfile",
   "headers": [
     {
       "source": "/(.*)",
