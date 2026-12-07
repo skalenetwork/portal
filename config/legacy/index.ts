@@ -8,6 +8,9 @@ export const METAPORT_CONFIG: types.mp.Config = {
   mainnetEndpoint: 'https://base-sepolia-rpc.publicnode.com/',
   chains: ['mainnet', 'possible-medical-dschubba', 'skale-few-memorable-vega'],
   tokens: {
+    eth: {
+      symbol: 'ETH'
+    },
     skl: {
       decimals: 18,
       name: 'SKALE',
@@ -18,6 +21,16 @@ export const METAPORT_CONFIG: types.mp.Config = {
     'possible-medical-dschubba': dschubbaConnections,
     'skale-few-memorable-vega': vegaConnections,
     mainnet: {
+      eth: {
+        eth: {
+          chains: {
+            'possible-medical-dschubba': {},
+            'skale-few-memorable-vega': {
+              hub: 'possible-medical-dschubba'
+            }
+          }
+        }
+      },
       erc20: {
         skl: {
           address: '0xbf9ECDf68ADac0FC1F5998aF63EE87B7ed4a9600',
