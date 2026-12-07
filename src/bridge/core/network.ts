@@ -88,7 +88,7 @@ export const NETWORK_MAINNET_CHAINS: { [network in types.SkaleNetwork]: Chain } 
   mainnet: mainnet,
   testnet: hoodi,
   regression: hoodi,
-  legacy: hoodi,
+  legacy: baseSepolia,
   base: base,
   'base-sepolia-testnet': baseSepolia
 }

@@ -1,19 +1,13 @@
 import { type types } from '@/core'
-import europaConnections from './europa'
-import nebulaConnections from './nebula'
+import dschubbaConnections from './dschubba'
+import vegaConnections from './vega'
 
+// QA devnet on Base Sepolia (proxy: 120-proxy.skalenodes.com)
 export const METAPORT_CONFIG: types.mp.Config = {
   skaleNetwork: 'legacy',
-  mainnetEndpoint: 'https://ethereum-hoodi-rpc.publicnode.com',
-  chains: [
-    'mainnet',
-    'talkative-victorious-rasalgethi', // europa
-    'overcooked-profuse-gienah-cygni' // nebula
-  ],
+  mainnetEndpoint: 'https://base-sepolia-rpc.publicnode.com/',
+  chains: ['mainnet', 'possible-medical-dschubba', 'skale-few-memorable-vega'],
   tokens: {
-    eth: {
-      symbol: 'ETH'
-    },
     skl: {
       decimals: 18,
       name: 'SKALE',
@@ -21,33 +15,20 @@ export const METAPORT_CONFIG: types.mp.Config = {
     }
   },
   connections: {
-    'talkative-victorious-rasalgethi': europaConnections,
-    'overcooked-profuse-gienah-cygni': nebulaConnections,
+    'possible-medical-dschubba': dschubbaConnections,
+    'skale-few-memorable-vega': vegaConnections,
     mainnet: {
-      eth: {
-        eth: {
-          chains: {
-            'talkative-victorious-rasalgethi': {},
-            'overcooked-profuse-gienah-cygni': {
-              hub: 'talkative-victorious-rasalgethi'
-            }
-          }
-        }
-      },
       erc20: {
         skl: {
-          address: '0x912a122fE382F0c531B622ff2A25dDc77bA25DE9',
+          address: '0xbf9ECDf68ADac0FC1F5998aF63EE87B7ed4a9600',
           chains: {
-            'talkative-victorious-rasalgethi': {},
-            'overcooked-profuse-gienah-cygni': {
-              hub: 'talkative-victorious-rasalgethi'
+            'possible-medical-dschubba': {},
+            'skale-few-memorable-vega': {
+              hub: 'possible-medical-dschubba'
             }
           }
         }
       }
-    },
-    'spanish-smug-auva': {
-      erc20: {}
     }
   },
   theme: {

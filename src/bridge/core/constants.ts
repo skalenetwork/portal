@@ -65,7 +65,7 @@ export const MAX_ACTIVATION_RETRIES = 10
 
 export const ETH_RESERVE_AMOUNT: { [key in types.SkaleNetwork]: number } = {
   mainnet: 0.0005,
-  legacy: 0.0001,
+  legacy: 0.000005,
   regression: 0.0001,
   testnet: 0.0001,
   'base-sepolia-testnet': 0.000005,
