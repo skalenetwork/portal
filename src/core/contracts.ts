@@ -66,8 +66,8 @@ export const PREDEPLOYED_ALIAS = 'predeployed'
 export const CONTRACTS: ContractsConfig = {
   mainnet: {},
   legacy: {
-    'skale-manager': '0x51Fc426efa3B896F0Fec6C0fDb91868896b2E3c6',
-    'mainnet-ima': '0x8F830348A6c04D3796c42eC1bec8dc80efA580ab'
+    'skale-manager': '0xB50D0C9A754F93F7b1E5a37E61dc23528493e4CA',
+    'mainnet-ima': '0x9b623B7BA5f3b46692A15366d30Af01D5731BbC3'
   },
   regression: {},
   testnet: {
