@@ -67,7 +67,8 @@ export const CONTRACTS: ContractsConfig = {
   mainnet: {},
   legacy: {
     'skale-manager': '0xB50D0C9A754F93F7b1E5a37E61dc23528493e4CA',
-    'mainnet-ima': '0x9b623B7BA5f3b46692A15366d30Af01D5731BbC3'
+    'mainnet-ima': '0x9b623B7BA5f3b46692A15366d30Af01D5731BbC3',
+    'skale-allocator': '0x3Cc848edEa847e0C57e582a6Ae108c3779A0670d'
   },
   regression: {},
   testnet: {
