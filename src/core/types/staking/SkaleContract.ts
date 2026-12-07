@@ -32,8 +32,9 @@ export type SkaleContractName =
   | 'grantsAllocator'
   | 'tokenState'
 
+// grantsAllocator is absent on networks without a grants deployment
 export type ISkaleContractsMap = {
-  [key in SkaleContractName]: Contract
-}
+  [key in Exclude<SkaleContractName, 'grantsAllocator'>]: Contract
+} & { grantsAllocator?: Contract }
 
 export type ContractType = 'delegation' | 'distributor'

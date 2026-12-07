@@ -39,7 +39,7 @@ export const networks: NetworksConfig = {
     ]
   },
   legacy: {
-    features: ['bridge', 'chains', 'sfuel']
+    features: ['bridge', 'chains', 'staking', 'sfuel']
   },
   regression: {
     features: []

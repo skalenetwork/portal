@@ -228,7 +228,7 @@ export async function getDelegatorInfo(
       info.vested = await getVestedAmount(sc.allocator, address, beneficiary)
       info.fullAmount = await sc.allocator.getFullAmount(beneficiary)
     }
-    if (type === types.st.DelegationType.ESCROW2) {
+    if (type === types.st.DelegationType.ESCROW2 && sc.grantsAllocator) {
       info.vested = await getVestedAmount(sc.grantsAllocator, address, beneficiary)
       info.fullAmount = await sc.grantsAllocator.getFullAmount(beneficiary)
     }

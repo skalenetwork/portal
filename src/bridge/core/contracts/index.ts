@@ -49,8 +49,8 @@ export async function initContracts(mpc: MetaportCore): Promise<types.st.ISkaleC
   const allocatorProject = await network.getProject(contracts.Project.ALLOCATOR)
   const allocator = await allocatorProject.getInstance(allocatorAlias)
 
-  const grantsAlias = await contracts.getAliasOrAddress(sn, contracts.PortalProject.GRANTS)
-  const grantsAllocator = await allocatorProject.getInstance(grantsAlias)
+  const grantsAlias = contracts.getAliasOrAddress(sn, contracts.PortalProject.GRANTS)
+  const grantsAllocator = grantsAlias ? await allocatorProject.getInstance(grantsAlias) : undefined
 
   return {
     validatorService: (await manager.getContract('ValidatorService')) as Contract,
@@ -59,7 +59,9 @@ export async function initContracts(mpc: MetaportCore): Promise<types.st.ISkaleC
     tokenState: (await manager.getContract('TokenState')) as Contract,
     skaleToken: (await manager.getContract('SkaleToken')) as Contract,
     allocator: (await allocator.getContract('Allocator')) as Contract,
-    grantsAllocator: (await grantsAllocator.getContract('Allocator')) as Contract
+    grantsAllocator: grantsAllocator
+      ? ((await grantsAllocator.getContract('Allocator')) as Contract)
+      : undefined
   }
 }
 

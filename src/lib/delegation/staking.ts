@@ -21,6 +21,7 @@
  * @copyright SKALE Labs 2024-Present
  */
 
+import { ZeroAddress } from 'ethers'
 import { types, helper } from '@/core'
 import {
   getDelegationIdsByHolder,
@@ -37,7 +38,9 @@ export async function getStakingInfoMap(
 ): Promise<types.st.StakingInfoMap> {
   if (!address) return { 0: null, 1: null, 2: null }
   const escrowAddress = await sc.allocator.getEscrowAddress(address)
-  const escrowGrantsAddress = await sc.grantsAllocator.getEscrowAddress(address)
+  const escrowGrantsAddress = sc.grantsAllocator
+    ? await sc.grantsAllocator.getEscrowAddress(address)
+    : ZeroAddress
   return {
     0: await getStakingInfo(sc, address),
     1: helper.isZeroAddr(escrowAddress)
