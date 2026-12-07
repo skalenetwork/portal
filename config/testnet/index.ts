@@ -3,14 +3,11 @@ import { type types } from '@/core'
 export const METAPORT_CONFIG: types.mp.Config = {
   skaleNetwork: 'testnet',
   mainnetEndpoint: 'https://ethereum-hoodi-rpc.publicnode.com',
-  openOnLoad: true,
-  openButton: true,
-  debug: false,
   chains: [
     'mainnet',
     'juicy-low-small-testnet', // Europa
     'giant-half-dual-testnet', // Calypso
-    'lanky-ill-funny-testnet', // Nebula
+    'lanky-ill-funny-testnet' // Nebula
   ],
   tokens: {
     eth: {
@@ -30,7 +27,7 @@ export const METAPORT_CONFIG: types.mp.Config = {
       decimals: 6,
       symbol: 'USDT',
       name: 'Tether USD'
-    },
+    }
   },
   connections: {
     mainnet: {
@@ -57,7 +54,7 @@ export const METAPORT_CONFIG: types.mp.Config = {
             },
             'lanky-ill-funny-testnet': {
               hub: 'juicy-low-small-testnet'
-            },
+            }
           }
         },
         usdc: {
@@ -69,7 +66,7 @@ export const METAPORT_CONFIG: types.mp.Config = {
             },
             'lanky-ill-funny-testnet': {
               hub: 'juicy-low-small-testnet'
-            },
+            }
           }
         },
         usdt: {
@@ -81,14 +78,12 @@ export const METAPORT_CONFIG: types.mp.Config = {
             },
             'lanky-ill-funny-testnet': {
               hub: 'juicy-low-small-testnet'
-            },
+            }
           }
-        },
+        }
       },
-      erc721meta: {
-      },
-      erc1155: {
-      }
+      erc721meta: {},
+      erc1155: {}
     },
     'giant-half-dual-testnet': {
       // Calypso connections
@@ -158,10 +153,11 @@ export const METAPORT_CONFIG: types.mp.Config = {
               hub: 'juicy-low-small-testnet'
             }
           }
-        },
+        }
       }
     },
-    'lanky-ill-funny-testnet': { // nebula connections
+    'lanky-ill-funny-testnet': {
+      // nebula connections
       eth: {
         eth: {
           address: '0x319f0eeb1a1e59943ebe44f766dbb592db664cf0',
@@ -189,11 +185,11 @@ export const METAPORT_CONFIG: types.mp.Config = {
             },
             'giant-half-dual-testnet': {
               clone: true,
-              hub: 'juicy-low-small-testnet',
+              hub: 'juicy-low-small-testnet'
             },
             mainnet: {
               clone: true,
-              hub: 'juicy-low-small-testnet',
+              hub: 'juicy-low-small-testnet'
             }
           }
         },
@@ -205,11 +201,11 @@ export const METAPORT_CONFIG: types.mp.Config = {
             },
             'giant-half-dual-testnet': {
               clone: true,
-              hub: 'juicy-low-small-testnet',
+              hub: 'juicy-low-small-testnet'
             },
             mainnet: {
               clone: true,
-              hub: 'juicy-low-small-testnet',
+              hub: 'juicy-low-small-testnet'
             }
           }
         },
@@ -221,11 +217,11 @@ export const METAPORT_CONFIG: types.mp.Config = {
             },
             'giant-half-dual-testnet': {
               clone: true,
-              hub: 'juicy-low-small-testnet',
+              hub: 'juicy-low-small-testnet'
             },
             mainnet: {
               clone: true,
-              hub: 'juicy-low-small-testnet',
+              hub: 'juicy-low-small-testnet'
             }
           }
         }
@@ -261,7 +257,7 @@ export const METAPORT_CONFIG: types.mp.Config = {
             },
             'lanky-ill-funny-testnet': {
               wrapper: '0x9034bD74Dc574d4b68bA4a971463397cf6C404e0'
-            },
+            }
           }
         },
         usdc: {
@@ -275,7 +271,7 @@ export const METAPORT_CONFIG: types.mp.Config = {
             },
             'lanky-ill-funny-testnet': {
               wrapper: '0x3748FB339ab9B53ba1a380DB1CE0221C62DA3c6f'
-            },
+            }
           }
         },
         usdt: {
@@ -289,7 +285,7 @@ export const METAPORT_CONFIG: types.mp.Config = {
             },
             'lanky-ill-funny-testnet': {
               wrapper: '0xba03F5a1C216D7dC93624D5Ad82C92E2000b4787'
-            },
+            }
           }
         }
       }
@@ -299,6 +295,6 @@ export const METAPORT_CONFIG: types.mp.Config = {
     mode: 'dark',
     vibrant: false,
     primary: '#93B8EC',
-    background: '#000000',
-  },
+    background: '#000000'
+  }
 }

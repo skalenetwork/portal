@@ -21,15 +21,15 @@
  */
 
 import React, { useState, useEffect, useMemo, useRef } from 'react'
-import { Container, Stack, Tab, Tabs, Button } from '@mui/material'
-import { useSearchParams } from 'react-router-dom'
+import Button from '@/ui/Button'
+import { Container, Stack, Tab, Tabs } from '@mui/material'
 
 import { type types } from '@/core'
-import { type MetaportCore } from '@skalenetwork/metaport'
-import { META_TAGS } from '../core/meta'
-import { filterAppsByCategory, filterAppsBySearchTerm } from '../core/ecosystem/apps'
-import { useUrlParams } from '../core/ecosystem/urlParamsUtil'
-import { SKALE_SOCIAL_LINKS, SUBMIT_PROJECT_URL } from '../core/constants'
+import { type MetaportCore } from '@/bridge'
+import { META_TAGS } from '@/lib/meta'
+import { filterAppsByCategory, filterAppsBySearchTerm } from '@/lib/ecosystem/apps'
+import { useUrlParams } from '@/lib/ecosystem/urlParamsUtil'
+import { SKALE_SOCIAL_LINKS, SUBMIT_PROJECT_URL } from '@/lib/constants'
 import { useApps } from '../useApps'
 import FeaturedApps from '../components/ecosystem/tabs/FeaturedApps'
 import ScrollToTopButton from '../components/ScrollToTopButton'
@@ -43,7 +43,7 @@ import NewApps from '../components/ecosystem/tabs/NewApps'
 import TrendingApps from '../components/ecosystem/tabs/TrendingApps'
 import SocialButtons from '../components/ecosystem/Socials'
 import SkPageInfoIcon from '../components/SkPageInfoIcon'
-import { cn } from '../core/ecosystem/utils'
+import { cn } from '@/ui'
 
 import { LayoutGrid, Plus } from 'lucide-react'
 import { SECTION_ICONS } from '../components/HomeComponents'
@@ -54,7 +54,6 @@ export default function Ecosystem(props: {
   metrics: types.IMetrics | null
   loadData: () => Promise<void>
 }) {
-  const [searchParams] = useSearchParams()
   const {
     getCheckedItemsFromUrl,
     setCheckedItemsInUrl,
@@ -65,44 +64,30 @@ export default function Ecosystem(props: {
   } = useUrlParams()
   const { allApps, newApps, trendingApps, featuredApps } = useApps(props.chainsMeta, props.metrics)
 
-  const [checkedItems, setCheckedItems] = useState<string[]>([])
-  const [filteredApps, setFilteredApps] = useState<types.AppWithChainAndName[]>([])
-  const [searchTerm, setSearchTerm] = useState('')
-  const [activeTab, setActiveTab] = useState(0)
-  const [loaded, setLoaded] = useState<boolean>(false)
+  const [checkedItems, setCheckedItems] = useState<string[]>(getCheckedItemsFromUrl)
+  const [searchTerm, setSearchTerm] = useState(getSearchTermFromUrl)
+  const activeTab = getTabIndexFromUrl()
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     props.loadData()
-    const initialCheckedItems = getCheckedItemsFromUrl()
-    setCheckedItems(initialCheckedItems)
-    const initialTabIndex = getTabIndexFromUrl()
-    setActiveTab(initialTabIndex)
-    const initialSearchTerm = getSearchTermFromUrl()
-    setSearchTerm(initialSearchTerm)
   }, [])
 
-  useEffect(() => {
-    const currentTabIndex = getTabIndexFromUrl()
-    setActiveTab(currentTabIndex)
-  }, [searchParams, getTabIndexFromUrl])
-
-  useEffect(() => {
-    const filtered = filterAppsBySearchTerm(
-      props.mpc.config.skaleNetwork,
-      filterAppsByCategory(allApps, checkedItems),
-      searchTerm,
-      props.chainsMeta
-    )
-    setFilteredApps(filtered)
-    setLoaded(true)
-  }, [allApps, checkedItems, searchTerm, props.chainsMeta])
+  const filteredApps = useMemo(
+    () =>
+      filterAppsBySearchTerm(
+        props.mpc.config.skaleNetwork,
+        filterAppsByCategory(allApps, checkedItems),
+        searchTerm,
+        props.chainsMeta
+      ),
+    [props.mpc.config.skaleNetwork, allApps, checkedItems, searchTerm, props.chainsMeta]
+  )
   const handleSetCheckedItems = (newCheckedItems: string[]) => {
     setCheckedItems(newCheckedItems)
     setCheckedItemsInUrl(newCheckedItems)
   }
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
-    setActiveTab(newValue)
     setTabIndexInUrl(newValue)
   }
   const handleSetSearchTerm = (value: React.SetStateAction<string>) => {
@@ -192,37 +177,41 @@ export default function Ecosystem(props: {
               label="All"
               icon={<LayoutGrid size={14} />}
               iconPosition="start"
-              className={`btn btnMd tab fwmobile ${activeTab === 0
+              className={`btn btnMd tab fwmobile ${
+                activeTab === 0
                   ? 'text-foreground! bg-gray-100! dark:bg-black!'
                   : 'bg-card/0! text-muted-foreground!'
-                }`}
+              }`}
             />
             <Tab
               label="Featured"
               icon={SECTION_ICONS.featured}
               iconPosition="start"
-              className={`btn btnMd tab fwmobile ${activeTab === 1
+              className={`btn btnMd tab fwmobile ${
+                activeTab === 1
                   ? 'text-foreground! bg-gray-100! dark:bg-black!'
                   : 'bg-card/0! text-muted-foreground!'
-                }`}
+              }`}
             />
             <Tab
               label="New"
               icon={SECTION_ICONS.new}
               iconPosition="start"
-              className={`btn btnMd tab fwmobile ${activeTab === 2
+              className={`btn btnMd tab fwmobile ${
+                activeTab === 2
                   ? 'text-foreground! bg-gray-100! dark:bg-black!'
                   : 'bg-card/0! text-muted-foreground!'
-                }`}
+              }`}
             />
             <Tab
               label="Trending"
               icon={SECTION_ICONS.trending}
               iconPosition="start"
-              className={`btn btnMd tab fwmobile ${activeTab === 3
+              className={`btn btnMd tab fwmobile ${
+                activeTab === 3
                   ? 'text-foreground! bg-gray-100! dark:bg-black! shadow-xs!'
                   : 'bg-card/0! text-muted-foreground!'
-                }`}
+              }`}
             />
           </Tabs>
           <div className={cn('grow', 'fwmobile')}>
@@ -232,7 +221,6 @@ export default function Ecosystem(props: {
                 skaleNetwork={props.mpc.config.skaleNetwork}
                 chainsMeta={props.chainsMeta}
                 newApps={newApps}
-                loaded={loaded}
                 trendingApps={trendingApps}
                 featuredApps={featuredApps}
               />
@@ -270,12 +258,7 @@ export default function Ecosystem(props: {
           <div className="grow"></div>
           <div>
             <a target="_blank" rel="noreferrer" href={SUBMIT_PROJECT_URL} className="undec">
-              <Button
-                size="medium"
-                variant="contained"
-                className="btn btnMd text-xs text-accent! bg-accent-foreground!"
-                startIcon={<Plus size={17} />}
-              >
+              <Button size="md" className="text-xs" startIcon={<Plus size={17} />}>
                 Submit Your Project
               </Button>
             </a>

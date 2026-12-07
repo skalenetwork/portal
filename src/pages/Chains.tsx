@@ -21,9 +21,9 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 
-import { type MetaportCore } from '@skalenetwork/metaport'
+import { type MetaportCore } from '@/bridge'
 import { type types, constants } from '@/core'
 
 import Container from '@mui/material/Container'
@@ -33,7 +33,7 @@ import CircularProgress from '@mui/material/CircularProgress'
 import { Shapes, LayoutTemplate } from 'lucide-react'
 
 import ChainsSection from '../components/chains/ChainsSection'
-import { META_TAGS } from '../core/meta'
+import { META_TAGS } from '@/lib/meta'
 import SkPageInfoIcon from '../components/SkPageInfoIcon'
 
 export default function Chains(props: {
@@ -43,14 +43,12 @@ export default function Chains(props: {
   mpc: MetaportCore
   chainsMeta: types.ChainsMetadataMap
 }) {
-  const [_, setIntervalId] = useState<NodeJS.Timeout>()
-
   const network = props.mpc.config.skaleNetwork
 
   useEffect(() => {
     props.loadData()
     const intervalId = setInterval(props.loadData, 10000)
-    setIntervalId(intervalId)
+    return () => clearInterval(intervalId)
   }, [])
 
   const appChains = props.schains.filter(

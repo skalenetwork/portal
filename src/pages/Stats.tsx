@@ -24,8 +24,8 @@
 import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
 
-import { DASHBOARD_URL } from '../core/constants'
-import { META_TAGS } from '../core/meta'
+import { DASHBOARD_URL } from '@/lib/constants'
+import { META_TAGS } from '@/lib/meta'
 import SkPageInfoIcon from '../components/SkPageInfoIcon'
 
 export default function Stats() {
@@ -58,6 +58,7 @@ export default function Stats() {
           }}
           className="invert-100 dark:invert-0"
           src={DASHBOARD_URL}
+          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         ></iframe>
       </Stack>
     </Container>

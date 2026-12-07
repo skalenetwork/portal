@@ -20,25 +20,19 @@
  * @copyright SKALE Labs 2024-Present
  */
 
+import type { JSX } from 'react'
 import {
-  ArrowRightLeft,
   ArrowUpRight,
   BadgeCheck,
-  Gamepad2,
-  Globe2,
   LineChart,
   PieChart,
   Rocket,
-  WalletCards,
-  Link2,
-  Star,
   Sparkle,
   Coins,
   Send
 } from 'lucide-react'
 
 import CoinIcon from '../icons/coin.svg'
-import ChartIcon from '../icons/chart.svg'
 import SwapIcon from '../icons/swap.svg'
 import ChainsIcon from '../icons/chains.svg'
 import MoneyIcon from '../icons/money.svg'
@@ -63,10 +57,10 @@ export const SECTION_ICONS: SectionIcons = {
 interface ExploreCard {
   name: string
   description: string
-  icon: JSX.Element
+  icon: string
   feature: types.NetworkFeature
   bgKey: string
-  url?: string
+  url: string
   buttonText?: string
   buttonIcon?: JSX.Element
   isNew?: boolean
