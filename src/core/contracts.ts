@@ -156,8 +156,8 @@ export const PAYMASTER_CONTRACTS: Record<
     address: '0x9E444978d11E7e753017ce3329B01663D5D78240'
   },
   legacy: {
-    chain: '',
-    address: '0x'
+    chain: 'possible-medical-dschubba',
+    address: '0x37a81575A238e8DC3bbBEa312457bEc0787E2DCD'
   },
   regression: {
     chain: '',
