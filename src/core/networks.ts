@@ -28,7 +28,6 @@ import { id } from 'ethers'
 export const networks: NetworksConfig = {
   mainnet: {
     features: [
-      'bridge',
       'ecosystem',
       'chains',
       'staking',
