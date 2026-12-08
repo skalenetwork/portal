@@ -22,13 +22,12 @@
  */
 
 import { useState } from 'react'
-import { useState as useReactState } from 'react'
 
 import { Collapse, Button } from '@mui/material'
 
 import { types } from '@/core'
 
-import { getValidatorById, DelegationState } from '../../core/delegation'
+import { getValidatorById, DelegationState } from '@/lib/delegation'
 
 import Delegation from './Delegation'
 import Reward from './Reward'
@@ -45,13 +44,12 @@ export default function DelegationsToValidator(props: {
   customAddress: types.AddressType | undefined
   customRewardAddress: types.AddressType | undefined
   setCustomRewardAddress: (customRewardAddress: types.AddressType | undefined) => void
-  sklPrice: bigint
+  sklPrice: bigint | undefined
 }) {
   const [open, setOpen] = useState(true)
+  const [groupUnstakeLoading, setGroupUnstakeLoading] = useState(false)
   const validator = getValidatorById(props.validators, props.delegationsToValidator.validatorId)
   if (!validator) return
-
-  const [groupUnstakeLoading, setGroupUnstakeLoading] = useReactState(false)
 
   const handleUnstakeAll = async () => {
     setGroupUnstakeLoading(true)

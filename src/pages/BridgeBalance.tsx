@@ -22,27 +22,25 @@
  */
 
 import { useMemo, useEffect } from 'react'
-import { Helmet } from 'react-helmet'
-
 import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
 
+import { useAccount } from 'wagmi'
 import {
   BridgeBalanceCard,
   SkPaper,
-  useWagmiAccount,
-  useMetaportStore,
+  useMpc,
   useBridgeBalanceStore,
   getBridgeBalanceChains
-} from '@skalenetwork/metaport'
+} from '@/bridge'
 
-import { META_TAGS } from '../core/meta'
+import { META_TAGS } from '@/lib/meta'
 import BridgeMenu from '../components/BridgeMenu'
 import ConnectWallet from '../components/ConnectWallet'
 
 export default function BridgeBalance() {
-  const { address } = useWagmiAccount()
-  const mpc = useMetaportStore((state) => state.mpc)
+  const { address } = useAccount()
+  const mpc = useMpc()
   const initChains = useBridgeBalanceStore((state) => state.initChains)
 
   const chainNames = useMemo(() => getBridgeBalanceChains(mpc.config), [mpc.config])
@@ -54,12 +52,12 @@ export default function BridgeBalance() {
 
   return (
     <Container maxWidth="sm">
-      <Helmet>
+      <>
         <title>{META_TAGS.bridgeBalance.title}</title>
         <meta name="description" content={META_TAGS.bridgeBalance.description} />
         <meta property="og:title" content={META_TAGS.bridgeBalance.title} />
         <meta property="og:description" content={META_TAGS.bridgeBalance.description} />
-      </Helmet>
+      </>
       <Stack spacing={0}>
         <div className="flex items-center">
           <div className="grow">

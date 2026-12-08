@@ -21,20 +21,18 @@
  */
 
 import React from 'react'
-import { SkPaper } from '@skalenetwork/metaport'
+import { SkPaper } from '@/bridge'
 import { type types } from '@/core'
 
 import AppCardV2 from '../AppCardV2'
 
-import { isNewApp, isTrending, isFeatured } from '../../../core/ecosystem/utils'
-import Loader from '../../Loader'
+import { isNewApp, isTrending, isFeatured } from '@/lib/ecosystem/utils'
 
 interface AllAppsProps {
   skaleNetwork: types.SkaleNetwork
   chainsMeta: types.ChainsMetadataMap
   apps: types.AppWithChainAndName[]
   newApps: types.AppWithChainAndName[]
-  loaded: boolean
   trendingApps: types.AppWithChainAndName[]
   featuredApps: types.AppWithChainAndName[]
 }
@@ -44,11 +42,9 @@ const AllApps: React.FC<AllAppsProps> = ({
   chainsMeta,
   apps,
   newApps,
-  loaded,
   trendingApps,
   featuredApps
 }) => {
-  if (!loaded) return <Loader text="Loading apps" />
   if (apps.length === 0)
     return (
       <SkPaper gray className="titleSection">

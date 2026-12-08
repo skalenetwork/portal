@@ -22,28 +22,26 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Box, Button, Tooltip } from '@mui/material'
+import Button from '@/ui/Button'
+import { Box, Tooltip } from '@mui/material'
 import AutoModeRoundedIcon from '@mui/icons-material/AutoModeRounded'
-import {
-  type MetaportCore,
-  Station,
-  useWagmiAccount,
-  useConnectModal
-} from '@skalenetwork/metaport'
+import { useAccount } from 'wagmi'
+import { type MetaportCore, Station, openWallet } from '@/bridge'
 import { type types, notify } from '@/core'
 import { usesFuel } from '../useSFuel'
 import { Zap } from 'lucide-react'
 
 function SingleChainSFuel({ chainName, mpc }: { chainName: string; mpc: MetaportCore }) {
-  const { address } = useWagmiAccount()
-  const { openConnectModal } = useConnectModal()
+  const { address } = useAccount()
 
-  const [sFuelOk, setSFuelOk] = useState(false)
-  const [loading, setLoading] = useState(true)
+  // balance result is keyed by address so a stale result for a previous account is never shown
+  const [checked, setChecked] = useState<{ address: types.AddressType; ok: boolean } | null>(null)
   const [mining, setMining] = useState(false)
   const pendingMine = useRef(false)
 
   const faucetAvailable = new Station(chainName, mpc).isFaucetAvailable()
+  const loading = !!address && checked?.address !== address
+  const sFuelOk = !!address && checked?.address === address && checked.ok
 
   const doMine = useCallback(
     async (addr: types.AddressType) => {
@@ -57,52 +55,40 @@ function SingleChainSFuel({ chainName, mpc }: { chainName: string; mpc: Metaport
           return
         }
         await new Promise((r) => setTimeout(r, 3000))
-        setLoading(true)
-        const { ok } = await station.getData(addr)
-        setSFuelOk(ok ?? false)
+        const ok = (await station.getData(addr)).ok ?? false
+        setChecked({ address: addr, ok })
         if (ok) {
           notify.temporarySuccess('sFUEL received', toastId)
         } else {
           notify.permanentError('Failed to get sFUEL', toastId)
         }
       } finally {
-        setLoading(false)
         setMining(false)
       }
     },
     [chainName, mpc]
   )
 
-  const checkBalance = useCallback(async () => {
+  useEffect(() => {
     if (!address) return
-    setLoading(true)
-    try {
-      const { ok } = await new Station(chainName, mpc).getData(address)
-      setSFuelOk(ok ?? false)
-      if (pendingMine.current && !(ok ?? false)) {
-        pendingMine.current = false
-        await doMine(address)
-      } else {
-        pendingMine.current = false
-      }
-    } finally {
-      setLoading(false)
+    let cancelled = false
+    new Station(chainName, mpc).getData(address).then(({ ok }) => {
+      if (cancelled) return
+      const isOk = ok ?? false
+      setChecked({ address, ok: isOk })
+      const shouldMine = pendingMine.current && !isOk
+      pendingMine.current = false
+      if (shouldMine) doMine(address)
+    })
+    return () => {
+      cancelled = true
     }
   }, [address, chainName, mpc, doMine])
-
-  useEffect(() => {
-    if (!address) {
-      setSFuelOk(false)
-      setLoading(false)
-      return
-    }
-    checkBalance()
-  }, [address, checkBalance])
 
   async function handleClick() {
     if (!address) {
       pendingMine.current = true
-      openConnectModal?.()
+      openWallet()
       return
     }
     if (sFuelOk) return
@@ -120,8 +106,9 @@ function SingleChainSFuel({ chainName, mpc }: { chainName: string; mpc: Metaport
 
   return (
     <Button
+      variant="ghost"
       startIcon={
-        sFuelOk && address ? (
+        sFuelOk ? (
           <Zap size={17} className="text-green-300 dark:text-green-600" />
         ) : (
           <Zap size={17} />
@@ -136,11 +123,9 @@ function SingleChainSFuel({ chainName, mpc }: { chainName: string; mpc: Metaport
   )
 }
 
-export default function GetSFuel({ mpc, chainName }: { mpc: MetaportCore; chainName?: string }) {
-  if (chainName) return <SingleChainSFuel chainName={chainName} mpc={mpc} />
-
+function MultiChainSFuel({ mpc }: { mpc: MetaportCore }) {
   const { sFuelOk, isMining, mineSFuel, sFuelCompletionPercentage, loading } = usesFuel(mpc)
-  const { address } = useWagmiAccount()
+  const { address } = useAccount()
   if (!address) return null
 
   function btnText() {
@@ -154,14 +139,17 @@ export default function GetSFuel({ mpc, chainName }: { mpc: MetaportCore; chainN
       <Tooltip
         arrow
         placement="bottom"
-        PopperProps={{ sx: { zIndex: 99999 } }}
         title={sFuelOk ? 'sFUEL balance is OK' : 'Click to get sFUEL for all chains'}
+        slotProps={{
+          popper: { sx: { zIndex: 99999 } }
+        }}
       >
         <Button
+          size="none"
+          variant="secondary"
           onClick={sFuelOk ? undefined : mineSFuel}
           disabled={isMining || loading || sFuelOk}
-          className="flex h-9 px-3 items-center text-foreground! bg-muted-foreground/10! text-xs! normal-case! rounded-full! min-w-0!"
-          color="success"
+          className="flex h-9 px-3 items-center bg-muted-foreground/10! text-xs! normal-case! rounded-full! min-w-0!"
         >
           {loading ? (
             <AutoModeRoundedIcon className="h-5 w-5 pr-1" />
@@ -173,4 +161,9 @@ export default function GetSFuel({ mpc, chainName }: { mpc: MetaportCore; chainN
       </Tooltip>
     </Box>
   )
+}
+
+export default function GetSFuel({ mpc, chainName }: { mpc: MetaportCore; chainName?: string }) {
+  if (chainName) return <SingleChainSFuel chainName={chainName} mpc={mpc} />
+  return <MultiChainSFuel mpc={mpc} />
 }

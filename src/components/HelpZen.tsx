@@ -4,9 +4,8 @@ import { useEffect, useState, type MouseEvent } from 'react'
 import Box from '@mui/material/Box'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import SkIconBtn from './SkIconBth'
-import { CircleQuestionMark, MessageCircle, HelpCircle, Rainbow } from 'lucide-react'
-import { Button, IconButton } from '@mui/material'
+import { CircleQuestionMark, MessageCircle, HelpCircle } from 'lucide-react'
+import { IconButton } from '@mui/material'
 
 export default function HelpZen() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)

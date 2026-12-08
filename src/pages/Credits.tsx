@@ -21,22 +21,20 @@
  * @copyright SKALE Labs 2025-Present
  */
 
-import { Helmet } from 'react-helmet'
-
 import { useState, useEffect, useMemo } from 'react'
 
 import { Contract } from 'ethers'
 
-import { type MetaportCore, SkPaper } from '@skalenetwork/metaport'
+import { type MetaportCore, SkPaper } from '@/bridge'
 import { contracts as coreContracts, dc, type types } from '@/core'
-import * as cs from '../core/credit-station'
+import * as cs from '@/lib/credit-station'
 
 import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
 import CircularProgress from '@mui/material/CircularProgress'
 import { Collapse } from '@mui/material'
 
-import { META_TAGS } from '../core/meta'
+import { META_TAGS } from '@/lib/meta'
 import SkPageInfoIcon from '../components/SkPageInfoIcon'
 import AccordionSection from '../components/AccordionSection'
 import ConnectWallet from '../components/ConnectWallet'
@@ -44,6 +42,8 @@ import ChainCreditsTile from '../components/credits/ChainCreditsTile'
 import CreditsPaymentTile from '../components/credits/CreditsPaymentTile'
 import ErrorTile from '../components/ErrorTile'
 import { History, HistoryIcon, Link2 } from 'lucide-react'
+
+const REFRESH_INTERVAL_MS = 30000
 
 interface CreditsProps {
   mpc: MetaportCore
@@ -61,58 +61,18 @@ const Credits: React.FC<CreditsProps> = ({ mpc, address, loadData, schains, chai
   const [tokenBalancesBySource, setTokenBalancesBySource] = useState<
     Record<string, types.mp.TokenBalancesMap | undefined>
   >({})
-  const [tokenContractsBySource, setTokenContractsBySource] = useState<
-    Record<string, types.mp.TokenContractsMap>
-  >({})
   const [ledgerContracts, setLedgerContracts] = useState<{ [schainName: string]: Contract }>({})
   const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined)
   const [payments, setPayments] = useState<cs.Payment[]>([])
 
-  const sources = useMemo(
-    () => cs.getCreditStationSources(mpc.config.skaleNetwork),
-    [mpc]
-  )
+  const sources = useMemo(() => cs.getCreditStationSources(mpc.config.skaleNetwork), [mpc])
 
   const sourceById = useMemo<Record<string, coreContracts.CreditStationSource>>(
     () => Object.fromEntries(sources.map((s) => [s.id, s])),
     [sources]
   )
 
-  async function loadPayments() {
-    if (Object.keys(creditStationBySource).length === 0 || !address || schains.length === 0) return
-    setPayments(
-      await cs.getPaymentsAcrossSourcesByAddress(creditStationBySource, address, schains)
-    )
-  }
-
-  async function initCreditStations() {
-    setCreditStationBySource(await cs.initAllCreditStations(mpc, sources))
-  }
-
-  async function loadTokenPrices() {
-    if (Object.keys(creditStationBySource).length === 0) return
-    setTokenPricesBySource(await cs.getTokenPricesBySource(creditStationBySource))
-  }
-
-  async function loadTokenBalances() {
-    if (!address) return
-    const entries = await Promise.all(
-      sources.map(async (source) => {
-        const contracts = tokenContractsBySource[source.id]
-        if (!contracts) return [source.id, undefined] as const
-        try {
-          const balances = await mpc.tokenBalances(contracts, address)
-          return [source.id, balances] as const
-        } catch (error) {
-          console.error(`Failed to load balances for ${source.id}:`, error)
-          return [source.id, undefined] as const
-        }
-      })
-    )
-    setTokenBalancesBySource(Object.fromEntries(entries))
-  }
-
-  async function initTokenContracts() {
+  const tokenContractsBySource = useMemo(() => {
     const result: Record<string, types.mp.TokenContractsMap> = {}
     for (const source of sources) {
       const tokens = mpc.config.connections[source.chainName]?.erc20 ?? {}
@@ -130,42 +90,57 @@ const Credits: React.FC<CreditsProps> = ({ mpc, address, loadData, schains, chai
       }
       result[source.id] = contracts
     }
-    setTokenContractsBySource(result)
+    return result
+  }, [mpc, sources])
+
+  function loadPayments() {
+    if (Object.keys(creditStationBySource).length === 0 || !address || schains.length === 0) return
+    return cs
+      .getPaymentsAcrossSourcesByAddress(creditStationBySource, address, schains)
+      .then(setPayments)
   }
 
-  async function initLedgerContracts() {
-    setLedgerContracts(await cs.initAllLedgerContracts(mpc, schains))
+  function loadTokenBalances() {
+    if (!address) return
+    return Promise.all(
+      sources.map(async (source) => {
+        const contracts = tokenContractsBySource[source.id]
+        if (!contracts) return [source.id, undefined] as const
+        try {
+          const balances = await mpc.tokenBalances(contracts, address)
+          return [source.id, balances] as const
+        } catch (error) {
+          console.error(`Failed to load balances for ${source.id}:`, error)
+          return [source.id, undefined] as const
+        }
+      })
+    ).then((entries) => setTokenBalancesBySource(Object.fromEntries(entries)))
   }
 
   useEffect(() => {
     loadData()
-    initTokenContracts()
-    initCreditStations()
+    cs.initAllCreditStations(mpc, sources).then(setCreditStationBySource)
   }, [])
 
   useEffect(() => {
     loadTokenBalances()
+    const intervalId = setInterval(loadTokenBalances, REFRESH_INTERVAL_MS)
+    return () => clearInterval(intervalId)
   }, [address, tokenContractsBySource])
 
   useEffect(() => {
-    initLedgerContracts()
+    cs.initAllLedgerContracts(mpc, schains).then(setLedgerContracts)
   }, [schains])
 
   useEffect(() => {
-    loadTokenPrices()
-    loadTokenBalances()
     if (Object.keys(creditStationBySource).length === 0) return
-    const intervalId = setInterval(() => {
-      loadTokenPrices()
-      loadTokenBalances()
-    }, 10000)
-    return () => clearInterval(intervalId)
+    cs.getTokenPricesBySource(creditStationBySource).then(setTokenPricesBySource)
   }, [creditStationBySource])
 
   useEffect(() => {
     if (Object.keys(creditStationBySource).length > 0 && address && schains.length > 0) {
       loadPayments()
-      const interval = setInterval(loadPayments, 30000)
+      const interval = setInterval(loadPayments, REFRESH_INTERVAL_MS)
       return () => clearInterval(interval)
     }
   }, [creditStationBySource, address, schains])
@@ -194,12 +169,12 @@ const Credits: React.FC<CreditsProps> = ({ mpc, address, loadData, schains, chai
 
   return (
     <Container maxWidth="md" className="mb-5">
-      <Helmet>
+      <>
         <title>{META_TAGS.credits.title}</title>
         <meta name="description" content={META_TAGS.credits.description} />
         <meta property="og:title" content={META_TAGS.credits.title} />
         <meta property="og:description" content={META_TAGS.credits.description} />
-      </Helmet>
+      </>
       <Stack spacing={0}>
         <div className="flex items-center">
           <div className="grow">
@@ -230,7 +205,10 @@ const Credits: React.FC<CreditsProps> = ({ mpc, address, loadData, schains, chai
                   tokenPricesBySource={tokenPricesBySource}
                   tokenBalancesBySource={tokenBalancesBySource}
                   setErrorMsg={setErrorMsg}
-                  onPurchase={loadPayments}
+                  onPurchase={() => {
+                    loadPayments()
+                    loadTokenBalances()
+                  }}
                 />
               ))}
             </Collapse>

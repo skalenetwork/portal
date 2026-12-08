@@ -21,21 +21,19 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { Helmet } from 'react-helmet'
-
-import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
+import Button from '@/ui/Button'
 import Stack from '@mui/material/Stack'
-import { History as TransfersHistory, SkPaper, useMetaportStore } from '@skalenetwork/metaport'
+import { History as TransfersHistory, useMetaportStore, useMpc } from '@/bridge'
 
 import { ArrowLeftRight, Trash2 } from 'lucide-react'
 
-import { clearTransferHistory as clearTransferHistoryFromStorage } from '../core/transferHistory'
-import { META_TAGS } from '../core/meta'
+import { clearTransferHistory as clearTransferHistoryFromStorage } from '@/lib/transferHistory'
+import { META_TAGS } from '@/lib/meta'
 import BridgeMenu from '../components/BridgeMenu'
 
 export default function History() {
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
   const transfersHistory = useMetaportStore((state) => state.transfersHistory)
   const clearTransactionsHistory = useMetaportStore((state) => state.clearTransactionsHistory)
 
@@ -46,12 +44,12 @@ export default function History() {
 
   return (
     <Container maxWidth="sm">
-      <Helmet>
+      <>
         <title>{META_TAGS.history.title}</title>
         <meta name="description" content={META_TAGS.history.description} />
         <meta property="og:title" content={META_TAGS.history.title} />
         <meta property="og:description" content={META_TAGS.history.description} />
-      </Helmet>
+      </>
       <Stack spacing={0}>
         <div className="flex items-center">
           <div className="grow">
@@ -68,10 +66,9 @@ export default function History() {
           <TransfersHistory size="md" />
           {transfersHistory.length !== 0 ? (
             <Button
+              size="none"
               onClick={clearTransferHistory}
-              color="error"
-              size="small"
-              className="w-full normal-case! text-sm leading-6 tracking-wider font-semibold py-3.5 px-4 min-h-[44px] rounded shadow-none mt-2.5"
+              className="w-full normal-case! text-sm leading-6 tracking-wider font-semibold py-3.5 px-4 min-h-[44px] rounded mt-2.5"
               startIcon={<Trash2 size={14} />}
             >
               Clear transfers history

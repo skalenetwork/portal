@@ -33,7 +33,7 @@ import {
   getChainIdInt,
   getAllocationTypeName,
   hasFilestorage
-} from '../../../core/chain'
+} from '@/lib/chain'
 import {
   BadgeInfo,
   FastForward,
@@ -42,10 +42,7 @@ import {
   FileDigit,
   GlobeLock,
   HardDrive,
-  Rabbit,
   RadioTower,
-  ScanQrCode,
-  UserRoundCheck,
   UserStar
 } from 'lucide-react'
 

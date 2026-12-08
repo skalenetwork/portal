@@ -20,18 +20,18 @@
  * @copyright SKALE Labs 2025-Present
  */
 
-import {
-  type MetaportCore,
-  Tile,
-  SkPaper,
-  useWagmiAccount,
-  sendTransaction,
-  useWagmiWalletClient,
-  useWagmiSwitchNetwork,
-  ChainIcon
-} from '@skalenetwork/metaport'
+import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
+import { type MetaportCore, Tile, SkPaper, sendTransaction, ChainIcon } from '@/bridge'
 
-import { Wallet, Fuel, HandCoins, CoinsIcon, CirclePlus, ExternalLink, ArrowLeftRight } from 'lucide-react'
+import {
+  Wallet,
+  Fuel,
+  HandCoins,
+  CoinsIcon,
+  CirclePlus,
+  ExternalLink,
+  ArrowLeftRight
+} from 'lucide-react'
 
 import { types, contracts, metadata, units, ERC_ABIS, notify, constants } from '@/core'
 
@@ -47,8 +47,8 @@ import {
   DEFAULT_CREDITS_AMOUNT,
   RECOMMENDED_CREDITS_AMOUNTS,
   CREDITS_USAGE_EXAMPLE_PER_CREDIT
-} from '../../core/constants'
-import { prepareSignerForWrite } from '../../core/credit-station'
+} from '@/lib/constants'
+import { prepareSignerForWrite } from '@/lib/credit-station'
 import CreditsAmountSelector from './CreditsAmountSelector'
 import TokenSelector from './TokenSelector'
 import SourceSelector from './SourceSelector'
@@ -81,22 +81,18 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
   const [token, setToken] = useState<string | undefined>(undefined)
   const [amount, setAmount] = useState<bigint>(DEFAULT_CREDITS_AMOUNT)
   const [chainBalance, setChainBalance] = useState<bigint | undefined>(undefined)
-  const [selectedSourceId, setSelectedSourceId] = useState<string | undefined>(
-    sources[0]?.id
-  )
+  const [chosenSourceId, setSelectedSourceId] = useState<string | undefined>(sources[0]?.id)
 
-  const { address, chainId } = useWagmiAccount()
-  const { data: walletClient } = useWagmiWalletClient({ chainId })
-  const { switchChainAsync } = useWagmiSwitchNetwork()
+  const { address, chainId } = useAccount()
+  const { data: walletClient } = useWalletClient({ chainId })
+  const { switchChainAsync } = useSwitchChain()
 
   const network = mpc.config.skaleNetwork
   const chainAlias = metadata.getAlias(network, chainsMeta, schain.name)
   const shortAlias = metadata.getChainShortAlias(chainsMeta, schain.name)
   const tokensMeta = mpc.config.tokens
 
-  useEffect(() => {
-    if (!selectedSourceId && sources[0]) setSelectedSourceId(sources[0].id)
-  }, [sources, selectedSourceId])
+  const selectedSourceId = chosenSourceId ?? sources[0]?.id
 
   const selectedSource = useMemo(
     () => sources.find((s) => s.id === selectedSourceId),
@@ -127,18 +123,14 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
     loadChainBalance()
   }, [mpc, schain.name, address])
 
-  useEffect(() => {
-    const tokens = sourceTokens
-    const currentAddress = token ? tokens[token]?.address : undefined
-    const currentValid =
-      currentAddress !== undefined && tokenPrices[currentAddress] !== undefined
-    if (currentValid) return
-
-    const match = Object.entries(tokens).find(
+  const currentTokenAddress = token ? sourceTokens[token]?.address : undefined
+  if (currentTokenAddress === undefined || tokenPrices[currentTokenAddress] === undefined) {
+    const match = Object.entries(sourceTokens).find(
       ([, tokenData]) => tokenData.address && tokenPrices[tokenData.address] !== undefined
     )
-    setToken(match ? match[0] : undefined)
-  }, [sourceTokens, tokenPrices, token])
+    const nextToken = match ? match[0] : undefined
+    if (nextToken !== token) setToken(nextToken)
+  }
 
   function getPricePerCreditWei(): bigint {
     if (!token || !sourceTokens[token]?.address) return 0n
@@ -245,7 +237,13 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
   return (
     <div>
       <div className="mb-2.5 bg-background rounded-3xl p-5">
-        <Grid container spacing={0} alignItems="center">
+        <Grid
+          container
+          spacing={0}
+          sx={{
+            alignItems: 'center'
+          }}
+        >
           <Grid size={{ xs: 12, md: 4 }}>
             <Link to={'/chains/' + shortAlias}>
               <div className="flex items-center">
@@ -309,19 +307,22 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
         }}
         maxWidth={false}
         fullWidth
-        BackdropProps={{
-          sx: {
-            backdropFilter: 'blur(4px)'
-          }
-        }}
-        PaperProps={{
-          sx: {
-            background: 'transparent',
-            boxShadow: 'none',
-            margin: { xs: '8px', sm: '24px', md: '24px' },
-            width: { xs: 'calc(100% - 16px)', sm: '100%' },
-            maxWidth: { xs: 'calc(100% - 16px)', sm: '820px' },
-            maxHeight: { xs: 'calc(100% - 16px)', sm: 'calc(100% - 64px)' }
+        slotProps={{
+          backdrop: {
+            sx: {
+              backdropFilter: 'blur(4px)'
+            }
+          },
+
+          paper: {
+            sx: {
+              background: 'transparent',
+              boxShadow: 'none',
+              margin: { xs: '8px', sm: '24px', md: '24px' },
+              width: { xs: 'calc(100% - 16px)', sm: '100%' },
+              maxWidth: { xs: 'calc(100% - 16px)', sm: '820px' },
+              maxHeight: { xs: 'calc(100% - 16px)', sm: 'calc(100% - 64px)' }
+            }
           }
         }}
       >

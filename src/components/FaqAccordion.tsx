@@ -22,10 +22,10 @@
  */
 
 import { useState } from 'react'
-import { SkPaper } from '@skalenetwork/metaport'
+import { SkPaper } from '@/bridge'
 
 import AccordionSection from './AccordionSection'
-import { FAQ } from '../core/constants'
+import { FAQ } from '@/lib/constants'
 
 export default function FaqAccordion() {
   const [expanded, setExpanded] = useState<string | false>(false)
@@ -38,6 +38,7 @@ export default function FaqAccordion() {
     <SkPaper gray className="mt-5 mb-5">
       {FAQ.map((question: any, index: number) => (
         <AccordionSection
+          key={index}
           handleChange={handleChange}
           expanded={expanded}
           panel={`panel${index}`}

@@ -24,7 +24,7 @@
 import { Button } from '@mui/material'
 import { Link } from 'react-router-dom'
 import Avatar from 'boring-avatars'
-import { HOME_CARD_COLORS } from '../core/constants'
+import { HOME_CARD_COLORS } from '@/lib/constants'
 
 import { networks, types } from '@/core'
 import { EXPLORE_CARDS } from './HomeComponents'
@@ -32,6 +32,7 @@ import { EXPLORE_CARDS } from './HomeComponents'
 export default function HomeBanner(props: { skaleNetwork: types.SkaleNetwork }) {
   const keyFeature = networks.KEY_FEATURES[props.skaleNetwork]
   const exploreCard = EXPLORE_CARDS.find((card) => card.feature === keyFeature)
+  if (!exploreCard) return null
 
   return (
     <div className="border-card border-14 rounded-4xl mb-4">
@@ -60,7 +61,7 @@ export default function HomeBanner(props: { skaleNetwork: types.SkaleNetwork }) 
             <p className="text-xs text-secondary-foreground dark:text-black/60 font-medium mt-1">
               {exploreCard?.description}
             </p>
-            <Link to={exploreCard?.url!}>
+            <Link to={exploreCard.url}>
               <Button
                 size="medium"
                 variant="contained"
