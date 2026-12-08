@@ -26,12 +26,12 @@
     }
   },
   "legacy": {
-    "overcooked-profuse-gienah-cygni": {
-      "address": "0x7f772D57BfC903605F3925e92F18De4BdA70A7ED",
+    "possible-medical-dschubba": {
+      "address": "0x93D46856cd7462B1d0e6E28686246489bCC9E933",
       "func": "0x0c11dedd"
     },
-    "talkative-victorious-rasalgethi": {
-      "address": "0x53c6122426aCa77B06DB7Aee69C0c6381029D32D",
+    "skale-few-memorable-vega": {
+      "address": "0x36B5520c278D1D30C05C90884dd383Fb0F566a4c",
       "func": "0x0c11dedd"
     }
   },

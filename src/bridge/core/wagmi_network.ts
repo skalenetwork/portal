@@ -52,10 +52,12 @@ export function constructWagmiChain(network: types.SkaleNetwork, chainName: stri
       public: { http: [endpointHttp], webSocket: [endpointWs] },
       default: { http: [endpointHttp], webSocket: [endpointWs] }
     },
-    blockExplorers: {
-      etherscan: { name: 'SKALE Explorer', url: explorerUrl },
-      default: { name: 'SKALE Explorer', url: explorerUrl }
-    },
+    ...(explorerUrl && {
+      blockExplorers: {
+        etherscan: { name: 'SKALE Explorer', url: explorerUrl },
+        default: { name: 'SKALE Explorer', url: explorerUrl }
+      }
+    }),
     contracts: {}
   } as const satisfies Chain
 }

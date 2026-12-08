@@ -66,10 +66,9 @@ export const PREDEPLOYED_ALIAS = 'predeployed'
 export const CONTRACTS: ContractsConfig = {
   mainnet: {},
   legacy: {
-    'skale-manager': '0x3E51d380a5A652bAecDE4BBAC62325f7C506dD4C',
-    'mainnet-ima': '0x518b7661F6Ef6170a5AB99eecC545621B81D054b',
-    'skale-allocator': '0x9dC47fce435e32779E03AD3dD24015479b9286D9',
-    'skale-grants': '0x1Bf7D9BAFd93945b02441B5f1C161C0dD5f439B3'
+    'skale-manager': '0x51Fc426efa3B896F0Fec6C0fDb91868896b2E3c6',
+    'mainnet-ima': '0x8F830348A6c04D3796c42eC1bec8dc80efA580ab',
+    'skale-allocator': '0x3Cc848edEa847e0C57e582a6Ae108c3779A0670d'
   },
   regression: {},
   testnet: {
@@ -157,8 +156,8 @@ export const PAYMASTER_CONTRACTS: Record<
     address: '0x9E444978d11E7e753017ce3329B01663D5D78240'
   },
   legacy: {
-    chain: 'talkative-victorious-rasalgethi',
-    address: '0x57d9d64121dCC66Cda45813357A8276400b83dd1'
+    chain: 'possible-medical-dschubba',
+    address: '0x37a81575A238e8DC3bbBEa312457bEc0787E2DCD'
   },
   regression: {
     chain: '',

@@ -44,7 +44,9 @@ export function getExplorerUrl(
   }
   if (chainName === constants.MAINNET_CHAIN_NAME) return getMainnetExplorerUrl(skaleNetwork)
   if (chainMeta && chainMeta.explorerUrl) return chainMeta.explorerUrl
-  return constants.HTTPS_PREFIX + chainName + '.' + getSChainExplorerUrl(skaleNetwork)
+  const baseExplorerUrl = getSChainExplorerUrl(skaleNetwork)
+  if (!baseExplorerUrl) return ''
+  return constants.HTTPS_PREFIX + chainName + '.' + baseExplorerUrl
 }
 
 export function getTxUrl(
@@ -54,10 +56,12 @@ export function getTxUrl(
   txHash: string
 ): string {
   const explorerUrl = getExplorerUrl(chainMeta, skaleNetwork, chainName)
+  if (!explorerUrl) return ''
   return `${explorerUrl}/tx/${txHash}`
 }
 
 export function addressUrl(explorerUrl: string, address: string): string {
+  if (!explorerUrl) return ''
   return `${explorerUrl}/address/${address}`
 }
 

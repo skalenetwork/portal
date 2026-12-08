@@ -71,6 +71,12 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
     ? metadata.getAlias(network, chainsMeta, source.chainName, undefined, true) ||
       source.displayName
     : ''
+  const fromUrl = explorer.getExplorerUrlForAddress(
+    undefined,
+    network,
+    source?.chainName ?? payment.schainName,
+    payment.from
+  )
 
   const configTokenSymbol = Object.keys(sourceTokens).find(
     (symbol) => sourceTokens[symbol].address?.toLowerCase() === payment.tokenAddress.toLowerCase()
@@ -207,20 +213,21 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
                     <>
                       <span className="text-muted-foreground/50 text-xs">·</span>
                       <Tooltip title={payment.from} arrow placement="top">
-                        <a
-                          href={explorer.getExplorerUrlForAddress(
-                            undefined,
-                            network,
-                            source?.chainName ?? payment.schainName,
-                            payment.from
-                          )}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="p text-xs text-muted-foreground hover:text-foreground font-medium inline-flex items-center gap-1"
-                        >
-                          {helper.shortAddress(payment.from)}
-                          <ExternalLink size={11} />
-                        </a>
+                        {fromUrl ? (
+                          <a
+                            href={fromUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="p text-xs text-muted-foreground hover:text-foreground font-medium inline-flex items-center gap-1"
+                          >
+                            {helper.shortAddress(payment.from)}
+                            <ExternalLink size={11} />
+                          </a>
+                        ) : (
+                          <span className="p text-xs text-muted-foreground font-medium">
+                            {helper.shortAddress(payment.from)}
+                          </span>
+                        )}
                       </Tooltip>
                     </>
                   )}

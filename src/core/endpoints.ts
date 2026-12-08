@@ -33,7 +33,7 @@ const PROTOCOL: { [protocol in 'http' | 'ws']: string } = {
 
 export const MAINNET_EXPLORER_URLS: EndpointsNetworkMap = {
   mainnet: 'https://etherscan.io',
-  legacy: 'https://hoodi.etherscan.io',
+  legacy: 'https://sepolia.basescan.org',
   regression: 'https://goerli.etherscan.io',
   testnet: 'https://hoodi.etherscan.io',
   'base-sepolia-testnet': 'https://sepolia.basescan.org/',
@@ -42,7 +42,7 @@ export const MAINNET_EXPLORER_URLS: EndpointsNetworkMap = {
 
 export const BASE_EXPLORER_URLS: EndpointsNetworkMap = {
   mainnet: 'explorer.mainnet.skalenodes.com',
-  legacy: 'legacy-explorer.skalenodes.com',
+  legacy: '', // no block explorer on the QA devnet
   regression: 'regression-explorer.skalenodes.com',
   testnet: 'explorer.testnet.skalenodes.com',
   'base-sepolia-testnet': 'base-sepolia-testnet-explorer.skalenodes.com',
@@ -51,7 +51,7 @@ export const BASE_EXPLORER_URLS: EndpointsNetworkMap = {
 
 const PROXY_ENDPOINTS: EndpointsNetworkMap = {
   mainnet: 'mainnet.skalenodes.com',
-  legacy: 'legacy-proxy.skalenodes.com',
+  legacy: '120-proxy.skalenodes.com',
   regression: 'regression-proxy.skalenodes.com',
   testnet: 'testnet.skalenodes.com',
   'base-sepolia-testnet': 'base-sepolia-testnet.skalenodes.com',

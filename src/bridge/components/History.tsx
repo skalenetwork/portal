@@ -134,6 +134,14 @@ export default function History(props: {
           const hasProvider = isTrailsTransfer(transfer) || isMesonTransfer(transfer)
           const failed = isTrailsFailed(transfer) || isMesonFailed(transfer)
           const pending = hasProvider && !failed && transfer.transactions.length > 0
+          const senderUrl = transfer.address
+            ? getExplorerUrlForAddress(
+                chainsMeta[transfer.chainName2],
+                network,
+                transfer.chainName2,
+                transfer.address
+              )
+            : ''
           const statusLabel = unfinished
             ? 'Unfinished'
             : failed
@@ -290,27 +298,24 @@ export default function History(props: {
                       {shortenAddress(transfer.address)}
                     </p>
                   </div>
-                  <IconButton
-                    href={getExplorerUrlForAddress(
-                      chainsMeta[transfer.chainName2],
-                      network,
-                      transfer.chainName2,
-                      transfer.address
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    size="small"
-                    className="ml-2.5 ease-in-out transition-transform duration-150 active:scale-[0.97]"
-                    sx={{
-                      backgroundColor: 'var(--card)',
-                      width: 30,
-                      height: 30,
-                      '& svg': { width: 15, height: 15 },
-                      '&:hover': { backgroundColor: 'var(--card)' }
-                    }}
-                  >
-                    <Blocks className="text-foreground" />
-                  </IconButton>
+                  {senderUrl && (
+                    <IconButton
+                      href={senderUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="small"
+                      className="ml-2.5 ease-in-out transition-transform duration-150 active:scale-[0.97]"
+                      sx={{
+                        backgroundColor: 'var(--card)',
+                        width: 30,
+                        height: 30,
+                        '& svg': { width: 15, height: 15 },
+                        '&:hover': { backgroundColor: 'var(--card)' }
+                      }}
+                    >
+                      <Blocks className="text-foreground" />
+                    </IconButton>
+                  )}
                 </div>
               )}
               {!summaryOnly && transfer.transactions.length > 0 && (

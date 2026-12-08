@@ -39,7 +39,7 @@ export const networks: NetworksConfig = {
     ]
   },
   legacy: {
-    features: ['bridge', 'ecosystem', 'chains', 'staking', 'stats', 'paymaster', 'sfuel', 'metrics']
+    features: ['bridge', 'chains', 'staking', 'sfuel', 'paymaster']
   },
   regression: {
     features: []
@@ -57,7 +57,7 @@ export const networks: NetworksConfig = {
 
 export const MAINNET_ALIASES: { [key in types.SkaleNetwork]: string } = {
   mainnet: 'Ethereum Mainnet',
-  legacy: 'Hoodi Testnet',
+  legacy: 'Base Sepolia Testnet',
   regression: 'Hoodi Testnet',
   testnet: 'Hoodi Testnet',
   base: 'Base',
@@ -66,7 +66,7 @@ export const MAINNET_ALIASES: { [key in types.SkaleNetwork]: string } = {
 
 export const MAINNET_DESCRIPTIONS: { [key in types.SkaleNetwork]: string } = {
   mainnet: 'Ethereum is a global, decentralized platform for money and new kinds of applications.',
-  legacy: 'Legacy SKALE network for testing and development with full feature support.',
+  legacy: 'SKALE QA network on Base Sepolia for testing new portal releases.',
   regression: 'Internal SKALE network used for regression testing and quality assurance.',
   testnet: 'SKALE testnet environment for experimenting with bridge functionality and sFUEL.',
   base: 'Base is an Ethereum L2 providing a secure, low-cost environment for decentralized applications.',

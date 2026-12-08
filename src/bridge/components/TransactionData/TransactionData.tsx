@@ -200,17 +200,19 @@ export default function TransactionData(props: {
           </p>
         </div>
       </div>
-      <div>
-        <IconButton
-          id="basic-button"
-          href={explorerUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`ml-2.5 ${localStyles.sk__openExplorerBtn}`}
-        >
-          <Blocks className="text-foreground" />
-        </IconButton>
-      </div>
+      {explorerUrl && (
+        <div>
+          <IconButton
+            id="basic-button"
+            href={explorerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`ml-2.5 ${localStyles.sk__openExplorerBtn}`}
+          >
+            <Blocks className="text-foreground" />
+          </IconButton>
+        </div>
+      )}
     </div>
   )
 }

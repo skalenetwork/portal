@@ -57,17 +57,19 @@ const ChainActions: React.FC<ChainActionsProps> = ({
           Website
         </Button>
       )}
-      <Button
-        variant="ghost"
-        size="sm"
-        href={explorerUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        startIcon={<Blocks size={17} className="text-foreground" />}
-        className="font-sans! shadow-xs! border! border-accent-foreground/5! bg-secondary-foreground/10! py-2! px-3! capitalize! text-foreground! font-semibold! text-xs! mr-2! ease-in-out transition-transform duration-150 active:scale-[0.97] hover:scale-[1.02]"
-      >
-        Explorer
-      </Button>
+      {explorerUrl && (
+        <Button
+          variant="ghost"
+          size="sm"
+          href={explorerUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          startIcon={<Blocks size={17} className="text-foreground" />}
+          className="font-sans! shadow-xs! border! border-accent-foreground/5! bg-secondary-foreground/10! py-2! px-3! capitalize! text-foreground! font-semibold! text-xs! mr-2! ease-in-out transition-transform duration-150 active:scale-[0.97] hover:scale-[1.02]"
+        >
+          Explorer
+        </Button>
+      )}
     </div>
   )
 }
