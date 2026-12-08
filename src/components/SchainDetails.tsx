@@ -81,7 +81,9 @@ export default function SchainDetails(props: {
       decimals: 18
     },
     rpcUrls: { default: { http: [rpcUrl] } },
-    blockExplorers: { default: { name: 'SKALE Explorer', url: explorerUrl } }
+    ...(explorerUrl && {
+      blockExplorers: { default: { name: 'SKALE Explorer', url: explorerUrl } }
+    })
   }
 
   async function addNetwork() {
@@ -185,15 +187,22 @@ export default function SchainDetails(props: {
       </SkPaper>
       <SkPaper gray className="mt-2.5 p-4!">
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 md:gap-0">
-          <a target="_blank" rel="noreferrer" href={explorerUrl} className="undec w-full md:w-auto">
-            <Button
-              size="md"
-              className="w-full! md:w-fit! md:mr-3! capitalize! text-xs! px-6! py-4!"
-              startIcon={<Blocks size={17} />}
+          {explorerUrl && (
+            <a
+              target="_blank"
+              rel="noreferrer"
+              href={explorerUrl}
+              className="undec w-full md:w-auto"
             >
-              Block Explorer
-            </Button>
-          </a>
+              <Button
+                size="md"
+                className="w-full! md:w-fit! md:mr-3! capitalize! text-xs! px-6! py-4!"
+                startIcon={<Blocks size={17} />}
+              >
+                Block Explorer
+              </Button>
+            </a>
+          )}
           <Button
             startIcon={
               added ? (

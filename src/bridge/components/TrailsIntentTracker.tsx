@@ -93,7 +93,7 @@ function TxStepRow({ step, skaleNetwork }: { step: TxStep; skaleNetwork: types.S
   const chainName = step.chainName ?? chainIdToName(step.chainId, skaleNetwork)
   const displayName = metadata.getAlias(skaleNetwork, chainsMeta, chainName)
   const url = step.txnHash
-    ? getTxUrl(chainsMeta[chainName], chainName, skaleNetwork, step.txnHash)
+    ? getTxUrl(chainsMeta[chainName], chainName, skaleNetwork, step.txnHash) || null
     : null
   return (
     <div className="flex items-center py-2">

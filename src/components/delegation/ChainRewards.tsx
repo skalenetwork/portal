@@ -127,7 +127,7 @@ const ChainRewards: React.FC<ChainRewardsProps> = ({
           network,
           paymasterChain,
           tokenAddress
-        )
+        ) || undefined
       )
       setSklToken(skl)
     }
@@ -231,8 +231,8 @@ const ChainRewards: React.FC<ChainRewardsProps> = ({
                 }
                 childrenRi={
                   <Tooltip title="Open in block explorer">
-                    <a target="_blank" rel="noreferrer" href={tokenUrl ?? ''} className="ml-6!">
-                      <IconButton disabled={tokenUrl === null} className="bg-muted-foreground/10!">
+                    <a target="_blank" rel="noreferrer" href={tokenUrl} className="ml-6!">
+                      <IconButton disabled={!tokenUrl} className="bg-muted-foreground/10!">
                         <Blocks size={17} className="text-foreground" />
                       </IconButton>
                     </a>

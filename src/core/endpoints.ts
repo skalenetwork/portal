@@ -42,7 +42,7 @@ export const MAINNET_EXPLORER_URLS: EndpointsNetworkMap = {
 
 export const BASE_EXPLORER_URLS: EndpointsNetworkMap = {
   mainnet: 'explorer.mainnet.skalenodes.com',
-  legacy: 'legacy-explorer.skalenodes.com',
+  legacy: '', // no block explorer on the QA devnet
   regression: 'regression-explorer.skalenodes.com',
   testnet: 'explorer.testnet.skalenodes.com',
   'base-sepolia-testnet': 'base-sepolia-testnet-explorer.skalenodes.com',

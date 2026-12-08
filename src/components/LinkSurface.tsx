@@ -32,17 +32,27 @@ export default function LinkSurface(props: {
   className?: string
 }) {
   if (!props.value) return
+  const content = (
+    <div style={{ textAlign: 'left', overflow: 'auto' }} className="grow">
+      <div className="flex">
+        <p className="text-xs text-secondary-foreground mb-1.5">{props.title}</p>
+      </div>
+      <p className="text-base font-semibold shortP text-foreground">{props.value}</p>
+    </div>
+  )
+  if (!props.url) {
+    return (
+      <div className={props.className}>
+        <div className="flex items-center bg-background p-5 rounded-3xl w-full">{content}</div>
+      </div>
+    )
+  }
   return (
     <div className={props.className}>
       <a target="_blank" rel="noreferrer" href={props.url} className="undec text-brand">
         <Tooltip title={'Click to see contract'}>
           <ButtonBase className="bg-background! p-5! rounded-3xl!" style={{ width: '100%' }}>
-            <div style={{ textAlign: 'left', overflow: 'auto' }} className="grow">
-              <div className="flex">
-                <p className="text-xs text-secondary-foreground mb-1.5">{props.title}</p>
-              </div>
-              <p className="text-base font-semibold shortP text-foreground">{props.value}</p>
-            </div>
+            {content}
             <ArrowUpRight className="text-secondary-foreground space-y-2 ml-5 text-[17px]!" />
           </ButtonBase>
         </Tooltip>
