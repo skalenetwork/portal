@@ -22,13 +22,12 @@
  */
 
 import { useState } from 'react'
-import { useState as useReactState } from 'react'
 
 import { Collapse, Button } from '@mui/material'
 
 import { types } from '@/core'
 
-import { getValidatorById, DelegationState } from '../../core/delegation'
+import { getValidatorById, DelegationState } from '@/lib/delegation'
 
 import Delegation from './Delegation'
 import Reward from './Reward'
@@ -45,13 +44,12 @@ export default function DelegationsToValidator(props: {
   customAddress: types.AddressType | undefined
   customRewardAddress: types.AddressType | undefined
   setCustomRewardAddress: (customRewardAddress: types.AddressType | undefined) => void
-  sklPrice: bigint
+  sklPrice: bigint | undefined
 }) {
   const [open, setOpen] = useState(true)
+  const [groupUnstakeLoading, setGroupUnstakeLoading] = useState(false)
   const validator = getValidatorById(props.validators, props.delegationsToValidator.validatorId)
   if (!validator) return
-
-  const [groupUnstakeLoading, setGroupUnstakeLoading] = useReactState(false)
 
   const handleUnstakeAll = async () => {
     setGroupUnstakeLoading(true)
@@ -95,7 +93,7 @@ export default function DelegationsToValidator(props: {
               disabled={
                 props.loading !== false || groupUnstakeLoading || props.customAddress !== undefined
               }
-              className="font-sans! bg-destructive/10! py-2! px-3! capitalize! text-destructive! font-semibold! text-xs! ease-in-out transition-transform duration-150 active:scale-[0.97] hover:scale-[1.01] disabled:bg-secondary-foreground/10! disabled:text-foreground! disabled:cursor-not-allowed! disabled:transform-none! disabled:hover:scale-100!"
+              className="font-sans! bg-destructive/10! py-2! px-3! capitalize! text-destructive! font-semibold! text-xs! ease-in-out transition-transform duration-150 active:scale-[0.97] hover:scale-[1.01] disabled:bg-accent-foreground/15! disabled:text-foreground/70! disabled:cursor-not-allowed! disabled:transform-none! disabled:hover:scale-100!"
             >
               {groupUnstakeLoading ? 'Unstaking all...' : 'Unstake All'}
             </Button>

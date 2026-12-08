@@ -22,11 +22,10 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import { Helmet } from 'react-helmet'
 import { useParams } from 'react-router-dom'
 import { type types, metadata, units, constants } from '@/core'
 
-import { explorer, MetaportCore, SkPaper, Tile } from '@skalenetwork/metaport'
+import { explorer, MetaportCore, SkPaper, Tile } from '@/bridge'
 
 import Container from '@mui/material/Container'
 
@@ -44,10 +43,10 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 
 import { useApps } from '../useApps'
 
-import { getAppMetaWithChainApp } from '../core/ecosystem/apps'
-import { formatNumber } from '../core/timeHelper'
-import { MAX_APPS_DEFAULT, OFFCHAIN_APP } from '../core/constants'
-import { getRecentApps, isNewApp, isTrending, isFeatured } from '../core/ecosystem/utils'
+import { getAppMetaWithChainApp } from '@/lib/ecosystem/apps'
+import { formatNumber } from '@/lib/timeHelper'
+import { MAX_APPS_DEFAULT, OFFCHAIN_APP } from '@/lib/constants'
+import { getRecentApps, isNewApp, isTrending, isFeatured } from '@/lib/ecosystem/utils'
 
 import SocialButtons from '../components/ecosystem/Socials'
 import CategoriesChips from '../components/ecosystem/CategoriesChips'
@@ -74,12 +73,16 @@ export default function App(props: {
     () => getRecentApps(props.chainsMeta, MAX_APPS_DEFAULT),
     [props.chainsMeta]
   )
+  const [expanded, setExpanded] = useState<string | false>('panel3')
+  const { trendingApps, allApps, featuredApps } = useApps(props.chainsMeta, props.metrics)
+
+  useEffect(() => {
+    props.loadData()
+  }, [chain, app])
 
   if (chain === undefined || app === undefined) return 'No such app'
 
   const network = props.mpc.config.skaleNetwork
-  const [expanded, setExpanded] = useState<string | false>('panel3')
-  const [counters, setCounters] = useState<types.IAddressCounters | null>(null)
 
   chain = metadata.findChainName(props.chainsMeta, chain ?? '')
   const chainMeta = props.chainsMeta[chain]
@@ -102,8 +105,6 @@ export default function App(props: {
 
   const appDescription = appMeta.description ?? 'No description'
 
-  const { trendingApps, allApps, featuredApps } = useApps(props.chainsMeta, props.metrics)
-
   const isNew = isNewApp({ chain, app }, newApps)
   const trending = isTrending(trendingApps, chain, app)
   const featured = isFeatured({ chain, app }, featuredApps)
@@ -112,21 +113,8 @@ export default function App(props: {
 
   const isAppChain = chainMeta.apps && Object.keys(chainMeta.apps).length === 1
 
-  useEffect(() => {
-    props.loadData()
-  }, [])
-
-  useEffect(() => {
-    if (
-      app === undefined ||
-      chain === undefined ||
-      props.metrics === null ||
-      !props.metrics.metrics[chain] ||
-      !props.metrics.metrics[chain].apps_counters[app]
-    )
-      return
-    setCounters(explorer.getTotalAppCounters(props.metrics.metrics[chain].apps_counters[app]))
-  }, [props.metrics])
+  const appCounters = props.metrics?.metrics[chain]?.apps_counters[app]
+  const counters = appCounters ? explorer.getTotalAppCounters(appCounters) : null
 
   function handleChange(panel: string | false) {
     setExpanded(expanded && panel === expanded ? false : panel)
@@ -141,12 +129,12 @@ export default function App(props: {
   return (
     <Container maxWidth="md">
       <div className="'chainDetails' mb-5">
-        <Helmet>
-          <title>SKALE Portal - {appAlias}</title>
+        <>
+          <title>{`SKALE Portal - ${appAlias}`}</title>
           <meta name="description" content={appDescription} />
           <meta property="og:title" content={`SKALE Portal - ${appAlias}`} />
           <meta property="og:description" content={appDescription} />
-        </Helmet>
+        </>
 
         <div className="flex">
           <Breadcrumbs
@@ -283,7 +271,7 @@ export default function App(props: {
                     {appMeta.contracts.map((contractAddress: string, index: number) => (
                       <div key={contractAddress} className="col-span-1">
                         <LinkSurface
-                          className="styles.fullHeight"
+                          className="h-full"
                           title={`Contract ${index + 1}`}
                           value={contractAddress}
                           url={explorer.addressUrl(explorerUrl, contractAddress)}
@@ -299,7 +287,7 @@ export default function App(props: {
           </SkPaper>
         )}
 
-        <SkPaper gray className="mt-2.5 mb-20 md:mb-0 fwmobile">
+        <SkPaper gray className="mt-2.5 md:mb-0 fwmobile">
           <AccordionSection
             expandedByDefault
             title="Discover more"

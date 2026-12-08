@@ -21,38 +21,34 @@
  */
 
 import { useState, useEffect } from 'react'
+import Button from '@/ui/Button'
 import { Contract } from 'ethers'
-import {
-  type MetaportCore,
-  Tile,
-  useWagmiAccount,
-  useWagmiWalletClient,
-  useWagmiSwitchNetwork,
-  sendTransaction
-} from '@skalenetwork/metaport'
-import { constants, notify } from '@/core'
-import { prepareSignerForWrite } from '../../core/credit-station'
-import Button from '@mui/material/Button'
+import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
+import { type MetaportCore, Tile, sendTransaction } from '@/bridge'
+import { contracts as coreContracts, notify } from '@/core'
+import { prepareSignerForWrite } from '@/lib/credit-station'
 import { Badge, BadgeCheck, ToggleLeft, ToggleRight } from 'lucide-react'
 
 interface CreditStationStatusTileProps {
   mpc: MetaportCore
   creditStation: Contract | undefined
+  source: coreContracts.CreditStationSource
   setErrorMsg: (msg: string) => void
 }
 
 const CreditStationStatusTile: React.FC<CreditStationStatusTileProps> = ({
   mpc,
   creditStation,
+  source,
   setErrorMsg
 }) => {
   const [isPaused, setIsPaused] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false)
 
   const network = mpc.config.skaleNetwork
-  const { chainId } = useWagmiAccount()
-  const { data: walletClient } = useWagmiWalletClient({ chainId })
-  const { switchChainAsync } = useWagmiSwitchNetwork()
+  const { chainId } = useAccount()
+  const { data: walletClient } = useWalletClient({ chainId })
+  const { switchChainAsync } = useSwitchChain()
 
   useEffect(() => {
     loadPausedStatus()
@@ -83,7 +79,7 @@ const CreditStationStatusTile: React.FC<CreditStationStatusTileProps> = ({
         walletClient,
         switchChainAsync,
         network,
-        constants.MAINNET_CHAIN_NAME
+        source.chainName
       )
 
       const method = isPaused ? creditStation.unpause : creditStation.pause
@@ -92,7 +88,7 @@ const CreditStationStatusTile: React.FC<CreditStationStatusTileProps> = ({
       await sendTransaction(signer, method, [], `creditStation:${action}`)
       notify.temporarySuccess(`Credit station ${action}d`)
       await loadPausedStatus()
-    } catch (error) {
+    } catch {
       setErrorMsg('Transaction failed')
       notify.permanentError('Transaction failed')
     } finally {
@@ -116,9 +112,10 @@ const CreditStationStatusTile: React.FC<CreditStationStatusTileProps> = ({
         }
         childrenRi={
           <Button
-            size="medium"
+            variant="secondary"
+            size="md"
             startIcon={isPaused ? <ToggleRight size={17} /> : <ToggleLeft size={17} />}
-            className="btnMd bg-secondary-foreground/10! text-foreground! ml-2.5"
+            className="bg-secondary-foreground/10! ml-2.5"
             onClick={togglePause}
             disabled={loading || !creditStation}
           >

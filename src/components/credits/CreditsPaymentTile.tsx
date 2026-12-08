@@ -16,39 +16,29 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 /**
- * @file CreditsHistoryList.tsx
+ * @file CreditsPaymentTile.tsx
  * @copyright SKALE Labs 2025-Present
  */
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import Button from '@/ui/Button'
 import Avatar from 'boring-avatars'
 import { Contract } from 'ethers'
 
-import { Grid, Button } from '@mui/material'
+import { Grid, Tooltip } from '@mui/material'
 import HistoryToggleOffRoundedIcon from '@mui/icons-material/HistoryToggleOffRounded'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 
-import {
-  type MetaportCore,
-  Tile,
-  ChainIcon,
-  TokenIcon,
-  useWagmiAccount,
-  sendTransaction,
-  useWagmiWalletClient,
-  useWagmiSwitchNetwork
-} from '@skalenetwork/metaport'
-import { types, metadata, constants, timeUtils, helper, units, notify } from '@/core'
+import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
+import { type MetaportCore, Tile, ChainIcon, TokenIcon, explorer, sendTransaction } from '@/bridge'
+import { types, contracts as coreContracts, timeUtils, helper, metadata, notify } from '@/core'
 
 import SkStack from '../SkStack'
 
-import * as cs from '../../core/credit-station'
-import {
-  CREDITS_CONFIRMATION_BLOCKS,
-  AVATAR_COLORS,
-  DEFAULT_CREDITS_AMOUNT
-} from '../../core/constants'
-import { BadgeCheck, HandCoins, IdCard } from 'lucide-react'
+import * as cs from '@/lib/credit-station'
+import { CREDITS_CONFIRMATION_BLOCKS } from '@/lib/constants'
+import { AVATAR_COLORS } from '@/ui'
+import { BadgeCheck, ExternalLink, HandCoins, IdCard } from 'lucide-react'
 
 interface CreditsPaymentTileProps {
   mpc: MetaportCore
@@ -56,6 +46,7 @@ interface CreditsPaymentTileProps {
   chainsMeta: types.ChainsMetadataMap
   ledgerContract: Contract | undefined
   creditStation: Contract | undefined
+  source: coreContracts.CreditStationSource | undefined
   isAdmin?: boolean
   setErrorMsg: (msg: string | undefined) => void
 }
@@ -65,46 +56,66 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
   payment,
   chainsMeta,
   ledgerContract,
-  creditStation,
+  source,
   isAdmin = false,
   setErrorMsg
 }) => {
   const network = mpc.config.skaleNetwork
-  const chainAlias = metadata.getAlias(network, chainsMeta, payment.schainName)
 
-  const tokens = mpc.config.connections.mainnet?.erc20 || {}
-  const tokenSymbol =
-    Object.keys(tokens).find(
-      (symbol) => tokens[symbol].address?.toLowerCase() === payment.tokenAddress.toLowerCase()
-    ) || 'unknown'
+  const sourceTokens = useMemo<Record<string, types.mp.Token>>(() => {
+    if (!source) return {}
+    return mpc.config.connections[source.chainName]?.erc20 ?? {}
+  }, [mpc, source])
 
-  const [isFulfilled, setIsFulfilled] = useState<boolean>(false)
-  const [txTimestamp, setTxTimestamp] = useState<number | undefined>(undefined)
-  const [loading, setLoading] = useState<boolean>(false)
+  const sourceAlias = source
+    ? metadata.getAlias(network, chainsMeta, source.chainName, undefined, true) ||
+      source.displayName
+    : ''
+  const fromUrl = explorer.getExplorerUrlForAddress(
+    undefined,
+    network,
+    source?.chainName ?? payment.schainName,
+    payment.from
+  )
 
-  const { chainId } = useWagmiAccount()
-  const { data: walletClient } = useWagmiWalletClient({ chainId })
-  const { switchChainAsync } = useWagmiSwitchNetwork()
+  const configTokenSymbol = Object.keys(sourceTokens).find(
+    (symbol) => sourceTokens[symbol].address?.toLowerCase() === payment.tokenAddress.toLowerCase()
+  )
+  const [onchainTokenSymbol, setOnchainTokenSymbol] = useState<string | undefined>(undefined)
+  const tokenSymbol = configTokenSymbol ?? onchainTokenSymbol ?? 'unknown'
 
   useEffect(() => {
-    if (!creditStation || !payment) return
-    const fetchTimestamp = async () => {
-      try {
-        const provider = creditStation.runner?.provider
-        if (!provider) return
-        const block = await provider.getBlock(payment.blockNumber)
-        if (block) setTxTimestamp(block.timestamp)
-      } catch (error) {}
+    if (configTokenSymbol || !source) return
+    let cancelled = false
+    void cs.getTokenSymbol(mpc, source.chainName, payment.tokenAddress).then((symbol) => {
+      if (!cancelled && symbol) setOnchainTokenSymbol(symbol)
+    })
+    return () => {
+      cancelled = true
     }
-    fetchTimestamp()
-  }, [creditStation, payment])
+  }, [configTokenSymbol, source, payment.tokenAddress])
+
+  const paymentIdPrefix = source?.displayName?.trim().charAt(0).toUpperCase() ?? ''
+  const displayPaymentId = `${paymentIdPrefix ? `${paymentIdPrefix}-` : ''}${cs.getLedgerPaymentId(payment.id).toString()}`
+
+  const credits = payment.value
+  const creditsLabel = `${credits} ${credits === 1n ? 'Credit' : 'Credits'}`
+
+  const [isFulfilled, setIsFulfilled] = useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(false)
+
+  const { chainId } = useAccount()
+  const { data: walletClient } = useWalletClient({ chainId })
+  const { switchChainAsync } = useSwitchChain()
+
+  const txTimestamp = payment.timestamp || undefined
 
   useEffect(() => {
     if (!ledgerContract) return
     const checkFulfillment = async () => {
       try {
         setIsFulfilled(await ledgerContract.isFulfilled(payment.id))
-      } catch (error) {}
+      } catch {}
     }
     checkFulfillment()
     const interval = setInterval(checkFulfillment, 10000)
@@ -113,6 +124,10 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
 
   async function fulfillPayment() {
     if (!ledgerContract) return
+    if (!walletClient) {
+      notify.permanentError('Something is wrong with your wallet, try again')
+      return
+    }
     setLoading(true)
     setErrorMsg(undefined)
 
@@ -131,7 +146,7 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
         [payment.id, payment.to],
         'ledger:fulfill',
         CREDITS_CONFIRMATION_BLOCKS,
-        units.toWei(DEFAULT_CREDITS_AMOUNT.toString(), constants.DEFAULT_ERC20_DECIMALS)
+        payment.value
       )
       notify.temporarySuccess('Payment fulfilled')
     } catch (e: any) {
@@ -146,7 +161,13 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
   return (
     <div>
       <div className="mb-2.5 bg-background rounded-3xl p-4">
-        <Grid container spacing={0} alignItems="center">
+        <Grid
+          container
+          spacing={0}
+          sx={{
+            alignItems: 'center'
+          }}
+        >
           <Grid size={{ xs: 12, md: 4 }} className="flex items-center">
             <div className="flex items-center">
               <Avatar
@@ -162,16 +183,55 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
                 className="creditHistoryIcon"
               />
               <div className="ml-2.5 grow">
-                <h4 className="font-bold pOneLine text-foreground">
-                  {txTimestamp && !isAdmin
-                    ? timeUtils.timestampToDate(txTimestamp, true)
-                    : helper.shortAddress(payment.from)}
+                <h4 className="font-bold pOneLine text-foreground text-xl leading-tight">
+                  {creditsLabel}
                 </h4>
-                <p className="p text-xs text-secondary-foreground font-medium">
-                  {isAdmin && txTimestamp
-                    ? timeUtils.timestampToDate(txTimestamp, true)
-                    : chainAlias}
-                </p>
+                <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                  {txTimestamp && (
+                    <Tooltip title={timeUtils.timestampToFull(txTimestamp)} arrow placement="top">
+                      <p className="p text-xs text-muted-foreground font-medium cursor-default">
+                        {timeUtils.timestampToRelative(txTimestamp)}
+                      </p>
+                    </Tooltip>
+                  )}
+                  {source && (
+                    <>
+                      {txTimestamp && <span className="text-muted-foreground/50 text-xs">·</span>}
+                      <Tooltip title={`Paid on ${sourceAlias}`} arrow placement="top">
+                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground font-medium cursor-default">
+                          <ChainIcon
+                            skaleNetwork={network}
+                            chainName={source.chainName}
+                            size="xxs"
+                          />
+                          <span className="truncate max-w-[120px]">{sourceAlias}</span>
+                        </span>
+                      </Tooltip>
+                    </>
+                  )}
+                  {isAdmin && (
+                    <>
+                      <span className="text-muted-foreground/50 text-xs">·</span>
+                      <Tooltip title={payment.from} arrow placement="top">
+                        {fromUrl ? (
+                          <a
+                            href={fromUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="p text-xs text-muted-foreground hover:text-foreground font-medium inline-flex items-center gap-1"
+                          >
+                            {helper.shortAddress(payment.from)}
+                            <ExternalLink size={11} />
+                          </a>
+                        ) : (
+                          <span className="p text-xs text-muted-foreground font-medium">
+                            {helper.shortAddress(payment.from)}
+                          </span>
+                        )}
+                      </Tooltip>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </Grid>
@@ -199,7 +259,7 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
                 size="md"
                 transparent
                 className="p-0! mr-5 ml-5"
-                value={`ID: ${payment.id.toString()}`}
+                value={displayPaymentId}
                 text="Payment ID"
                 grow
                 ri={true}
@@ -209,9 +269,10 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
             {isAdmin && (
               <div className="flex items-center">
                 <Button
-                  size="small"
+                  variant="secondary"
+                  size="md"
                   startIcon={isFulfilled ? <BadgeCheck size={17} /> : <HandCoins size={17} />}
-                  className="btnMd bg-secondary-foreground/10! text-foreground! disabled:opacity-50! ml-2.5"
+                  className="bg-secondary-foreground/10! disabled:opacity-50! ml-2.5"
                   onClick={fulfillPayment}
                   disabled={isFulfilled || loading || !ledgerContract}
                 >

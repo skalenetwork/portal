@@ -21,24 +21,22 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { Helmet } from 'react-helmet'
-
 import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
 
-import { DASHBOARD_URL } from '../core/constants'
-import { META_TAGS } from '../core/meta'
+import { DASHBOARD_URL } from '@/lib/constants'
+import { META_TAGS } from '@/lib/meta'
 import SkPageInfoIcon from '../components/SkPageInfoIcon'
 
 export default function Stats() {
   return (
     <Container maxWidth="lg">
-      <Helmet>
+      <>
         <title>{META_TAGS.stats.title}</title>
         <meta name="description" content={META_TAGS.stats.description} />
         <meta property="og:title" content={META_TAGS.stats.title} />
         <meta property="og:description" content={META_TAGS.stats.description} />
-      </Helmet>
+      </>
       <Stack spacing={0}>
         <div className="flex items-center mb-5">
           <div className="grow" style={{ zIndex: '2' }}>
@@ -60,6 +58,7 @@ export default function Stats() {
           }}
           className="invert-100 dark:invert-0"
           src={DASHBOARD_URL}
+          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
         ></iframe>
       </Stack>
     </Container>

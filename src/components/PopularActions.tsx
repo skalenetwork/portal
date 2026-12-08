@@ -24,9 +24,8 @@
 import { Link } from 'react-router-dom'
 
 import { Star } from 'lucide-react'
-import { useTheme } from '@mui/material/styles'
 
-import { SkPaper } from '@skalenetwork/metaport'
+import { SkPaper } from '@/bridge'
 import { types, metadata } from '@/core'
 
 import Logo from './Logo'
@@ -37,7 +36,6 @@ export default function PopularActions(props: {
   chainsMeta: types.ChainsMetadataMap
   chainName: string
 }) {
-  const theme = useTheme()
   const shortAlias = metadata.getChainShortAlias(props.chainsMeta, props.chainName)
 
   const chainMeta = props.chainsMeta[props.chainName]
@@ -66,7 +64,7 @@ export default function PopularActions(props: {
       <div className="flex flex-row items-center">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {actions.map((action) => (
-            <div className="col-span-1">
+            <div className="col-span-1" key={action.text}>
               <Link
                 to={
                   chainMeta.apps?.[action.app].social?.website ||
@@ -76,7 +74,7 @@ export default function PopularActions(props: {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <SkPaper gray className="w-full hoverable" key={action.text}>
+                <SkPaper gray className="w-full hoverable">
                   <div className="flex items-center py-1 pl-1">
                     <Logo
                       chainsMeta={props.chainsMeta}

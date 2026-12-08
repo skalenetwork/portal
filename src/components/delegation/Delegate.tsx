@@ -21,21 +21,14 @@
  */
 
 import { Logger, type ILogObj } from 'tslog'
+import Button from '@/ui/Button'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { type Signer } from 'ethers'
 
-import {
-  TokenIcon,
-  type MetaportCore,
-  sendTransaction,
-  contracts,
-  Tile,
-  styles
-} from '@skalenetwork/metaport'
+import { TokenIcon, type MetaportCore, sendTransaction, contracts, Tile, styles } from '@/bridge'
 import { type types, constants, units } from '@/core'
 
-import Button from '@mui/material/Button'
 import { TextField, Tooltip } from '@mui/material'
 import { ArrowDown, CalendarSync, Clock, Share2 } from 'lucide-react'
 
@@ -59,7 +52,7 @@ export default function Delegate(props: {
   errorMsg: string | undefined
   setErrorMsg: (msg: string | undefined) => void
   className?: string
-  sklPrice: bigint
+  sklPrice: bigint | undefined
 }) {
   const [amount, setAmount] = useState<string>('')
   const [loading, setLoading] = useState<boolean>(false)
@@ -114,7 +107,9 @@ export default function Delegate(props: {
         'delegation:delegate'
       )
       setLoading(false)
-      notify.temporarySuccess(`${amount} SKL staked successfully`)
+      notify.temporarySuccess(
+        `${amount.includes('.') ? amount : Number(amount).toLocaleString()} SKL staked successfully`
+      )
       navigate('/staking')
     } catch (err: any) {
       log.error(err)
@@ -145,7 +140,6 @@ export default function Delegate(props: {
           value="2 months"
           text="Delegation period"
           icon={<Clock size={14} />}
-          color={true ? undefined : 'error'}
         />
         <Tile
           grow
@@ -156,52 +150,49 @@ export default function Delegate(props: {
         />
       </SkStack>
 
-      <Tile
-        text="Delegation flow"
-        className="mb-2.5"
-        icon={<Share2 size={14} />}
-        grow
-        children={<DelegationFlow className="mt-2.5" />}
-      />
+      <Tile text="Delegation flow" className="mb-2.5" icon={<Share2 size={14} />} grow>
+        <DelegationFlow className="mt-2.5" />
+      </Tile>
 
       <SkStack>
         <Tile
           text="Enter amount to stake"
           className={styles.inputAmount}
-          children={
-            <div className="flex items-center 'amountInput'">
-              <div className="grow">
-                <Tooltip
-                  title={
-                    props.sklPrice !== undefined
-                      ? units.displaySklValueUsd(amountWei, props.sklPrice)
-                      : ''
-                  }
-                  arrow
-                >
-                  <TextField
-                    inputProps={{
+          icon={<ArrowDown size={17} />}
+          grow
+        >
+          <div className="flex items-center 'amountInput'">
+            <div className="grow">
+              <Tooltip
+                title={
+                  props.sklPrice !== undefined
+                    ? units.displaySklValueUsd(amountWei, props.sklPrice)
+                    : ''
+                }
+                arrow
+              >
+                <TextField
+                  inputRef={(input) => input?.focus()}
+                  type="number"
+                  variant="standard"
+                  placeholder="0.00"
+                  value={amount}
+                  onChange={handleChange}
+                  disabled={loading}
+                  style={{ width: '100%' }}
+                  slotProps={{
+                    htmlInput: {
                       step: '0.1',
                       lang: 'en-US',
                       className: 'text-foreground! text-2xl p-2!'
-                    }}
-                    inputRef={(input) => input?.focus()}
-                    type="number"
-                    variant="standard"
-                    placeholder="0.00"
-                    value={amount}
-                    onChange={handleChange}
-                    disabled={loading}
-                    style={{ width: '100%' }}
-                  />
-                </Tooltip>
-              </div>
-              <div className="text-foreground text-[28px] font-bold mr-2.5">SKL</div>
+                    }
+                  }}
+                />
+              </Tooltip>
             </div>
-          }
-          icon={<ArrowDown size={17} />}
-          grow
-        />
+            <div className="text-foreground text-[28px] font-bold mr-2.5">SKL</div>
+          </div>
+        </Tile>
         <Tile
           disabled={info.allowedToDelegate === 0n}
           value={units.displayBalance(info.allowedToDelegate!, 'SKL')}
@@ -213,11 +204,12 @@ export default function Delegate(props: {
           }
           text="Available to stake"
           icon={<TokenIcon tokenSymbol="skl" size="xs" />}
-          color={true ? undefined : 'error'}
           childrenRi={
             <div className="items-center flex">
               <Button
-                className="btnSm outlined ml-5! items-center text-secondary-foreground! hover:bg-muted-foreground/50!"
+                variant="ghost"
+                size="sm"
+                className="outlined ml-5! items-center text-secondary-foreground! hover:bg-muted-foreground/50!"
                 disabled={info.allowedToDelegate === 0n || loading}
                 onClick={() => {
                   if (!info.allowedToDelegate) return
@@ -238,14 +230,16 @@ export default function Delegate(props: {
 
       {loading ? (
         <Button
+          variant="ghost"
+          size="md"
           disabled
-          variant="contained"
-          className="btnMd bg-accent-foreground/15! text-foreground/70! mt-2.5! mb-1! w-full!"
+          className="bg-accent-foreground/15! text-foreground/70! mt-2.5! mb-1! w-full!"
         >
           Staking SKL
         </Button>
       ) : (
         <Button
+          size="md"
           disabled={
             amount === '' ||
             parseFloat(amount) === 0 ||
@@ -254,8 +248,7 @@ export default function Delegate(props: {
             amountWei < props.validator.minimumDelegationAmount ||
             loading
           }
-          variant="contained"
-          className="bg-accent-foreground! disabled:text-foreground/70! disabled:bg-accent-foreground/15! text-accent! btnMd mt-2.5! mb-1! w-full!"
+          className="mt-2.5! mb-1! w-full!"
           onClick={stake}
         >
           {getBtnText()}

@@ -21,28 +21,32 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { Helmet } from 'react-helmet'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Button from '@/ui/Button'
 import { useSearchParams, Link } from 'react-router-dom'
 
+import { useAccount } from 'wagmi'
 import {
   useMetaportStore,
+  useMpc,
   SkPaper,
   TransactionData,
-  useWagmiAccount,
-  History
-} from '@skalenetwork/metaport'
-import { type types, dc, networks } from '@/core'
+  History,
+  walletCanUseChain,
+  targetChain
+} from '@/bridge'
+import { type types, dc, networks, metadata } from '@/core'
 
-import { Container, Stack, Button } from '@mui/material'
+import { Container, Stack } from '@mui/material'
 
 import BridgeBody from '../components/BridgeBody'
 import Headline from '../components/Headline'
 
-import { META_TAGS } from '../core/meta'
-import { NETWORKS } from '../core/constants'
+import { META_TAGS } from '@/lib/meta'
+import { NETWORKS } from '@/lib/constants'
 import BridgeMenu from '../components/BridgeMenu'
-import { CircleCheckBig, HistoryIcon } from 'lucide-react'
+import Message from '../components/Message'
+import { CircleCheckBig, HistoryIcon, TriangleAlert } from 'lucide-react'
 
 interface TokenParams {
   keyname: string | null
@@ -56,8 +60,9 @@ function getEmptyTokenParams(): TokenParams {
 export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [tokenParams, setTokenParams] = useState<TokenParams>(getEmptyTokenParams())
+  const appliedTokenParams = useRef<TokenParams | null>(null)
 
-  const mpc = useMetaportStore((state) => state.mpc)
+  const mpc = useMpc()
 
   const {
     chainName1,
@@ -76,7 +81,8 @@ export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
     addressChanged
   } = useMetaportStore((state) => state)
 
-  const { address } = useWagmiAccount()
+  const { address, connector } = useAccount()
+  const [unsupportedChain, setUnsupportedChain] = useState<string | null>(null)
 
   function validChainName(chainName: string | null): boolean {
     if (!chainName) return false
@@ -114,6 +120,24 @@ export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
   }, [address])
 
   useEffect(() => {
+    let active = true
+    const unusable = async () => {
+      if (!connector) return null
+      for (const chainName of [chainName1, chainName2].filter(Boolean)) {
+        const { id } = targetChain(mpc.config.skaleNetwork, chainName)
+        if (!(await walletCanUseChain(connector, id))) return chainName
+      }
+      return null
+    }
+    unusable()
+      .catch(() => null)
+      .then((chainName) => active && setUnsupportedChain(chainName))
+    return () => {
+      active = false
+    }
+  }, [connector, chainName1, chainName2])
+
+  useEffect(() => {
     initBridge()
   }, [])
 
@@ -141,6 +165,7 @@ export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
   useEffect(() => {
     if (
       tokens &&
+      appliedTokenParams.current !== tokenParams &&
       tokenParams.type != null &&
       tokenParams.keyname &&
       tokens[tokenParams.type] &&
@@ -148,7 +173,7 @@ export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
       validKeyname(tokenParams.keyname, tokenParams.type, chainName1, chainName2)
     ) {
       setToken(tokens[tokenParams.type][tokenParams.keyname])
-      setTokenParams(getEmptyTokenParams())
+      appliedTokenParams.current = tokenParams
       return
     }
 
@@ -165,12 +190,12 @@ export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
 
   return (
     <Container maxWidth="sm">
-      <Helmet>
+      <>
         <title>{META_TAGS.bridge.title}</title>
         <meta name="description" content={META_TAGS.bridge.description} />
         <meta property="og:title" content={META_TAGS.bridge.title} />
         <meta property="og:description" content={META_TAGS.bridge.description} />
-      </Helmet>
+      </>
       <Stack spacing={0}>
         <div className="flex items-center">
           <div className="grow">
@@ -191,6 +216,17 @@ export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
           </div>
         </div>
 
+        {unsupportedChain && (
+          <Message
+            className="mt-3.5"
+            type="warning"
+            closable={false}
+            icon={<TriangleAlert size={17} />}
+            text="Your wallet does not support this network"
+            textLong={`This wallet cannot add ${metadata.getAlias(mpc.config.skaleNetwork, props.chainsMeta, unsupportedChain)}, so the bridge cannot be used with it. Reconnect with a wallet that supports custom networks.`}
+          />
+        )}
+
         <div className="mt-3.5">
           <BridgeBody chainsMeta={props.chainsMeta} />
           {address && transfersHistory && transfersHistory.length > 0 && (
@@ -198,7 +234,9 @@ export default function Bridge(props: { chainsMeta: types.ChainsMetadataMap }) {
               <div className="flex items-center mb-2.5 mt-5 pt-5">
                 <Headline text="Past Transfers" icon={<HistoryIcon size={17} />} size="small" />
                 <Link to="/bridge/history">
-                  <Button className="btn btnSm bg text-foreground! bg-card!">See all</Button>
+                  <Button variant="secondary" size="sm" className="bg-card!">
+                    See all
+                  </Button>
                 </Link>
               </div>
               <History

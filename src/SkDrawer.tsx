@@ -43,11 +43,10 @@ import {
   PieChart,
   Users,
   BadgeDollarSign,
-  Route,
   Network
 } from 'lucide-react'
 
-import { GET_STARTED_URL, NETWORKS } from './core/constants'
+import { NETWORKS } from '@/lib/constants'
 import DelegationsNotification from './components/delegation/DelegationsNotification'
 
 const drawerWidth = 220
@@ -57,7 +56,12 @@ export default function SkDrawer(props: { validatorDelegations: types.st.IDelega
   const getItemButtonClass = (isSelected: boolean) =>
     `w-full ${isSelected ? 'bg-foreground/10! text-foreground!' : 'text-foreground hover:bg-muted-foreground/10!'}`
   return (
-    <Box display={{ sm: 'block', xs: 'none' }} m={1}>
+    <Box
+      sx={{
+        display: { sm: 'block', xs: 'none' },
+        m: 1
+      }}
+    >
       <Drawer
         variant="permanent"
         sx={{
@@ -102,22 +106,28 @@ export default function SkDrawer(props: { validatorDelegations: types.st.IDelega
               </a>
             </ListItem> */}
           </List>
-          <h4 className="text-secondary-foreground text-xs font-medium mt-2.5 ml-5">Transfer</h4>
-          <List>
-            <ListItem>
-              <Link to="/bridge" className="w-full text-foreground!">
-                <ListItemButton
-                  selected={location.pathname.startsWith('/bridge')}
-                  className={getItemButtonClass(location.pathname.startsWith('/bridge'))}
-                >
-                  <ListItemIcon>
-                    <ArrowLeftRight className="text-foreground" size={18} />
-                  </ListItemIcon>
-                  <ListItemText primary="Bridge" />
-                </ListItemButton>
-              </Link>
-            </ListItem>
-          </List>
+          {networks.hasFeatureInAny(NETWORKS, 'bridge') && (
+            <>
+              <h4 className="text-secondary-foreground text-xs font-medium mt-2.5 ml-5">
+                Transfer
+              </h4>
+              <List>
+                <ListItem>
+                  <Link to="/bridge" className="w-full text-foreground!">
+                    <ListItemButton
+                      selected={location.pathname.startsWith('/bridge')}
+                      className={getItemButtonClass(location.pathname.startsWith('/bridge'))}
+                    >
+                      <ListItemIcon>
+                        <ArrowLeftRight className="text-foreground" size={18} />
+                      </ListItemIcon>
+                      <ListItemText primary="Bridge" />
+                    </ListItemButton>
+                  </Link>
+                </ListItem>
+              </List>
+            </>
+          )}
           <h4 className="text-secondary-foreground text-xs font-medium mt-2.5 ml-5">Network</h4>
           <List>
             {networks.hasFeatureInAny(NETWORKS, 'ecosystem') && (

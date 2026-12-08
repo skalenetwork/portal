@@ -21,15 +21,15 @@
  * @copyright SKALE Labs 2023-Present
  */
 
-import { type ReactElement, useState, useEffect } from 'react'
+import { type ReactElement, useState } from 'react'
 import IconButton from '@mui/material/IconButton'
 import Button from '@mui/material/Button'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import Collapse from '@mui/material/Collapse'
 import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded'
-import { SkPaper } from '@skalenetwork/metaport'
+import { SkPaper } from '@/bridge'
 import { Link } from 'react-router-dom'
-import { cn } from '../core/ecosystem/utils'
+import { cn } from '@/ui'
 
 export default function Message(props: {
   text: string | null
@@ -50,9 +50,11 @@ export default function Message(props: {
   const closable = props.closable ?? true
   const gray = props.gray ?? true
 
-  useEffect(() => {
+  const [prevMessage, setPrevMessage] = useState({ text: props.text, type: props.type })
+  if (prevMessage.text !== props.text || prevMessage.type !== props.type) {
+    setPrevMessage({ text: props.text, type: props.type })
     setShow(true)
-  }, [props.text, props.type])
+  }
 
   const handleClose = () => {
     setShow(false)
@@ -78,7 +80,7 @@ export default function Message(props: {
               <p
                 className={cn(
                   'text-sm font-semibold break-all sm:break-normal',
-                  type !== 'warning' && type !== 'error' && 'text-primary'
+                  type !== 'warning' && type !== 'error' && 'text-brand'
                 )}
               >
                 {!props.textLong ? (

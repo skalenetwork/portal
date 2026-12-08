@@ -21,28 +21,27 @@
  * @copyright SKALE Labs 2024-Present
  */
 
-import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import Button from '@mui/material/Button'
 import { Home, ArrowLeftRight, PieChart, BadgeDollarSign, Network, LayoutGrid } from 'lucide-react'
 import { networks, types } from '@/core'
-import { NETWORKS } from './core/constants'
+import { NETWORKS } from '@/lib/constants'
+
+function activeIndex(pathname: string): number {
+  if (pathname === '/credits' || pathname === '/credits/admin') return 5
+  if (pathname.includes('/ecosystem') || pathname.includes('/app/')) return 4
+  if (pathname.includes('/staking')) return 3
+  if (pathname.includes('/chains') || pathname.includes('/admin')) return 2
+  if (pathname === '/bridge' || pathname.includes('/transfer')) return 1
+  if (pathname === '/') return 0
+  return 500
+}
 
 export default function SkBottomNavigation() {
-  const [value, setValue] = useState(0)
   const navigate = useNavigate()
   const location = useLocation()
-
-  useEffect(() => {
-    setValue(500)
-    if (location.pathname === '/') setValue(0)
-    if (location.pathname === '/bridge' || location.pathname.includes('/transfer')) setValue(1)
-    if (location.pathname.includes('/chains') || location.pathname.includes('/admin')) setValue(2)
-    if (location.pathname.includes('/staking')) setValue(3)
-    if (location.pathname.includes('/ecosystem') || location.pathname.includes('/app/')) setValue(4)
-    if (location.pathname === '/credits' || location.pathname === '/credits/admin') setValue(5)
-  }, [location])
+  const value = activeIndex(location.pathname)
 
   const items = [
     {
@@ -57,7 +56,7 @@ export default function SkBottomNavigation() {
       path: '/bridge',
       index: 1,
       Icon: ArrowLeftRight,
-      featureKey: null as types.NetworkFeature | null
+      featureKey: 'bridge' as types.NetworkFeature
     },
     {
       label: 'Chains',
@@ -109,10 +108,7 @@ export default function SkBottomNavigation() {
                       ? 'text-foreground! bg-accent-foreground/10!'
                       : 'text-muted-foreground/80!'
                   }`}
-                  onClick={() => {
-                    setValue(item.index)
-                    navigate(item.path)
-                  }}
+                  onClick={() => navigate(item.path)}
                 >
                   <Icon className="h-4 w-4" />
                   <span>{item.label}</span>

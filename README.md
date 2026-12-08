@@ -6,7 +6,7 @@ The SKALE Portal is a web-based interface that allows users to interact with the
 
 ## How It Works
 
-The SKALE Interchain Bridge UI is built on top of the [SKALE IMA contracts](https://github.com/skalenetwork/IMA) and uses [Metaport](https://github.com/skalenetwork/metaport). The IMA contracts enable the SKALE Chains to communicate between each onther and Ethereum Mainnet.
+The SKALE Interchain Bridge UI is built on top of the [SKALE IMA contracts](https://github.com/skalenetwork/IMA) and includes the bridge (formerly the standalone Metaport widget) in `src/bridge`. The IMA contracts enable the SKALE Chains to communicate between each other and Ethereum Mainnet.
 
 The Interchain Bridge UI consists of a user interface that allows users to initiate and track transfers of assets and data between different blockchain networks. Users can connect their wallets to the Interchain Bridge UI and select the source and destination blockchains for their transfers.
 
@@ -61,10 +61,20 @@ function encodeUrl(url) {
 git clone --recurse-submodules https://github.com/skalenetwork/portal.git
 cd portal
 bun install
-VITE_WC_PROJECT_ID=YOUR_ID bun run dev
+VITE_NETWORKS=mainnet,testnet VITE_WC_PROJECT_ID=YOUR_ID bun run dev
 ```
 
-This compiles local workspaces (`core`, `metaport`) then starts Vite.
+`predev` generates the network metadata, then Vite starts.
+
+Environment variables (can live in `.env`):
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `VITE_NETWORKS` | yes | Comma-separated networks shown in the network switcher (`mainnet,testnet,base,base-sepolia-testnet,legacy`) |
+| `VITE_WC_PROJECT_ID` | yes | Reown / WalletConnect project ID |
+| `VITE_MAINNET_ENDPOINT` | no | Overrides the L1 RPC endpoint from `config/<network>` |
+| `VITE_TRAILS_API_KEY` | no | Trails API key for cross-chain routes |
+| `NETWORK_NAME` | no | Network to build for in `bun run dev` and `bun run build` (default `mainnet`); each Vercel project sets its own |
 
 ## Build
 
@@ -78,12 +88,6 @@ Testnet bundle:
 
 ```bash
 bun run build:testnet
-```
-
-Individual packages:
-
-```bash
-bun run build:packages
 ```
 
 ## Security and Liability

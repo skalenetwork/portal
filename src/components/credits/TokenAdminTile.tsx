@@ -20,26 +20,18 @@
  * @copyright SKALE Labs 2025-Present
  */
 
-import {
-  styles,
-  type MetaportCore,
-  Tile,
-  TokenIcon,
-  SkPaper,
-  useWagmiAccount,
-  useWagmiWalletClient,
-  useWagmiSwitchNetwork,
-  sendTransaction
-} from '@skalenetwork/metaport'
-import { types, units, constants, notify } from '@/core'
-import { prepareSignerForWrite } from '../../core/credit-station'
+import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
+import Button from '@/ui/Button'
+import { styles, type MetaportCore, Tile, TokenIcon, SkPaper, sendTransaction } from '@/bridge'
+import { units, helper, notify, contracts as coreContracts } from '@/core'
+import { prepareSignerForWrite, type CreditToken } from '@/lib/credit-station'
 
 import MonetizationOnRoundedIcon from '@mui/icons-material/MonetizationOnRounded'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import DoDisturbOnRoundedIcon from '@mui/icons-material/DoDisturbOnRounded'
 
 import { Contract } from 'ethers'
-import { Button, Dialog, Grid, TextField } from '@mui/material'
+import { Dialog, Grid, TextField } from '@mui/material'
 import SkStack from '../SkStack'
 import { useState } from 'react'
 import Headline from '../Headline'
@@ -47,23 +39,18 @@ import { Bolt, Coins } from 'lucide-react'
 
 interface TokenAdminTileProps {
   mpc: MetaportCore
-  tokenPrices: Record<string, bigint>
-  loadTokenPrices: () => Promise<void>
+  reloadTokens: () => Promise<void>
   creditStation: Contract | undefined
-  tokenMeta: types.mp.TokenMetadata | undefined
-  tokenData: types.mp.Token
-  symbol: string
-  setErrorMsg: (msg: string) => void
+  source: coreContracts.CreditStationSource
+  token: CreditToken
 }
 
 const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
   mpc,
-  tokenPrices,
-  loadTokenPrices,
+  reloadTokens,
   creditStation,
-  tokenMeta,
-  tokenData,
-  symbol
+  source,
+  token
 }) => {
   const [openModal, setOpenModal] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false)
@@ -71,9 +58,9 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
 
   const network = mpc.config.skaleNetwork
 
-  const { chainId } = useWagmiAccount()
-  const { data: walletClient } = useWagmiWalletClient({ chainId })
-  const { switchChainAsync } = useWagmiSwitchNetwork()
+  const { chainId } = useAccount()
+  const { data: walletClient } = useWalletClient({ chainId })
+  const { switchChainAsync } = useSwitchChain()
 
   const handleAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (parseFloat(event.target.value) < 0) {
@@ -92,8 +79,7 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
     }
     setLoading(true)
 
-    const decimals = tokenMeta?.decimals || constants.DEFAULT_ERC20_DECIMALS
-    const priceWei = units.toWei(price.toString(), decimals)
+    const priceWei = units.toWei(price.toString(), token.decimals)
 
     try {
       const signer = await prepareSignerForWrite(
@@ -101,29 +87,22 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
         walletClient,
         switchChainAsync,
         network,
-        constants.MAINNET_CHAIN_NAME
+        source.chainName
       )
       await sendTransaction(
         signer,
         creditStation.setPrice,
-        [tokenData.address, priceWei],
+        [token.address, priceWei],
         'creditStation:setPrice'
       )
-      notify.temporarySuccess(`Price updated for ${symbol.toUpperCase()}`)
-      await loadTokenPrices()
+      notify.temporarySuccess(`Price updated for ${token.symbol.toUpperCase()}`)
+      await reloadTokens()
     } catch (e: any) {
       notify.permanentError(e.toString())
     } finally {
       setLoading(false)
       setOpenModal(false)
     }
-  }
-
-  function getTokenPriceWei(): bigint {
-    if (tokenData.address === undefined) return 0n
-    const priceWei = tokenPrices[tokenData.address]
-    if (priceWei === undefined) return 0n
-    return priceWei
   }
 
   function getChipClass(tokenPriceWei: bigint): string {
@@ -133,17 +112,26 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
     return 'chip_DELEGATED'
   }
 
-  const tokenPriceWei = getTokenPriceWei()
+  const tokenPriceWei = token.priceWei
+  const shortAddr = helper.shortAddress(token.address)
 
   return (
     <div className="mb-2.5 bg-background rounded-3xl p-4">
-      <Grid container spacing={0} alignItems="center">
+      <Grid
+        container
+        spacing={0}
+        sx={{
+          alignItems: 'center'
+        }}
+      >
         <Grid size={{ xs: 12, md: 4 }}>
           <div className="flex items-center">
-            <TokenIcon tokenSymbol={symbol} size="lg" iconUrl={tokenMeta?.iconUrl} />
+            <TokenIcon tokenSymbol={token.symbol.toLowerCase()} size="lg" iconUrl={token.iconUrl} />
             <div className="ml-3.5 grow sm:grow-0">
-              <h4 className="p font-bold pOneLine uppercase text-foreground">{symbol}</h4>
-              <p className="p text-xs text-muted-foreground font-semibold">{tokenMeta?.name}</p>
+              <h4 className="p font-bold pOneLine uppercase text-foreground">{token.symbol}</h4>
+              <p className="p text-xs text-muted-foreground font-semibold">
+                {token.name ? `${token.name} · ${shortAddr}` : shortAddr}
+              </p>
             </div>
           </div>
         </Grid>
@@ -162,11 +150,7 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
               size="md"
               transparent
               className="p-0! uppercase md:mr-5 md:ml-5"
-              value={units.displayBalance(
-                tokenPriceWei,
-                symbol,
-                tokenMeta?.decimals || constants.DEFAULT_ERC20_DECIMALS
-              )}
+              value={units.displayBalance(tokenPriceWei, token.symbol, token.decimals)}
               text="1 CREDIT ="
               grow
               ri={true}
@@ -174,9 +158,10 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
               icon={<Coins size={17} />}
             />
             <Button
-              size="small"
+              variant="secondary"
+              size="sm"
               startIcon={<Bolt size={17} />}
-              className="btnSm bg-secondary-foreground/10! text-foreground! ml-2.5"
+              className="bg-secondary-foreground/10! ml-2.5"
               onClick={() => setOpenModal(true)}
               disabled={creditStation === undefined}
             >
@@ -190,16 +175,18 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
         onClose={() => setOpenModal(false)}
         maxWidth="sm"
         fullWidth
-        PaperProps={{
-          sx: {
-            background: 'transparent',
-            boxShadow: 'none'
+        slotProps={{
+          paper: {
+            sx: {
+              background: 'transparent',
+              boxShadow: 'none'
+            }
           }
         }}
       >
         <SkPaper gray>
           <Headline
-            text={`Set CREDIT Price - ${tokenMeta?.name}`}
+            text={`Set CREDIT Price - ${token.name ?? token.symbol.toUpperCase()}`}
             icon={<MonetizationOnRoundedIcon className="text-[17px]!" />}
             className="mb-2"
             size="small"
@@ -209,38 +196,44 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
               grow
               text="Enter the new price"
               className={styles.inputAmount}
-              children={
-                <div className="flex items-center amountInput">
-                  <div className="grow">
-                    <TextField
-                      inputProps={{ step: '0.1', lang: 'en-US' }}
-                      inputRef={(input) => input?.focus()}
-                      type="number"
-                      variant="standard"
-                      placeholder="0.00"
-                      value={price}
-                      onChange={handleAmountChange}
-                      disabled={!!loading}
-                      style={{ width: '100%' }}
-                      sx={{
-                        '& .MuiInputBase-input': {
-                          color: 'var(--foreground)'
-                        }
-                      }}
-                    />
-                  </div>
-                  <div className="text-xs p font-bold text-foreground! mr-2.5 uppercase">
-                    {symbol}
-                  </div>
-                </div>
+              icon={
+                <TokenIcon
+                  tokenSymbol={token.symbol.toLowerCase()}
+                  size="xs"
+                  iconUrl={token.iconUrl}
+                />
               }
-              icon={<TokenIcon tokenSymbol={symbol} size="xs" />}
-            />
+            >
+              <div className="flex items-center amountInput">
+                <div className="grow">
+                  <TextField
+                    inputRef={(input) => input?.focus()}
+                    type="number"
+                    variant="standard"
+                    placeholder="0.00"
+                    value={price}
+                    onChange={handleAmountChange}
+                    disabled={!!loading}
+                    style={{ width: '100%' }}
+                    sx={{
+                      '& .MuiInputBase-input': {
+                        color: 'var(--foreground)'
+                      }
+                    }}
+                    slotProps={{
+                      htmlInput: { step: '0.1', lang: 'en-US' }
+                    }}
+                  />
+                </div>
+                <div className="text-xs p font-bold text-foreground! mr-2.5 uppercase">
+                  {token.symbol}
+                </div>
+              </div>
+            </Tile>
           </SkPaper>
           <Button
-            variant="contained"
-            className="btnMd ml-5 w-full mt-4! mb-2! bg-accent-foreground! disabled:text-foreground/70! disabled:bg-accent-foreground/15! text-accent! ease-in-out transition-transform duration-150 active:scale-[0.97]"
-            size="large"
+            size="md"
+            className="ml-5 w-full mt-4! mb-2!"
             onClick={updatePrice}
             disabled={loading || price === ''}
           >
