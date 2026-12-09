@@ -304,7 +304,10 @@ export default function Router(props: {
                 />
               }
             />
-            <Route path="stats" element={<Stats />} />
+            <Route
+              path="stats"
+              element={<Stats mpc={mpc} stats={props.stats} loadData={props.loadData} />}
+            />
             <Route path="other">
               <Route path="faq" element={<Faq />} />
               <Route path="terms-of-service" element={<Terms />} />
