@@ -176,7 +176,7 @@ export interface IStatsMap {
   total: IStatsData
   total_7d: IStatsData
   total_30d: IStatsData
-  group_by_month: any
+  group_by_month: { [month: string]: Partial<IStatsData> }
 }
 
 export interface IStatsData {
