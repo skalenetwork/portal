@@ -114,7 +114,7 @@ function TxStepRow({ step, skaleNetwork }: { step: TxStep; skaleNetwork: types.S
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`bg-muted! ${localStyles.sk__openExplorerBtn}`}
+            className={`hover-tint bg-muted! text-foreground! ${localStyles.sk__openExplorerBtn}`}
           >
             <Blocks className="text-foreground" />
           </IconButton>

@@ -81,7 +81,7 @@ function AmountCard({ selected, onClick, title, subtitle, tokenSymbol, popular }
       className={`creditsPlanCard relative! min-w-0! rounded-2xl! border-2! p-4! pt-5! flex-col! items-stretch! text-left! transition-all! ease-in-out! duration-150! active:scale-[0.97]! ${
         selected
           ? 'bg-accent-foreground! text-accent! border-accent-foreground!'
-          : 'bg-background! text-foreground! border-transparent! hover:bg-muted-foreground/10!'
+          : 'bg-background! text-foreground! border-transparent! hover:bg-foreground/10!'
       }`}
     >
       {popular && (

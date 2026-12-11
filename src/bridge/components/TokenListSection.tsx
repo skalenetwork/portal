@@ -83,7 +83,7 @@ export default function TokenListSection(props: {
         <Button
           variant="secondary"
           size="sm"
-          className="mt-3! items-center mr-1! p-2! pr-3! hover:bg-muted-foreground/10!"
+          className="mt-3! items-center mr-1! p-2! pr-3!"
           key={key}
           onClick={() => handle(props.tokens[key])}
         >

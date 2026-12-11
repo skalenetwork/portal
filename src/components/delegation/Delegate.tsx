@@ -209,7 +209,7 @@ export default function Delegate(props: {
               <Button
                 variant="ghost"
                 size="sm"
-                className="outlined ml-5! items-center text-secondary-foreground! hover:bg-muted-foreground/50!"
+                className="outlined ml-5! items-center text-secondary-foreground!"
                 disabled={info.allowedToDelegate === 0n || loading}
                 onClick={() => {
                   if (!info.allowedToDelegate) return

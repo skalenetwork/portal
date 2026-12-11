@@ -39,7 +39,7 @@ export default function HelpZen() {
       <Box sx={{ display: 'flex', alignItems: 'center', textAlign: 'center' }}>
         <IconButton
           size="small"
-          className="ml-1.5! h-9 w-9 rounded-full bg-card! text-foreground! hover:bg-muted"
+          className="ml-1.5! h-9 w-9 rounded-full bg-card! text-foreground! hover-tint"
           onClick={handleClick}
         >
           <CircleQuestionMark className="text-foreground h-4 w-4" />

@@ -64,7 +64,7 @@ export default function Header(props: {
           <Tooltip arrow title={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
             <IconButton
               size="small"
-              className="ml-1.5! h-9 w-9 rounded-full bg-card! text-foreground! hover:bg-muted"
+              className="ml-1.5! h-9 w-9 rounded-full bg-card! text-foreground! hover-tint"
               onClick={() => {
                 const nextMode = mode === 'dark' ? 'light' : 'dark'
                 toggleMode()

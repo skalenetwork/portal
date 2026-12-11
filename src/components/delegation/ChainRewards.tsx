@@ -232,7 +232,10 @@ const ChainRewards: React.FC<ChainRewardsProps> = ({
                 childrenRi={
                   <Tooltip title="Open in block explorer">
                     <a target="_blank" rel="noreferrer" href={tokenUrl} className="ml-6!">
-                      <IconButton disabled={!tokenUrl} className="bg-muted-foreground/10!">
+                      <IconButton
+                        disabled={!tokenUrl}
+                        className="hover-tint bg-muted-foreground/10! text-foreground!"
+                      >
                         <Blocks size={17} className="text-foreground" />
                       </IconButton>
                     </a>

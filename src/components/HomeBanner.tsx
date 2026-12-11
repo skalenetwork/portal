@@ -66,7 +66,7 @@ export default function HomeBanner(props: { skaleNetwork: types.SkaleNetwork }) 
                 size="medium"
                 variant="contained"
                 color="primary"
-                className="btn mt-6! w-full px-10! bg-accent-foreground! dark:bg-accent! text-accent! dark:text-accent-foreground! text-sm! ease-in-out transition-transform duration-150 active:scale-[0.97]"
+                className="btn hover-tint mt-6! w-full px-10! bg-accent-foreground! dark:bg-accent! text-accent! dark:text-accent-foreground! text-sm! ease-in-out transition-transform duration-150 active:scale-[0.97]"
                 startIcon={exploreCard?.buttonIcon}
               >
                 {exploreCard?.buttonText}

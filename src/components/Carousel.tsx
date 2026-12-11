@@ -94,7 +94,7 @@ const Carousel: React.FC<CarouselProps> = ({ children, showArrows = true, classN
             onClick={handlePrev}
             disabled={prevDisabled}
             size="small"
-            className="bg-foreground/10! disabled:bg-transparent!"
+            className="hover-tint bg-foreground/10! text-foreground! disabled:bg-transparent!"
           >
             <ArrowBackIosRoundedIcon className="text-secondary-foreground!" />
           </IconButton>
@@ -102,7 +102,7 @@ const Carousel: React.FC<CarouselProps> = ({ children, showArrows = true, classN
             onClick={handleNext}
             disabled={nextDisabled}
             size="small"
-            className="bg-foreground/10! disabled:bg-transparent!"
+            className="hover-tint bg-foreground/10! text-foreground! disabled:bg-transparent!"
           >
             <ArrowForwardIosRoundedIcon className="text-secondary-foreground!" />
           </IconButton>

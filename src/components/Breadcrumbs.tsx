@@ -39,7 +39,7 @@ export default function Breadcrumbs(props: { sections: BreadcrumbSection[]; clas
             <Link to={section.url} className="undec w-full text-foreground">
               <Button
                 variant="ghost"
-                className={`hover:bg-muted-foreground/10! ${index < props.sections.length - 1 ? 'text-foreground!' : 'text-muted-foreground!'}`}
+                className={`${index < props.sections.length - 1 ? 'text-foreground!' : 'text-muted-foreground!'}`}
               >
                 {section.icon}
                 <p className={`text-xs capitalize! ml-1.5`}>{section.text}</p>
