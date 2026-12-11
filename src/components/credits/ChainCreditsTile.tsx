@@ -20,6 +20,7 @@
  * @copyright SKALE Labs 2025-Present
  */
 
+import { Logger, type ILogObj } from 'tslog'
 import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
 import { type MetaportCore, Tile, SkPaper, sendTransaction, ChainIcon } from '@/bridge'
 
@@ -33,7 +34,7 @@ import {
   ArrowLeftRight
 } from 'lucide-react'
 
-import { types, contracts, metadata, units, ERC_ABIS, notify, constants } from '@/core'
+import { types, contracts, metadata, units, ERC_ABIS, notify, constants, helper } from '@/core'
 
 import { useState, useEffect, useMemo } from 'react'
 import { Grid, Button, Dialog } from '@mui/material'
@@ -52,6 +53,8 @@ import { prepareSignerForWrite } from '@/lib/credit-station'
 import CreditsAmountSelector from './CreditsAmountSelector'
 import TokenSelector from './TokenSelector'
 import SourceSelector from './SourceSelector'
+
+const log = new Logger<ILogObj>({ name: 'portal:components:ChainCreditsTile' })
 
 interface ChainCreditsTileProps {
   mpc: MetaportCore
@@ -224,8 +227,9 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
         `Purchased ${amount} ${amount === 1n ? 'Credit' : 'Credits'} for ${chainAlias}`
       )
       onPurchase?.()
-    } catch (e: any) {
-      const errMsg = e.toString()
+    } catch (e) {
+      log.error('Credits purchase failed', e)
+      const errMsg = helper.toErrorMessage(e)
       setErrorMsg(errMsg)
       notify.permanentError(errMsg)
     } finally {

@@ -122,10 +122,99 @@ export interface ErrorLike {
   code?: string | number
   fault?: string
   shortMessage?: string
-  info?: { error?: { data?: { message?: string } } }
+  reason?: string | null
+  cause?: unknown
+  error?: unknown
+  info?: { error?: { code?: string | number; data?: { message?: string } } }
 }
 
 /** Narrows a caught `unknown` to an object whose error fields can be read safely. */
 export function toErrorLike(err: unknown): ErrorLike {
   return typeof err === 'object' && err !== null ? (err as ErrorLike) : {}
+}
+
+export const USER_REJECTED_MSG = 'Transaction rejected in wallet'
+
+const MAX_ERROR_MSG_LENGTH = 160
+const MAX_ERROR_CHAIN = 10
+// ethers ACTION_REJECTED, EIP-1193 userRejectedRequest
+const USER_REJECTED_CODES: ReadonlyArray<string | number> = ['ACTION_REJECTED', 4001]
+// some wallets (e.g. over WalletConnect) reject without code 4001
+const USER_REJECTED_TEXT = /\buser (rejected|denied)\b|\b(rejected|denied) by (the )?user\b/i
+// ethers appends " (action=..., info={...}, code=..., version=...)" to `message`
+const ETHERS_DETAILS = /\s*\(\w+=[\s\S]*$/
+const ERROR_NAME_PREFIX = /^(?:[A-Z]\w*)?Error:\s*/
+// start of embedded JSON, e.g. `{"code"`, `[{"x"`, `[1,`
+const JSON_START = /\s*(?:[[{]\s*)+["\d]/
+const STACK_FRAME = /^at\s.*:\d+:\d+\)?$/
+const HAS_LETTER = /\p{L}/u
+
+/** The error and the errors it wraps (ethers `error`/`info.error`, `cause`), bounded and cycle-safe. */
+function errorChain(err: unknown): ErrorLike[] {
+  const chain: ErrorLike[] = []
+  const seen = new Set<unknown>()
+  const queue: unknown[] = [err]
+  while (queue.length > 0 && chain.length < MAX_ERROR_CHAIN) {
+    const current = queue.shift()
+    if (typeof current !== 'object' || current === null || seen.has(current)) continue
+    seen.add(current)
+    const e = current as ErrorLike
+    chain.push(e)
+    queue.push(e.info?.error, e.error, e.cause)
+  }
+  return chain
+}
+
+/** True when the wallet user declined the request, however the wallet or library reports it. */
+export function isUserRejection(err: unknown): boolean {
+  if (typeof err === 'string') return USER_REJECTED_TEXT.test(err)
+  return errorChain(err).some(
+    (e) =>
+      (e.code !== undefined && USER_REJECTED_CODES.includes(e.code)) ||
+      [e.shortMessage, e.message].some((m) => typeof m === 'string' && USER_REJECTED_TEXT.test(m))
+  )
+}
+
+/** One readable line from an error message: no ethers details, JSON, stack or second line. */
+function cleanErrorText(raw: unknown, isFullMessage: boolean): string | undefined {
+  if (typeof raw !== 'string') return undefined
+  let text = isFullMessage ? raw.replace(ETHERS_DETAILS, '') : raw
+  text = text.trim().split('\n')[0].trim().replace(ERROR_NAME_PREFIX, '')
+  const jsonStart = text.search(JSON_START)
+  if (jsonStart !== -1) text = text.slice(0, jsonStart)
+  text = text.replace(/[\s:;,-]+$/, '')
+  if (!HAS_LETTER.test(text) || text === '[object Object]' || STACK_FRAME.test(text)) {
+    return undefined
+  }
+  if (text.length > MAX_ERROR_MSG_LENGTH) {
+    text = text.slice(0, MAX_ERROR_MSG_LENGTH - 1).trimEnd() + '…'
+  }
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/**
+ * Turns a caught error into a short message to show users.
+ * Wallet rejections get a fixed message; otherwise the first readable of
+ * `shortMessage`, `reason` and `message`, else `fallback`.
+ */
+export function toErrorMessage(
+  err: unknown,
+  fallback: string = constants.DEFAULT_ERROR_MSG
+): string {
+  if (isUserRejection(err)) return USER_REJECTED_MSG
+  const e = toErrorLike(err)
+  // [text, isFullMessage]: only a full message carries the ethers details suffix
+  const candidates: Array<[unknown, boolean]> =
+    typeof err === 'string'
+      ? [[err, true]]
+      : [
+          [e.shortMessage, false],
+          [e.reason, false],
+          [e.message, true]
+        ]
+  for (const [candidate, isFullMessage] of candidates) {
+    const text = cleanErrorText(candidate, isFullMessage)
+    if (text) return text
+  }
+  return fallback
 }

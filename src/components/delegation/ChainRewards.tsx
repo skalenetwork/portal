@@ -20,6 +20,7 @@
  * @copyright SKALE Labs 2024-Present
  */
 
+import { Logger, type ILogObj } from 'tslog'
 import { useEffect, useState } from 'react'
 import Button from '@/ui/Button'
 import { Contract } from 'ethers'
@@ -36,7 +37,7 @@ import {
   explorer,
   contracts
 } from '@/bridge'
-import { type types, constants, units, ERC_ABIS, notify } from '@/core'
+import { type types, constants, units, ERC_ABIS, notify, helper } from '@/core'
 
 import { IconButton, Tooltip } from '@mui/material'
 import { Blocks, CalendarArrowDown, CircleStar } from 'lucide-react'
@@ -44,6 +45,8 @@ import { Blocks, CalendarArrowDown, CircleStar } from 'lucide-react'
 import Headline from '../Headline'
 import ErrorTile from '../ErrorTile'
 import SkStack from '../SkStack'
+
+const log = new Logger<ILogObj>({ name: 'portal:components:ChainRewards' })
 
 interface ChainRewardsProps {
   mpc: MetaportCore
@@ -173,8 +176,9 @@ const ChainRewards: React.FC<ChainRewardsProps> = ({
       await sendTransaction(signer, paymaster.claim, [address], 'paymaster:claim')
       notify.temporarySuccess('Staking rewards retrieved', toastId)
       await loadData()
-    } catch (e: any) {
-      const errMsg = e.toString()
+    } catch (e) {
+      log.error('Chain rewards retrieval failed', e)
+      const errMsg = helper.toErrorMessage(e)
       setErrorMsg(errMsg)
       notify.permanentError(errMsg, toastId)
     } finally {

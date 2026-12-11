@@ -20,6 +20,7 @@
  * @copyright SKALE Labs 2025-Present
  */
 
+import { Logger, type ILogObj } from 'tslog'
 import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
 import Button from '@/ui/Button'
 import { styles, type MetaportCore, Tile, TokenIcon, SkPaper, sendTransaction } from '@/bridge'
@@ -36,6 +37,8 @@ import SkStack from '../SkStack'
 import { useState } from 'react'
 import Headline from '../Headline'
 import { Bolt, Coins } from 'lucide-react'
+
+const log = new Logger<ILogObj>({ name: 'portal:components:TokenAdminTile' })
 
 interface TokenAdminTileProps {
   mpc: MetaportCore
@@ -97,8 +100,9 @@ const TokenAdminTile: React.FC<TokenAdminTileProps> = ({
       )
       notify.temporarySuccess(`Price updated for ${token.symbol.toUpperCase()}`)
       await reloadTokens()
-    } catch (e: any) {
-      notify.permanentError(e.toString())
+    } catch (e) {
+      log.error('Token price update failed', e)
+      notify.permanentError(helper.toErrorMessage(e))
     } finally {
       setLoading(false)
       setOpenModal(false)
