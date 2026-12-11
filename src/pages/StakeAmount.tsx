@@ -106,7 +106,11 @@ export default function StakeAmount(props: {
   }
 
   if (validatorId === -1) {
-    return <ErrorTile errorMsg="Validator ID is not found" setErrorMsg={setErrorMsg} />
+    return (
+      <Container maxWidth="md">
+        <ErrorTile errorMsg="Validator ID is not found" />
+      </Container>
+    )
   }
 
   return (
