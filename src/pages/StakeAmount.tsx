@@ -54,7 +54,8 @@ export default function StakeAmount(props: {
 }) {
   const { id, delType } = useParams()
   const parsedId = Number(id)
-  const validatorId = Number.isNaN(parsedId) ? -1 : parsedId
+  // validator ids are positive integers, anything else can't match a validator
+  const validatorId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : -1
   const parsedDelType = Number(delType)
   const delegationType = Number.isNaN(parsedDelType)
     ? types.st.DelegationType.REGULAR
@@ -100,12 +101,16 @@ export default function StakeAmount(props: {
   }
 
   function updateCurrentValidator() {
-    if (props.validators.length !== 0 && props.validators[validatorId - 1]) {
-      setCurrentValidator(props.validators.find((validator) => validator.id === validatorId))
-    }
+    setCurrentValidator(props.validators.find((validator) => validator.id === validatorId))
   }
 
-  if (validatorId === -1) {
+  // once validators are loaded, an id without a match would otherwise show the loader forever
+  const validatorNotFound =
+    validatorId === -1 ||
+    (props.validators.length !== 0 &&
+      !props.validators.some((validator) => validator.id === validatorId))
+
+  if (validatorNotFound) {
     return (
       <Container maxWidth="md">
         <ErrorTile errorMsg="Validator ID is not found" />
