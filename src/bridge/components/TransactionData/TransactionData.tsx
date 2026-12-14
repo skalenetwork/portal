@@ -207,7 +207,7 @@ export default function TransactionData(props: {
             href={explorerUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={`ml-2.5 ${localStyles.sk__openExplorerBtn}`}
+            className={`ml-2.5 hover-tint text-foreground! ${localStyles.sk__openExplorerBtn}`}
           >
             <Blocks className="text-foreground" />
           </IconButton>

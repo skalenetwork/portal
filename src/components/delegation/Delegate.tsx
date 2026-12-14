@@ -27,7 +27,7 @@ import { useNavigate } from 'react-router-dom'
 import { type Signer } from 'ethers'
 
 import { TokenIcon, type MetaportCore, sendTransaction, contracts, Tile, styles } from '@/bridge'
-import { type types, constants, units } from '@/core'
+import { type types, constants, units, helper } from '@/core'
 
 import { TextField, Tooltip } from '@mui/material'
 import { ArrowDown, CalendarSync, Clock, Share2 } from 'lucide-react'
@@ -111,9 +111,9 @@ export default function Delegate(props: {
         `${amount.includes('.') ? amount : Number(amount).toLocaleString()} SKL staked successfully`
       )
       navigate('/staking')
-    } catch (err: any) {
-      log.error(err)
-      const errMsg = err.message ? err.message : constants.DEFAULT_ERROR_MSG
+    } catch (err) {
+      log.error('Delegation failed', err)
+      const errMsg = helper.toErrorMessage(err)
       props.setErrorMsg(errMsg)
       notify.permanentError(errMsg)
       setLoading(false)
@@ -209,7 +209,7 @@ export default function Delegate(props: {
               <Button
                 variant="ghost"
                 size="sm"
-                className="outlined ml-5! items-center text-secondary-foreground! hover:bg-muted-foreground/50!"
+                className="outlined ml-5! items-center text-secondary-foreground!"
                 disabled={info.allowedToDelegate === 0n || loading}
                 onClick={() => {
                   if (!info.allowedToDelegate) return

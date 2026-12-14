@@ -201,7 +201,7 @@ export default function RetrieveRewardModal(props: {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="font-semibold hover:bg-foreground/10! ml-1.5!"
+                            className="font-semibold ml-1.5!"
                             onClick={() => {
                               setInputAddress(props.address)
                               props.setCustomRewardAddress(props.address)

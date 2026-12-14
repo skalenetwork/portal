@@ -132,7 +132,7 @@ const CreditsAdmin: React.FC<CreditsAdminProps> = ({ mpc, loadData, schains, cha
           </div>
           <SkPageInfoIcon meta_tag={META_TAGS.credits} />
         </div>
-        <ErrorTile errorMsg={errorMsg} className="mb-2.5 mt-2.5" />
+        <ErrorTile errorMsg={errorMsg} setErrorMsg={setErrorMsg} className="mb-2.5 mt-2.5" />
         {sources.map((source) => (
           <TokensAdmin
             key={source.id}

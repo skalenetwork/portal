@@ -119,17 +119,21 @@ export default function Message(props: {
               <Button
                 size="small"
                 onClick={handleClose}
-                className="btn btnSm text-foreground! bg-transparent! hover:bg-red-800/10! normal-case! ml-2.5"
+                className="btn btnSm hover-tint text-foreground! bg-transparent! normal-case! ml-2.5"
               >
                 Close
               </Button>
             ) : (
-              <IconButton onClick={handleClose} className="paperGrey ml-2.5">
+              // the colour sits on the button so the hover tint matches the icon
+              <IconButton
+                onClick={handleClose}
+                className={cn(
+                  'hover-tint bg-transparent! ml-2.5',
+                  type === 'warning' ? 'text-yellow-700! dark:text-yellow-400!' : 'text-foreground!'
+                )}
+              >
                 <CloseRoundedIcon
-                  className={cn(
-                    'flex items-center',
-                    type === 'warning' && 'text-yellow-700 dark:text-yellow-400'
-                  )}
+                  className="flex items-center"
                   style={{ height: '16px', width: '16px' }}
                 />
               </IconButton>

@@ -49,7 +49,7 @@ export default function ErrorTile(props: {
                 if (props.setErrorMsg === undefined) return
                 props.setErrorMsg(undefined)
               }}
-              className="hover:bg-red-800/10! normal-case! whitespace-nowrap!"
+              className="normal-case! whitespace-nowrap!"
             >
               Close
             </Button>
