@@ -304,7 +304,7 @@ export default function History(props: {
                       target="_blank"
                       rel="noopener noreferrer"
                       size="small"
-                      className="ml-2.5 ease-in-out transition-transform duration-150 active:scale-[0.97]"
+                      className="ml-2.5 hover-tint text-foreground! ease-in-out transition-transform duration-150 active:scale-[0.97]"
                       sx={{
                         backgroundColor: 'var(--card)',
                         width: 30,

@@ -58,7 +58,7 @@ export default function SwitchDirection() {
         <IconButton
           size="medium"
           color="primary"
-          className="bg-foreground!"
+          className="bg-foreground! text-accent! hover-tint"
           style={{
             backgroundColor: metaportTheme.primary,
             borderColor: metaportTheme.background,

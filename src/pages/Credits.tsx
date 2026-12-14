@@ -185,7 +185,7 @@ const Credits: React.FC<CreditsProps> = ({ mpc, address, loadData, schains, chai
           </div>
           <SkPageInfoIcon meta_tag={META_TAGS.credits} />
         </div>
-        <ErrorTile errorMsg={errorMsg} className="mb-2.5" />
+        <ErrorTile errorMsg={errorMsg} setErrorMsg={setErrorMsg} className="mb-2.5" />
         <SkPaper gray className="mt-5">
           <AccordionSection
             expandedByDefault={true}

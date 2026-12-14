@@ -20,6 +20,7 @@
  * @copyright SKALE Labs 2025-Present
  */
 
+import { Logger, type ILogObj } from 'tslog'
 import { useState, useEffect, useMemo } from 'react'
 import Button from '@/ui/Button'
 import Avatar from 'boring-avatars'
@@ -39,6 +40,8 @@ import * as cs from '@/lib/credit-station'
 import { CREDITS_CONFIRMATION_BLOCKS } from '@/lib/constants'
 import { AVATAR_COLORS } from '@/ui'
 import { BadgeCheck, ExternalLink, HandCoins, IdCard } from 'lucide-react'
+
+const log = new Logger<ILogObj>({ name: 'portal:components:CreditsPaymentTile' })
 
 interface CreditsPaymentTileProps {
   mpc: MetaportCore
@@ -149,8 +152,9 @@ const CreditsPaymentTile: React.FC<CreditsPaymentTileProps> = ({
         payment.value
       )
       notify.temporarySuccess('Payment fulfilled')
-    } catch (e: any) {
-      const errMsg = e.toString()
+    } catch (e) {
+      log.error('Payment fulfillment failed', e)
+      const errMsg = helper.toErrorMessage(e)
       setErrorMsg(errMsg)
       notify.permanentError(errMsg)
     } finally {

@@ -21,6 +21,7 @@
  * @copyright SKALE Labs 2023-Present
  */
 
+import { Logger, type ILogObj } from 'tslog'
 import { Contract, id } from 'ethers'
 import { useState, useEffect } from 'react'
 import { type types, metadata, constants, ERC_ABIS, units, helper, notify } from '@/core'
@@ -41,6 +42,8 @@ import PricingInfo from './PricingInfo'
 import Topup from './Topup'
 import Loader from './Loader'
 import Headline from './Headline'
+
+const log = new Logger<ILogObj>({ name: 'portal:components:Paymaster' })
 
 const DEFAULT_TOPUP_PERIOD = 3
 const APPROVE_MULTIPLIER = 2n
@@ -134,8 +137,9 @@ export default function Paymaster(props: {
       await sendTransaction(signer, paymaster.pay, [id(props.name), topupPeriod], 'paymaster:')
       notify.temporarySuccess('Chain top-up completed')
       await loadPaymasterInfo()
-    } catch (e: any) {
-      const errMsg = e.toString()
+    } catch (e) {
+      log.error('Chain top-up failed', e)
+      const errMsg = helper.toErrorMessage(e)
       setErrorMsg(errMsg)
       notify.permanentError(errMsg)
     } finally {

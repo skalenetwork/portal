@@ -24,15 +24,17 @@
 import { Button as MuiButton, type ButtonProps } from '@mui/material'
 import { cn } from '.'
 
+// hover-tint (theme.css) is the one hover style for every variant and for any bg a caller sets,
+// so variants define only their resting colours
 const BASE =
-  'normal-case! font-semibold! tracking-[0.02857em]! shadow-none! disabled:text-foreground/70! transition-all! duration-150! ease-in-out active:scale-97 disabled:active:scale-100'
+  'hover-tint normal-case! font-semibold! tracking-[0.02857em]! shadow-none! disabled:text-foreground/70! transition-all! duration-150! ease-in-out active:scale-97 disabled:active:scale-100'
 
 const VARIANTS = {
-  default: 'bg-primary! text-primary-foreground! hover:bg-primary/90! disabled:bg-primary/15!',
-  secondary: 'bg-muted! text-foreground! hover:bg-muted/70!',
-  outline: 'bg-transparent! text-foreground! border! border-border! hover:bg-muted!',
-  ghost: 'bg-transparent! text-foreground! hover:bg-muted!',
-  destructive: 'bg-destructive! text-white! hover:bg-destructive/90!'
+  default: 'bg-primary! text-primary-foreground! disabled:bg-primary/15!',
+  secondary: 'bg-muted! text-foreground!',
+  outline: 'bg-transparent! text-foreground! border! border-border!',
+  ghost: 'bg-transparent! text-foreground!',
+  destructive: 'bg-destructive! text-white!'
 } as const
 
 const SIZES = {

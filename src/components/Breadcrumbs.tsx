@@ -23,6 +23,7 @@
 
 import { ReactElement } from 'react'
 import Button from '@/ui/Button'
+import { cn } from '@/ui'
 import { Link } from 'react-router-dom'
 export interface BreadcrumbSection {
   icon: ReactElement
@@ -39,20 +40,28 @@ export default function Breadcrumbs(props: { sections: BreadcrumbSection[]; clas
             <Link to={section.url} className="undec w-full text-foreground">
               <Button
                 variant="ghost"
-                className={`hover:bg-muted-foreground/10! ${index < props.sections.length - 1 ? 'text-foreground!' : 'text-muted-foreground!'}`}
+                className={`${index < props.sections.length - 1 ? 'text-foreground!' : 'text-muted-foreground!'}`}
               >
                 {section.icon}
                 <p className={`text-xs capitalize! ml-1.5`}>{section.text}</p>
               </Button>
             </Link>
           ) : (
+            // a segment without a url (the current page) keeps the button layout but is inert:
+            // no button role, focus, ripple, hover or pointer cursor
             <Button
               variant="ghost"
-              className={
+              component="span"
+              role={undefined}
+              tabIndex={-1}
+              disableRipple
+              aria-current="page"
+              className={cn(
+                'pointer-events-none',
                 index < props.sections.length - 1
                   ? 'text-foreground!'
                   : 'text-muted-foreground! capitalize!'
-              }
+              )}
             >
               {section.icon}
               <p className="text-xs ml-1.5">{section.text}</p>

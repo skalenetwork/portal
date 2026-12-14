@@ -53,7 +53,7 @@ export default function ChainsList(props: {
         <Button
           size="none"
           variant="ghost"
-          className="flex items-center w-full p-2 hover:bg-muted-foreground/10!"
+          className="flex items-center w-full p-2"
           onClick={handleOpen}
           disabled={props.disabled}
           endIcon={<ChevronDown size={17} className="text-secondary-foreground mr-2" />}
