@@ -150,3 +150,31 @@ body.light {
   --btn-height: 47px;
   --btn-height-lg: 52px;
 }
+
+/*
+ * Hover state for every clickable button: a thin layer of the button's own text colour,
+ * painted between its background and its label. It darkens light buttons and lightens dark
+ * ones whatever background a caller sets, so hover never matches the page or hides the label.
+ * The element must be positioned (MUI ButtonBase already is).
+ */
+@utility hover-tint {
+  isolation: isolate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease-in-out;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled)::after {
+      opacity: 0.1;
+    }
+  }
+}

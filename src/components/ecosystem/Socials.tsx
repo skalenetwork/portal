@@ -67,7 +67,12 @@ const SocialButtons: React.FC<SocialButtonsProps> = ({
 }) => {
   const isMd = size === 'md'
 
-  const socialLinks = [
+  const socialLinks: {
+    key: string
+    title: string
+    icon: React.ReactNode
+    fullBleed?: boolean
+  }[] = [
     {
       key: 'website',
       icon: (
@@ -110,14 +115,17 @@ const SocialButtons: React.FC<SocialButtonsProps> = ({
       ),
       title: 'dAppRadar'
     },
+    // brand glyphs are drawn inside a 64-unit box with wide margins, so they fill the whole
+    // button (no padding) to match the visual size of the lucide icons next to them
     ...Object.entries(BRANDS).map(([key, [title, path]]) => ({
       key,
       title,
+      fullBleed: true,
       icon: (
         <svg
           viewBox="0 0 64 64"
-          width={isMd ? 24 : 17}
-          height={isMd ? 24 : 17}
+          width={isMd ? 40 : 30}
+          height={isMd ? 40 : 30}
           fill="currentColor"
           fillRule="evenodd"
           className={isMd ? 'text-foreground' : 'text-muted-foreground'}
@@ -156,7 +164,7 @@ const SocialButtons: React.FC<SocialButtonsProps> = ({
     <div className={`flex items-center ${className || ''}`}>
       {social && (
         <div className="flex items-center grow">
-          {visibleLinks.map(({ key, icon, title }) => {
+          {visibleLinks.map(({ key, icon, title, fullBleed }) => {
             const link = social[key as keyof types.AppSocials]
             if (!link) return null
 
@@ -168,7 +176,7 @@ const SocialButtons: React.FC<SocialButtonsProps> = ({
                     href={link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`flex items-center justify-center ${isMd ? 'min-w-7 min-h-7' : 'min-w-[30px] min-h-[30px]'} ${isMd ? 'bg-muted!' : ''}`}
+                    className={`hover-tint text-foreground! flex items-center justify-center ${isMd ? 'min-w-7 min-h-7 bg-muted!' : 'min-w-[30px] min-h-[30px] bg-transparent!'} ${fullBleed ? 'p-0!' : ''}`}
                   >
                     {icon}
                   </IconButton>

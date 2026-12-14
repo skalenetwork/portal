@@ -27,7 +27,6 @@ import FAQ from '../data/faq.json'
 import * as MAINNET_CHAIN_LOGOS from '../meta/logos'
 import * as VALIDATOR_LOGOS from '../assets/validators'
 
-export const DASHBOARD_URL = 'https://app.geckoboard.com/v5/dashboards/LISYTRBEVGCVGL57/inception'
 const DUNE_SKALE_URL = 'https://dune.com/projects/SKALE'
 
 export const BRIDGE_PAGES = [

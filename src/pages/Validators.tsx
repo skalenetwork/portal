@@ -60,7 +60,7 @@ export default function ValidatorsPage(props: {
         </div>
         <Link to="/validator">
           <Tooltip title="Validator Operations">
-            <IconButton className="ml-1.5! rounded-full! bg-card! text-foreground! hover:bg-muted">
+            <IconButton className="ml-1.5! rounded-full! bg-card! text-foreground! hover-tint">
               <UserCog className="text-foreground" size={17} />
               <DelegationsNotification
                 validatorDelegations={props.validatorDelegations}

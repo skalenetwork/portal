@@ -156,7 +156,7 @@ export default function SkStepper(props: { skaleNetwork: types.SkaleNetwork }) {
             variant="contained"
             size="medium"
             className={`
-            btn-action w-full normal-case! p-4!
+            btn-action hover-tint w-full normal-case! p-4!
 
             bg-accent-foreground! text-accent! disabled:text-foreground/70! disabled:bg-accent-foreground/15!
             
@@ -228,7 +228,7 @@ export default function SkStepper(props: { skaleNetwork: types.SkaleNetwork }) {
                           variant="contained"
                           size="medium"
                           className={`
-                            btn-action mt-1.5 w-full capitalize! text-accent! p-3.5!
+                            btn-action hover-tint mt-1.5 w-full capitalize! text-accent! p-3.5!
                             bg-accent-foreground! disabled:bg-accent-foreground/15! disabled:text-foreground/70!
                             ease-in-out transition-transform duration-150 active:scale-[0.97]`}
                           onClick={handleExecute}
@@ -272,7 +272,7 @@ export default function SkStepper(props: { skaleNetwork: types.SkaleNetwork }) {
                 <span>
                   <IconButton
                     onClick={startOver}
-                    className="md:hidden! text-accent! bg-accent-foreground! p-2!"
+                    className="md:hidden! hover-tint text-accent! bg-accent-foreground! p-2!"
                   >
                     <RotateCcw size={20} />
                   </IconButton>
@@ -280,7 +280,7 @@ export default function SkStepper(props: { skaleNetwork: types.SkaleNetwork }) {
                     onClick={startOver}
                     size="small"
                     startIcon={<RotateCcw size={15} />}
-                    className="hidden! md:inline-flex! capitalize! text-accent! bg-accent-foreground! disabled:text-foreground/70! disabled:bg-accent-foreground/15! text-xs! px-3.5! py-2.5!"
+                    className="hidden! md:inline-flex! hover-tint capitalize! text-accent! bg-accent-foreground! disabled:text-foreground/70! disabled:bg-accent-foreground/15! text-xs! px-3.5! py-2.5!"
                   >
                     Start over
                   </Button>

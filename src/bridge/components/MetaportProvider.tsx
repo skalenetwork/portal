@@ -81,6 +81,13 @@ export default function MetaportProvider(props: {
         secondary: { main: widgetTheme.background }
       },
       components: {
+        // buttons rendered as links (href / component={Link}) would otherwise get MUI's Roboto
+        // stack instead of the app font that <button> elements get
+        MuiButton: {
+          styleOverrides: {
+            root: { fontFamily: 'inherit' }
+          }
+        },
         MuiInputBase: {
           styleOverrides: {
             input: {

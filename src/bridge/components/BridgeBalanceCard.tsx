@@ -209,7 +209,7 @@ export default function BridgeBalanceCard(props: {
             <Button
               variant="contained"
               size="small"
-              className="normal-case! text-sm font-semibold py-2.5! px-4! rounded shadow-none bg-amber-500/10! text-amber-600! disabled:text-muted-foreground! disabled:bg-secondary-foreground/5! flex! items-center! gap-2!"
+              className="hover-tint normal-case! text-sm font-semibold py-2.5! px-4! rounded shadow-none bg-amber-500/10! text-amber-600! disabled:text-muted-foreground! disabled:bg-secondary-foreground/5! flex! items-center! gap-2!"
               onClick={withdrawCP}
               startIcon={<ChevronsDown size={16} />}
               disabled={!!loading || cpData.balance === 0n}
@@ -251,7 +251,7 @@ export default function BridgeBalanceCard(props: {
       <div className="flex gap-2.5 mt-2.5">
         <Button
           variant="contained"
-          className="grow btnMd normal-case! text-sm font-semibold text-accent! bg-accent-foreground! disabled:text-foreground/70! disabled:bg-accent-foreground/15! py-3.5 px-4 rounded shadow-none flex! items-center! gap-2!"
+          className="grow btnMd hover-tint normal-case! text-sm font-semibold text-accent! bg-accent-foreground! disabled:text-foreground/70! disabled:bg-accent-foreground/15! py-3.5 px-4 rounded shadow-none flex! items-center! gap-2!"
           onClick={rechargeCP}
           disabled={
             !!loading ||

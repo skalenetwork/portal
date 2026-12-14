@@ -20,6 +20,7 @@
  * @copyright SKALE Labs 2025-Present
  */
 
+import { Logger, type ILogObj } from 'tslog'
 import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
 import { type MetaportCore, Tile, SkPaper, sendTransaction, ChainIcon } from '@/bridge'
 
@@ -33,7 +34,7 @@ import {
   ArrowLeftRight
 } from 'lucide-react'
 
-import { types, contracts, metadata, units, ERC_ABIS, notify, constants } from '@/core'
+import { types, contracts, metadata, units, ERC_ABIS, notify, constants, helper } from '@/core'
 
 import { useState, useEffect, useMemo } from 'react'
 import { Grid, Button, Dialog } from '@mui/material'
@@ -52,6 +53,8 @@ import { prepareSignerForWrite } from '@/lib/credit-station'
 import CreditsAmountSelector from './CreditsAmountSelector'
 import TokenSelector from './TokenSelector'
 import SourceSelector from './SourceSelector'
+
+const log = new Logger<ILogObj>({ name: 'portal:components:ChainCreditsTile' })
 
 interface ChainCreditsTileProps {
   mpc: MetaportCore
@@ -224,8 +227,9 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
         `Purchased ${amount} ${amount === 1n ? 'Credit' : 'Credits'} for ${chainAlias}`
       )
       onPurchase?.()
-    } catch (e: any) {
-      const errMsg = e.toString()
+    } catch (e) {
+      log.error('Credits purchase failed', e)
+      const errMsg = helper.toErrorMessage(e)
       setErrorMsg(errMsg)
       notify.permanentError(errMsg)
     } finally {
@@ -288,7 +292,7 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
                   size="small"
                   variant="contained"
                   startIcon={<CirclePlus size={14} />}
-                  className="btnMd ml-5 bg-accent-foreground! disabled:text-foreground/70! disabled:bg-accent-foreground/15! text-accent! ease-in-out transition-transform duration-150 active:scale-[0.97]"
+                  className="btnMd hover-tint ml-5 bg-accent-foreground! disabled:text-foreground/70! disabled:bg-accent-foreground/15! text-accent! ease-in-out transition-transform duration-150 active:scale-[0.97]"
                   onClick={() => setOpenModal(true)}
                   disabled={sources.length === 0}
                 >
@@ -382,7 +386,7 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
               amount > 0n
             const action = insufficient ? getMoreTokensAction() : undefined
             const baseBtnClasses =
-              'btn py-5! px-5! capitalize! ease-in-out transition-transform duration-150 active:scale-[0.99]'
+              'btn hover-tint py-5! px-5! ease-in-out transition-transform duration-150 active:scale-[0.99]'
             const primaryBtnClasses =
               'bg-accent-foreground! text-accent! disabled:bg-secondary-foreground/10! disabled:text-foreground!'
             const buyBtn = (

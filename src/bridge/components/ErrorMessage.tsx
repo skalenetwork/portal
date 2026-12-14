@@ -141,12 +141,11 @@ export default function Error(props: { errorMessage: dc.ErrorMessage | null }) {
       </Accordion>
       {fallback ? (
         <Button
-          variant="ghost"
           size="lg"
           onClick={() => {
             fallback()
           }}
-          className={`w-full mt-3! md:mt-4! mb-12! md:mb-0! capitalize! text-[13px]! md:text-sm! font-semibold! py-3.5! md:py-4! bg-accent-foreground! text-accent! ease-in-out transition-transform duration-150 active:scale-[0.97]`}
+          className={`w-full mt-3! md:mt-4! mb-12! md:mb-0! capitalize! text-[13px]! md:text-sm! font-semibold! py-3.5! md:py-4! ease-in-out transition-transform duration-150 active:scale-[0.97]`}
         >
           {props.errorMessage.btnText}
         </Button>

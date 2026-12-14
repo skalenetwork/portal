@@ -21,9 +21,13 @@
  * @copyright SKALE Labs 2024-Present
  */
 
+import { Logger, type ILogObj } from 'tslog'
 import { type Signer } from 'ethers'
 import { sendTransaction, contracts } from '@/bridge'
-import { type types, notify } from '@/core'
+import { type types, notify, helper } from '@/core'
+
+const log = new Logger<ILogObj>({ name: 'portal:lib:stakingActions' })
+
 export type LoadingState = types.st.IRewardInfo | types.st.IDelegationInfo | false
 export type SetLoadingFn = (state: LoadingState) => void
 export type SetErrorFn = (msg: string | undefined) => void
@@ -69,8 +73,9 @@ async function processTx({
     await sendTransaction(signer, contract[txName], txArgs, `${txName}:${delegationType}`)
     notify.temporarySuccess(`${txName} completed`, toastId)
     await props.postAction()
-  } catch (err: any) {
-    const errMsg = err.message || 'Transaction failed'
+  } catch (err) {
+    log.error(`${txName} failed`, err)
+    const errMsg = helper.toErrorMessage(err, 'Transaction failed')
     props.setErrorMsg(errMsg)
     notify.permanentError(errMsg, toastId)
   } finally {

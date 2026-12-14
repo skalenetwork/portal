@@ -112,7 +112,7 @@ export default function TokenList() {
       <div>
         <Button
           variant="ghost"
-          className="flex items-center w-full p-3.5! pr-1! ml-2 hover:bg-muted-foreground/10!"
+          className="flex items-center w-full p-3.5! pr-1! ml-2"
           onClick={handleOpen}
           disabled={transferInProgress}
           endIcon={<ChevronDown className="text-secondary-foreground mr-3" size={17} />}

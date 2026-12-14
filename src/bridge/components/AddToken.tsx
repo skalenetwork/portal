@@ -47,17 +47,32 @@ export default function AddToken(props: {
   const { data: walletClient } = useWalletClient()
   const { switchChainAsync } = useSwitchChain()
 
-  function getIconUrl(token: dc.TokenData) {
-    return `${ICONS_BASE_URL}${token.meta.symbol}.png`
+  // loads the image the way the wallet will: an <img> request is allowed for any host by the
+  // CSP (img-src *) and needs no CORS headers, unlike a fetch to third-party icon hosts
+  function isIconAvailable(url: string, timeoutMs = 5000): Promise<boolean> {
+    return new Promise((resolve) => {
+      const img = new Image()
+      const timer = setTimeout(() => resolve(false), timeoutMs)
+      const settle = (ok: boolean) => () => {
+        clearTimeout(timer)
+        resolve(ok)
+      }
+      img.addEventListener('load', settle(true), { once: true })
+      img.addEventListener('error', settle(false), { once: true })
+      img.src = url
+    })
   }
 
-  async function isIconAvailable(url: string): Promise<boolean> {
-    try {
-      const response = await fetch(url, { method: 'HEAD' })
-      return response.ok
-    } catch {
-      return false
+  // the token's own metadata icon (the one the portal shows), else spothq, whose names are lowercase
+  async function getIconUrl(token: dc.TokenData): Promise<string | undefined> {
+    const candidates = [
+      token.meta.iconUrl,
+      `${ICONS_BASE_URL}${token.meta.symbol.toLowerCase()}.png`
+    ].filter((url): url is string => !!url)
+    for (const url of candidates) {
+      if (await isIconAvailable(url)) return url
     }
+    return undefined
   }
 
   async function addToken() {
@@ -72,7 +87,6 @@ export default function AddToken(props: {
       props.token.type,
       props.mpc.config
     )
-    const iconUrl = getIconUrl(props.token)
     try {
       const { address } = destToken
       if (!address) throw new Error(`No ${props.destChainName} address for token`)
@@ -88,7 +102,7 @@ export default function AddToken(props: {
           address,
           symbol: destToken.meta.symbol.toUpperCase(),
           decimals: destToken.meta.decimals,
-          image: (await isIconAvailable(iconUrl)) ? iconUrl : undefined
+          image: await getIconUrl(props.token)
         }
       })
       if (wasAdded) {
@@ -112,7 +126,7 @@ export default function AddToken(props: {
         <IconButton
           onClick={addToken}
           disabled={loading}
-          className="md:hidden! text-accent! bg-accent-foreground! disabled:text-foreground/70! disabled:bg-accent-foreground/15! p-2!"
+          className="md:hidden! hover-tint text-accent! bg-accent-foreground! disabled:text-foreground/70! disabled:bg-accent-foreground/15! p-2!"
         >
           <BadgePlus size={20} />
         </IconButton>

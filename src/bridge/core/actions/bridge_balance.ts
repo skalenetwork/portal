@@ -141,9 +141,12 @@ export async function withdraw(
     notify.temporarySuccess('Bridge balance withdrawn', toastId)
     setLoading(false)
   } catch (err) {
-    const msg = helper.toErrorLike(err).message || DEFAULT_ERROR_MSG
+    log.error('Bridge balance withdrawal failed', err)
+    const msg = helper.toErrorMessage(err, DEFAULT_ERROR_MSG)
     notify.permanentError(msg, toastId)
-    setErrorMessage(new dc.TransactionErrorMessage(msg, errorMessageClosedFallback))
+    // full message stays in the error details panel
+    const details = helper.toErrorLike(err).message || msg
+    setErrorMessage(new dc.TransactionErrorMessage(details, errorMessageClosedFallback, msg))
   }
 }
 
@@ -193,9 +196,12 @@ export async function recharge(
     await waitForActivation(communityPool, communityLocker, address, chainHash)
     notify.temporarySuccess('Bridge balance topped up', toastId)
   } catch (err) {
-    const msg = helper.toErrorLike(err).message || DEFAULT_ERROR_MSG
+    log.error('Bridge balance top-up failed', err)
+    const msg = helper.toErrorMessage(err, DEFAULT_ERROR_MSG)
     notify.permanentError(msg, toastId)
-    setErrorMessage(new dc.TransactionErrorMessage(msg, errorMessageClosedFallback))
+    // full message stays in the error details panel
+    const details = helper.toErrorLike(err).message || msg
+    setErrorMessage(new dc.TransactionErrorMessage(details, errorMessageClosedFallback, msg))
   } finally {
     setLoading(false)
   }
