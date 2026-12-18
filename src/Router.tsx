@@ -70,7 +70,7 @@ import { getStakingInfoMap } from '@/lib/delegation/staking'
 export default function Router(props: {
   loadData: () => Promise<void>
   customAddress?: types.AddressType
-  setCustomAddress: (address: types.AddressType) => void
+  setCustomAddress: (address: types.AddressType | undefined) => void
   schains: types.ISChain[]
   stats: types.IStats | null
   metrics: types.IMetrics | null
