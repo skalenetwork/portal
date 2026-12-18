@@ -280,6 +280,28 @@ export function swapStatusLabel(status: MesonSwapStatus): string {
   }
 }
 
+// "\x19Ethereum Signed Message:\n52", hex-encoded without 0x
+const MESON_SIGNED_MESSAGE_HEADER = '19457468657265756d205369676e6564204d6573736167653a0a3532'
+
+/**
+ * Meson's release signature covers encodedSwap (32 bytes) || recipient (20 bytes) under the
+ * "\x19Ethereum Signed Message:\n52" prefix. Rebuild that payload from the swap we submit and
+ * the recipient we chose, and refuse to sign anything else the relayer sends back.
+ * Returns the payload to pass to personal_sign (the wallet adds the prefix itself).
+ */
+export function mesonSigningPayload(
+  message: string,
+  encoded: string,
+  recipient: string
+): `0x${string}` {
+  const payload = `${encoded.replace(/^0x/i, '')}${recipient.replace(/^0x/i, '')}`.toLowerCase()
+  const valid =
+    /^[0-9a-f]{104}$/.test(payload) &&
+    message.toLowerCase() === `0x${MESON_SIGNED_MESSAGE_HEADER}${payload}`
+  if (!valid) throw new Error('Meson returned an unexpected signing request')
+  return `0x${payload}`
+}
+
 export function explorerUrl(swapId: string, testnet = false): string {
   const base = testnet ? 'https://testnet-explorer.meson.fi' : 'https://explorer.meson.fi'
   return `${base}/swap/${swapId}`

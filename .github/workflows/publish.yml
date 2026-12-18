@@ -7,6 +7,9 @@ on:
       - beta
       - stable
 
+permissions:
+  contents: write
+
 jobs:
   build:
     if: github.event.pull_request.merged
