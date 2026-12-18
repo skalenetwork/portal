@@ -28,6 +28,7 @@ import { useLocation, Routes, Route, Navigate, useSearchParams } from 'react-rou
 
 import { CircularProgress } from '@mui/material'
 
+import { isAddress } from 'ethers'
 import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
 import { useMetaportStore, useMpc, walletClientToSigner, enforceNetwork } from '@/bridge'
 
@@ -104,7 +105,10 @@ export default function Router(props: {
   }, [])
 
   useEffect(() => {
-    props.setCustomAddress((searchParams.get('_customAddress') as types.AddressType) ?? undefined)
+    const customAddress = searchParams.get('_customAddress')
+    props.setCustomAddress(
+      customAddress && isAddress(customAddress) ? (customAddress as types.AddressType) : undefined
+    )
   }, [location])
 
   useEffect(() => {
@@ -116,6 +120,11 @@ export default function Router(props: {
   useScrollPosition()
 
   async function getMainnetSigner() {
+    // _customAddress is a read-only preview: refuse to sign anything while it is set,
+    // so a crafted link can never make the wallet act on another address's data.
+    if (props.customAddress !== undefined) {
+      throw new Error('Transactions are disabled in preview mode')
+    }
     await enforceNetwork(
       walletClient!,
       switchChainAsync!,
