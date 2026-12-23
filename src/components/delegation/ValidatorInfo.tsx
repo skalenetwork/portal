@@ -21,21 +21,20 @@
  * @copyright SKALE Labs 2024-Present
  */
 
-import { TokenIcon, Tile, SkPaper } from '@skalenetwork/metaport'
+import { TokenIcon, Tile, SkPaper } from '@/bridge'
 import { type types, units, constants } from '@/core'
 
 import { Skeleton } from '@mui/material'
-import { HandCoins, HardDrive, Wallet } from 'lucide-react'
+import { HandCoins, HardDrive } from 'lucide-react'
 
 import ValidatorLogo from './ValidatorLogo'
 import { ValidatorBadge, TrustBadge } from './ValidatorBadges'
 import SkStack from '../SkStack'
-import CopySurface from '../CopySurface'
 
 export default function ValidatorInfo(props: {
   validator: types.st.IValidator | null
   className?: string
-  sklPrice: bigint
+  sklPrice: bigint | undefined
 }) {
   const description = props.validator?.description ? props.validator.description : 'No description'
   const minDelegation =

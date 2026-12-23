@@ -22,8 +22,8 @@
  */
 
 import React from 'react'
-import { Button } from '@mui/material'
-import { explorer } from '@skalenetwork/metaport'
+import Button from '@/ui/Button'
+import { explorer } from '@/bridge'
 import { type types } from '@/core'
 import { Blocks, Globe } from 'lucide-react'
 
@@ -46,7 +46,8 @@ const ChainActions: React.FC<ChainActionsProps> = ({
     <div className={`flex items-center mt-2.5 ${className}`}>
       {chainMeta && chainMeta.url && (
         <Button
-          size="small"
+          variant="ghost"
+          size="sm"
           href={chainMeta.url}
           target="_blank"
           rel="noopener noreferrer"
@@ -56,16 +57,19 @@ const ChainActions: React.FC<ChainActionsProps> = ({
           Website
         </Button>
       )}
-      <Button
-        size="small"
-        href={explorerUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        startIcon={<Blocks size={17} className="text-foreground" />}
-        className="font-sans! shadow-xs! border! border-accent-foreground/5! bg-secondary-foreground/10! py-2! px-3! capitalize! text-foreground! font-semibold! text-xs! mr-2! ease-in-out transition-transform duration-150 active:scale-[0.97] hover:scale-[1.02]"
-      >
-        Explorer
-      </Button>
+      {explorerUrl && (
+        <Button
+          variant="ghost"
+          size="sm"
+          href={explorerUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          startIcon={<Blocks size={17} className="text-foreground" />}
+          className="font-sans! shadow-xs! border! border-accent-foreground/5! bg-secondary-foreground/10! py-2! px-3! capitalize! text-foreground! font-semibold! text-xs! mr-2! ease-in-out transition-transform duration-150 active:scale-[0.97] hover:scale-[1.02]"
+        >
+          Explorer
+        </Button>
+      )}
     </div>
   )
 }

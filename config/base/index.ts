@@ -3,9 +3,6 @@ import { type types } from '@/core'
 export const METAPORT_CONFIG: types.mp.Config = {
   skaleNetwork: 'base',
   mainnetEndpoint: 'https://base-rpc.publicnode.com/',
-  openOnLoad: true,
-  openButton: true,
-  debug: false,
 
   chains: [
     'mainnet',
@@ -351,7 +348,7 @@ export const METAPORT_CONFIG: types.mp.Config = {
       eth: {
         eth: {
           chains: {
-            'winged-bubbly-grumium': {},
+            'winged-bubbly-grumium': {}
           }
         }
       },
@@ -359,7 +356,7 @@ export const METAPORT_CONFIG: types.mp.Config = {
         usdc: {
           address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
           chains: {
-            'winged-bubbly-grumium': {},
+            'winged-bubbly-grumium': {}
           }
         },
         skl: {

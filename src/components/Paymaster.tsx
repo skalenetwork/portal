@@ -21,20 +21,19 @@
  * @copyright SKALE Labs 2023-Present
  */
 
+import { Logger, type ILogObj } from 'tslog'
 import { Contract, id } from 'ethers'
 import { useState, useEffect } from 'react'
 import { type types, metadata, constants, ERC_ABIS, units, helper, notify } from '@/core'
+import { useAccount, useSwitchChain, useWalletClient } from 'wagmi'
 import {
   type MetaportCore,
-  useWagmiAccount,
   enforceNetwork,
-  useWagmiWalletClient,
   Tile,
-  useWagmiSwitchNetwork,
   walletClientToSigner,
   sendTransaction,
   contracts
-} from '@skalenetwork/metaport'
+} from '@/bridge'
 
 import { CircleDollarSign, ShieldAlert } from 'lucide-react'
 
@@ -44,6 +43,8 @@ import Topup from './Topup'
 import Loader from './Loader'
 import Headline from './Headline'
 
+const log = new Logger<ILogObj>({ name: 'portal:components:Paymaster' })
+
 const DEFAULT_TOPUP_PERIOD = 3
 const APPROVE_MULTIPLIER = 2n
 
@@ -52,7 +53,7 @@ export default function Paymaster(props: {
   name: string
   chainsMeta: types.ChainsMetadataMap
 }) {
-  const { address } = useWagmiAccount()
+  const { address } = useAccount()
   const network = props.mpc.config.skaleNetwork
   const paymasterChain = contracts.paymaster.getPaymasterChain(network)
 
@@ -69,8 +70,8 @@ export default function Paymaster(props: {
     contracts.paymaster.DEFAULT_PAYMASTER_INFO
   )
 
-  const { data: walletClient } = useWagmiWalletClient()
-  const { switchChainAsync } = useWagmiSwitchNetwork()
+  const { data: walletClient } = useWalletClient()
+  const { switchChainAsync } = useSwitchChain()
 
   useEffect(() => {
     initPaymaster()
@@ -113,10 +114,9 @@ export default function Paymaster(props: {
     setBtnText(`Switch network to ${metadata.getAlias(network, props.chainsMeta, paymasterChain)}`)
     setErrorMsg(undefined)
     try {
-      const { chainId } = await paymaster.runner.provider.getNetwork()
       const paymasterAddress = contracts.paymaster.getPaymasterAddress(network)
 
-      await enforceNetwork(chainId, walletClient, switchChainAsync, network, paymasterChain)
+      await enforceNetwork(walletClient, switchChainAsync, network, paymasterChain)
       setBtnText('Sending transaction...')
       const signer = walletClientToSigner(walletClient)
       paymaster.connect(signer)
@@ -137,8 +137,9 @@ export default function Paymaster(props: {
       await sendTransaction(signer, paymaster.pay, [id(props.name), topupPeriod], 'paymaster:')
       notify.temporarySuccess('Chain top-up completed')
       await loadPaymasterInfo()
-    } catch (e: any) {
-      const errMsg = e.toString()
+    } catch (e) {
+      log.error('Chain top-up failed', e)
+      const errMsg = helper.toErrorMessage(e)
       setErrorMsg(errMsg)
       notify.permanentError(errMsg)
     } finally {
