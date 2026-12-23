@@ -31,7 +31,12 @@ export function getHistoryFromStorage(
 ): types.mp.TransferHistory[] {
   const transfersHistory = localStorage.getItem(getKeyName(skaleNetwork))
   if (transfersHistory == null) return []
-  return JSON.parse(transfersHistory).data
+  try {
+    const data = JSON.parse(transfersHistory)?.data
+    return Array.isArray(data) ? data : []
+  } catch {
+    return []
+  }
 }
 
 export function setHistoryToStorage(
