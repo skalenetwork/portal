@@ -22,6 +22,7 @@
  */
 
 import { type types, timeUtils } from '@/core'
+import { useState } from 'react'
 import { Container } from '@mui/material'
 import RestoreRoundedIcon from '@mui/icons-material/RestoreRounded'
 
@@ -30,7 +31,8 @@ import Message from './Message'
 const MAX_DELAY_SECONDS = 48 * 60 * 60
 
 export default function MetricsWarning(props: { metrics: types.IMetrics | null }) {
-  if (!props.metrics || Date.now() / 1000 - props.metrics.last_updated < MAX_DELAY_SECONDS) return
+  const [now] = useState(() => Date.now())
+  if (!props.metrics || now / 1000 - props.metrics.last_updated < MAX_DELAY_SECONDS) return
   return (
     <Container maxWidth="md">
       <Message

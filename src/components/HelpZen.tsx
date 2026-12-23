@@ -4,9 +4,8 @@ import { useEffect, useState, type MouseEvent } from 'react'
 import Box from '@mui/material/Box'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
-import SkIconBtn from './SkIconBth'
-import { CircleQuestionMark, MessageCircle, HelpCircle, Rainbow } from 'lucide-react'
-import { Button, IconButton } from '@mui/material'
+import { CircleQuestionMark, MessageCircle, HelpCircle } from 'lucide-react'
+import { IconButton } from '@mui/material'
 
 export default function HelpZen() {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
@@ -40,7 +39,7 @@ export default function HelpZen() {
       <Box sx={{ display: 'flex', alignItems: 'center', textAlign: 'center' }}>
         <IconButton
           size="small"
-          className="ml-1.5! h-9 w-9 rounded-full bg-card! text-foreground! hover:bg-muted"
+          className="ml-1.5! h-9 w-9 rounded-full bg-card! text-foreground! hover-tint"
           onClick={handleClick}
         >
           <CircleQuestionMark className="text-foreground h-4 w-4" />

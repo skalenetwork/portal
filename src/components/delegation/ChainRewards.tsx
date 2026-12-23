@@ -20,13 +20,14 @@
  * @copyright SKALE Labs 2024-Present
  */
 
+import { Logger, type ILogObj } from 'tslog'
 import { useEffect, useState } from 'react'
+import Button from '@/ui/Button'
 import { Contract } from 'ethers'
+import { useSwitchChain, useWalletClient } from 'wagmi'
 import {
   type MetaportCore,
   enforceNetwork,
-  useWagmiWalletClient,
-  useWagmiSwitchNetwork,
   TokenIcon,
   Tile,
   walletClientToSigner,
@@ -35,15 +36,17 @@ import {
   Station,
   explorer,
   contracts
-} from '@skalenetwork/metaport'
-import { type types, constants, units, ERC_ABIS, notify } from '@/core'
+} from '@/bridge'
+import { type types, constants, units, ERC_ABIS, notify, helper } from '@/core'
 
-import { Button, IconButton, Tooltip } from '@mui/material'
+import { IconButton, Tooltip } from '@mui/material'
 import { Blocks, CalendarArrowDown, CircleStar } from 'lucide-react'
 
 import Headline from '../Headline'
 import ErrorTile from '../ErrorTile'
 import SkStack from '../SkStack'
+
+const log = new Logger<ILogObj>({ name: 'portal:components:ChainRewards' })
 
 interface ChainRewardsProps {
   mpc: MetaportCore
@@ -76,8 +79,8 @@ const ChainRewards: React.FC<ChainRewardsProps> = ({
   const network = mpc.config.skaleNetwork
   const paymasterChain = contracts.paymaster.getPaymasterChain(network)
 
-  const { data: walletClient } = useWagmiWalletClient()
-  const { switchChainAsync } = useWagmiSwitchNetwork()
+  const { data: walletClient } = useWalletClient()
+  const { switchChainAsync } = useSwitchChain()
 
   const addr = customAddress ?? address
 
@@ -127,7 +130,7 @@ const ChainRewards: React.FC<ChainRewardsProps> = ({
           network,
           paymasterChain,
           tokenAddress
-        )
+        ) || undefined
       )
       setSklToken(skl)
     }
@@ -164,9 +167,7 @@ const ChainRewards: React.FC<ChainRewardsProps> = ({
         }
       }
 
-      const { chainId } = await paymaster.runner.provider.getNetwork()
-
-      await enforceNetwork(chainId, walletClient, switchChainAsync, network, paymasterChain)
+      await enforceNetwork(walletClient, switchChainAsync, network, paymasterChain)
       setBtnText('Sending transaction')
       notify.loading('Sending transaction...', { id: toastId })
       const signer = walletClientToSigner(walletClient)
@@ -175,8 +176,9 @@ const ChainRewards: React.FC<ChainRewardsProps> = ({
       await sendTransaction(signer, paymaster.claim, [address], 'paymaster:claim')
       notify.temporarySuccess('Staking rewards retrieved', toastId)
       await loadData()
-    } catch (e: any) {
-      const errMsg = e.toString()
+    } catch (e) {
+      log.error('Chain rewards retrieval failed', e)
+      const errMsg = helper.toErrorMessage(e)
       setErrorMsg(errMsg)
       notify.permanentError(errMsg, toastId)
     } finally {
@@ -203,10 +205,9 @@ const ChainRewards: React.FC<ChainRewardsProps> = ({
         childrenRi={
           <SkStack className="flex items-center">
             <Button
+              size="sm"
               loading={loading}
-              variant="contained"
-              size="small"
-              className="btn btnSm text-xs bg-accent-foreground! text-accent! align-center! disabled:text-foreground/70! disabled:bg-accent-foreground/15!"
+              className="text-xs align-center!"
               disabled={
                 customAddress !== undefined ||
                 rewardAmount === null ||
@@ -234,8 +235,11 @@ const ChainRewards: React.FC<ChainRewardsProps> = ({
                 }
                 childrenRi={
                   <Tooltip title="Open in block explorer">
-                    <a target="_blank" rel="noreferrer" href={tokenUrl ?? ''} className="ml-6!">
-                      <IconButton disabled={tokenUrl === null} className="bg-muted-foreground/10!">
+                    <a target="_blank" rel="noreferrer" href={tokenUrl} className="ml-6!">
+                      <IconButton
+                        disabled={!tokenUrl}
+                        className="hover-tint bg-muted-foreground/10! text-foreground!"
+                      >
                         <Blocks size={17} className="text-foreground" />
                       </IconButton>
                     </a>

@@ -1,0 +1,57 @@
+{
+  "mainnet": {
+    "honorable-steel-rasalhague": {
+      "address": "0x02891b34B7911A9C68e82C193cd7A6fBf0c3b30A",
+      "func": "0x0c11dedd"
+    },
+    "affectionate-immediate-pollux": {
+      "address": "0xFcE116dB669A22CF811D86F0591F8AeCA68abB01",
+      "func": "0x0c11dedd"
+    },
+    "elated-tan-skat": {
+      "address": "0x2B267A3e49b351DEdac892400a530ABb2f899d23",
+      "func": "0x6a627842"
+    },
+    "parallel-stormy-spica": {
+      "address": "0xa5C297dF8f8386E4b940D61EF9A8f2bB367a6fAB",
+      "func": "0x0c11dedd"
+    },
+    "wan-red-ain": {
+      "address": "0xb51a0E538c76C82e76757dc6D5a3938136C03c0C",
+      "func": "0x0c11dedd"
+    },
+    "green-giddy-denebola": {
+      "address": "0x5a6869ef5b81DCb58EBF51b8F893c31f5AFE3Fa8",
+      "func": "0x0c11dedd"
+    }
+  },
+  "legacy": {
+    "possible-medical-dschubba": {
+      "address": "0x93D46856cd7462B1d0e6E28686246489bCC9E933",
+      "func": "0x0c11dedd"
+    },
+    "skale-few-memorable-vega": {
+      "address": "0x36B5520c278D1D30C05C90884dd383Fb0F566a4c",
+      "func": "0x0c11dedd"
+    }
+  },
+"testnet": {
+    "juicy-low-small-testnet": {
+      "address": "0x366727B410fE55774C8b0B5b5A6E2d74199a088A",
+      "func": "0x0c11dedd"
+    },
+    "giant-half-dual-testnet": {
+      "address": "0x62Fe932FF26e0087Ae383f6080bd2Ed481bA5A8A",
+      "func": "0x0c11dedd"
+    },
+    "lanky-ill-funny-testnet": {
+      "address": "0x000E9c53C4e2e21F5063f2e232d0AA907318dccb",
+      "func": "0x0c11dedd"
+    },
+    "aware-fake-trim-testnet": {
+      "address": "0x08f98Af60eb83C18184231591A8F89577E46A4B9",
+      "func": "0x0c11dedd"
+    }
+  },
+  "base-sepolia-testnet": null
+}

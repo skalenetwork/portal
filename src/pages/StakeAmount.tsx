@@ -24,7 +24,7 @@
 import { useState, useEffect } from 'react'
 import { type Signer } from 'ethers'
 import { useParams } from 'react-router-dom'
-import { type MetaportCore, SkPaper, contracts } from '@skalenetwork/metaport'
+import { type MetaportCore, SkPaper, contracts } from '@/bridge'
 import { types } from '@/core'
 
 import Container from '@mui/material/Container'
@@ -39,8 +39,8 @@ import ConnectWallet from '../components/ConnectWallet'
 
 import ErrorTile from '../components/ErrorTile'
 import Headline from '../components/Headline'
-import { isDelegationTypeAvailable, isLoaded } from '../core/delegation/staking'
-import { getDelegationTypeAlias } from '../core/delegation'
+import { isDelegationTypeAvailable, isLoaded } from '@/lib/delegation/staking'
+import { getDelegationTypeAlias } from '@/lib/delegation'
 
 export default function StakeAmount(props: {
   mpc: MetaportCore
@@ -53,8 +53,13 @@ export default function StakeAmount(props: {
   getMainnetSigner: () => Promise<Signer>
 }) {
   const { id, delType } = useParams()
-  const validatorId = Number(id) ?? -1
-  const delegationType = Number(delType) ?? types.st.DelegationType.REGULAR
+  const parsedId = Number(id)
+  // validator ids are positive integers, anything else can't match a validator
+  const validatorId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : -1
+  const parsedDelType = Number(delType)
+  const delegationType = Number.isNaN(parsedDelType)
+    ? types.st.DelegationType.REGULAR
+    : parsedDelType
 
   const [currentValidator, setCurrentValidator] = useState<types.st.IValidator | undefined>(
     undefined
@@ -96,13 +101,21 @@ export default function StakeAmount(props: {
   }
 
   function updateCurrentValidator() {
-    if (props.validators.length !== 0 && props.validators[validatorId - 1]) {
-      setCurrentValidator(props.validators.find((validator) => validator.id === validatorId))
-    }
+    setCurrentValidator(props.validators.find((validator) => validator.id === validatorId))
   }
 
-  if (validatorId === -1) {
-    return <ErrorTile errorMsg="Validator ID is not found" setErrorMsg={setErrorMsg} />
+  // once validators are loaded, an id without a match would otherwise show the loader forever
+  const validatorNotFound =
+    validatorId === -1 ||
+    (props.validators.length !== 0 &&
+      !props.validators.some((validator) => validator.id === validatorId))
+
+  if (validatorNotFound) {
+    return (
+      <Container maxWidth="md">
+        <ErrorTile errorMsg="Validator ID is not found" />
+      </Container>
+    )
   }
 
   return (

@@ -22,8 +22,6 @@
 
 import { useState } from 'react'
 import { ToggleButtonGroup, ToggleButton } from '@mui/material'
-import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded'
-import ContrastRoundedIcon from '@mui/icons-material/ContrastRounded'
 import { ArrowDown10, IdCard } from 'lucide-react'
 
 interface SortToggleProps {

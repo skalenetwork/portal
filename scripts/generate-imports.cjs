@@ -21,10 +21,19 @@ const generateNamespaceExportsForDir = (dir) => {
     if (svgFiles.length === 0) return; // Skip folders without SVGs
 
     const namespaceExports = svgFiles.map(file => {
+        const fileName = path.basename(file);
+        // file names come from community-submitted metadata and are written into generated
+        // source code: only allow plain names so they can't inject anything into the bundle
+        if (!/^[A-Za-z0-9_.-]+$/.test(fileName)) {
+            throw new Error(`Unsafe asset file name: ${JSON.stringify(fileName)}`);
+        }
         const variableName = path.basename(file, path.extname(file))
             .replace(/^(_+)/, '$1')
             .replace(/-([a-z0-9])/gi, (_, g) => g.toUpperCase());
-        return `export * as ${variableName} from './${path.basename(file)}';`;
+        if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(variableName)) {
+            throw new Error(`Asset file name is not a valid identifier: ${JSON.stringify(fileName)}`);
+        }
+        return `export * as ${variableName} from ${JSON.stringify(`./${fileName}`)};`;
     }).join('\n');
 
     const outputPath = path.join(dir, 'index.ts');
