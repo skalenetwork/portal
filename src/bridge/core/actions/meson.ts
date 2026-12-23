@@ -32,6 +32,7 @@ import {
   encodeSwap,
   submitSwap,
   waitForSwap,
+  mesonSigningPayload,
   type MesonQuote,
   type MesonSwapStatus
 } from '../meson'
@@ -85,11 +86,10 @@ export class TransferMesonExt2S extends Action {
     }
 
     this.updateState('mesonSigning')
-    const hexEthHeader = utf8ToHex('\x19Ethereum Signed Message:\n52')
-    const msg = signingRequest.message.replace(hexEthHeader, '')
+    const msg = mesonSigningPayload(signingRequest.message, encoded, this.address)
     const signature = await this.walletAccess().walletClient.request({
       method: 'personal_sign',
-      params: [msg as `0x${string}`, this.address as `0x${string}`]
+      params: [msg, this.address as `0x${string}`]
     })
 
     this.updateState('mesonSubmitting')
@@ -184,11 +184,10 @@ export class TransferMesonS2Ext extends Action {
     }
 
     this.updateState('mesonSigning')
-    const hexEthHeader = utf8ToHex('\x19Ethereum Signed Message:\n52')
-    const msg = signingRequest.message.replace(hexEthHeader, '')
+    const msg = mesonSigningPayload(signingRequest.message, encoded, this.address)
     const signature = await this.walletAccess().walletClient.request({
       method: 'personal_sign',
-      params: [msg as `0x${string}`, this.address as `0x${string}`]
+      params: [msg, this.address as `0x${string}`]
     })
 
     this.updateState('mesonSubmitting')
@@ -242,12 +241,6 @@ export class TransferMesonS2Ext extends Action {
       this.mesonQuoteError = err instanceof Error ? err.message : String(err)
     }
   }
-}
-
-function utf8ToHex(utf8Str: string): string {
-  return Array.from(utf8Str)
-    .map((char) => char.charCodeAt(0).toString(16).padStart(2, '0'))
-    .join('')
 }
 
 async function approveMesonIfNeeded(
