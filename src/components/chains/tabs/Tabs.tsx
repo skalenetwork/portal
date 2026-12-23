@@ -34,7 +34,7 @@ import { Settings2 } from 'lucide-react'
 
 import { networks, type types } from '@/core'
 
-import { NETWORKS } from '../../../core/constants'
+import { NETWORKS } from '@/lib/constants'
 
 export default function ChainTabs(props: {
   chainMeta: types.ChainMetadata
@@ -72,13 +72,12 @@ export default function ChainTabs(props: {
               />
             ) : null
           )}
-          <div className="grow"></div>
         </Tabs>
       </div>
       {networks.hasFeatureInAny(NETWORKS, 'paymaster') && (
         <Tooltip arrow title="Manage Chain">
           <Link to={`/chains/admin/${props.schainName}`}>
-            <IconButton className="btn btnSm tab h-full! text-foreground! text-xs bg-foreground/5! ease-in-out transition-transform duration-150 active:scale-[0.97] mr-2!">
+            <IconButton className="btn btnSm tab hover-tint h-full! text-foreground! text-xs bg-foreground/5! ease-in-out transition-transform duration-150 active:scale-[0.97] mr-2!">
               <Settings2 size={17} />
             </IconButton>
           </Link>

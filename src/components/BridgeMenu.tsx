@@ -52,7 +52,7 @@ export default function BridgeMenu({ currentPage = 'bridge' }: { currentPage?: B
           <IconButton
             component={Link}
             to="/bridge"
-            className="h-9 w-9 rounded-full bg-card! text-foreground! hover:bg-muted"
+            className="h-9 w-9 rounded-full bg-card! text-foreground! hover-tint"
           >
             <ArrowLeft className="text-foreground h-4 w-4" />
           </IconButton>
@@ -65,7 +65,7 @@ export default function BridgeMenu({ currentPage = 'bridge' }: { currentPage?: B
             aria-haspopup="true"
             aria-expanded={open ? 'true' : undefined}
             onClick={handleClick}
-            className="h-9 w-9 rounded-full bg-card! text-foreground! hover:bg-muted"
+            className="h-9 w-9 rounded-full bg-card! text-foreground! hover-tint"
           >
             <EllipsisVertical className="text-foreground h-4 w-4" />
           </IconButton>

@@ -22,11 +22,10 @@
  */
 
 import React, { useState, useEffect } from 'react'
-import { SkPaper } from '@skalenetwork/metaport'
+import { SkPaper } from '@/bridge'
 import { constants } from '@/core'
 
 import { Collapse } from '@mui/material'
-import ExploreRoundedIcon from '@mui/icons-material/ExploreRounded'
 
 import ScreenshotCarousel from './ScreenshotCarousel'
 import AccordionSection from '../AccordionSection'
@@ -38,48 +37,62 @@ interface AppScreenshotsProps {
   skaleNetwork: string
 }
 
+async function findScreenshots(
+  skaleNetwork: string,
+  chainName: string,
+  appName: string
+): Promise<string[]> {
+  const screenshotUrls: string[] = []
+  const baseUrl = `${constants.BASE_METADATA_URL}/${skaleNetwork}/screenshots`
+  let index = 1
+  while (true) {
+    let found = false
+    for (const ext of ['png', 'jpg']) {
+      const url = `${baseUrl}/${chainName}-${appName}-${index}.${ext}`
+      try {
+        const response = await fetch(url, { method: 'HEAD' })
+        if (response.ok) {
+          screenshotUrls.push(url)
+          found = true
+          break
+        }
+      } catch (err) {
+        console.error(`Error checking screenshot: ${url}`, err)
+      }
+    }
+    if (!found) break
+    index++
+  }
+  return screenshotUrls
+}
+
 const AppScreenshots: React.FC<AppScreenshotsProps> = ({ chainName, appName, skaleNetwork }) => {
   const [screenshots, setScreenshots] = useState<string[]>([])
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
+  const appKey = `${skaleNetwork}/${chainName}/${appName}`
+  const [loadedKey, setLoadedKey] = useState(appKey)
 
-  const fetchScreenshots = async (): Promise<void> => {
+  if (loadedKey !== appKey) {
+    setLoadedKey(appKey)
     setLoading(true)
     setError(null)
-    const screenshotUrls: string[] = []
-    let index = 1
-
-    const baseUrl = `${constants.BASE_METADATA_URL}/${skaleNetwork}/screenshots`
-
-    while (true) {
-      let found = false
-      for (const ext of ['png', 'jpg']) {
-        const url = `${baseUrl}/${chainName}-${appName}-${index}.${ext}`
-        try {
-          const response = await fetch(url, { method: 'HEAD' })
-          if (response.ok) {
-            screenshotUrls.push(url)
-            found = true
-            break
-          }
-        } catch (err) {
-          console.error(`Error checking screenshot: ${url}`, err)
-        }
-      }
-      if (!found) break
-      index++
-    }
-
-    if (screenshotUrls.length === 0) {
-      setError('No screenshots found for this app.')
-    } else {
-      setScreenshots(screenshotUrls)
-    }
-    setLoading(false)
   }
 
   useEffect(() => {
-    fetchScreenshots()
+    let cancelled = false
+    findScreenshots(skaleNetwork, chainName, appName).then((screenshotUrls) => {
+      if (cancelled) return
+      if (screenshotUrls.length === 0) {
+        setError('No screenshots found for this app.')
+      } else {
+        setScreenshots(screenshotUrls)
+      }
+      setLoading(false)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [chainName, appName, skaleNetwork])
 
   return (

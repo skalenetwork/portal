@@ -21,13 +21,13 @@
  * @copyright SKALE Labs 2022-Present
  */
 
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 
 import CircularProgress from '@mui/material/CircularProgress'
 import Container from '@mui/material/Container'
 
-import { type MetaportCore } from '@skalenetwork/metaport'
+import { type MetaportCore } from '@/bridge'
 import { type types, metadata } from '@/core'
 
 import SchainDetails from '../components/SchainDetails'
@@ -41,9 +41,6 @@ export default function Chain(props: {
   mpc: MetaportCore
   chainsMeta: types.ChainsMetadataMap
 }) {
-  const [schainStats, setSchainStats] = useState<types.IStatsData | null>(null)
-  const [schainMetrics, setSchainMetrics] = useState<types.IChainMetrics | null>(null)
-
   let { name } = useParams()
   const chainName: string = metadata.findChainName(props.chainsMeta, name ?? '')
   const chain = props.schains.find((schain) => schain.name === chainName)
@@ -52,17 +49,8 @@ export default function Chain(props: {
     props.loadData()
   }, [])
 
-  useEffect(() => {
-    if (props.stats !== null && props.stats.schains[chainName]) {
-      setSchainStats(props.stats.schains[chainName].total)
-    }
-  }, [props.stats])
-
-  useEffect(() => {
-    if (props.metrics !== null && props.metrics.metrics[chainName]) {
-      setSchainMetrics(props.metrics.metrics[chainName])
-    }
-  }, [props.metrics])
+  const schainStats = props.stats?.schains[chainName]?.total ?? null
+  const schainMetrics = props.metrics?.metrics[chainName] ?? null
 
   if (props.schains.length === 0) {
     return (

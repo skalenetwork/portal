@@ -30,7 +30,7 @@ import Tooltip from '@mui/material/Tooltip'
 
 import { Link } from 'react-router-dom'
 
-import { DOCS_PORTAL_URL, SKALE_FORUM_URL } from '../core/constants'
+import { DOCS_PORTAL_URL, SKALE_FORUM_URL } from '@/lib/constants'
 import {
   EllipsisVertical,
   FileText,
@@ -61,7 +61,7 @@ export default function MoreMenu() {
             aria-haspopup="true"
             aria-expanded={open ? 'true' : undefined}
             onClick={handleClick}
-            className="ml-1.5! h-9 w-9 rounded-full bg-card! text-foreground! hover:bg-muted"
+            className="ml-1.5! h-9 w-9 rounded-full bg-card! text-foreground! hover-tint"
           >
             <EllipsisVertical className="text-foreground h-4 w-4" />
           </IconButton>

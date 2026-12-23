@@ -21,17 +21,16 @@
  * @copyright SKALE Labs 2024-Present
  */
 
-import { useEffect, useState } from 'react'
-import { Bolt, Coins, FileCheck, Heart } from 'lucide-react'
+import { useState } from 'react'
+import { Bolt, Coins } from 'lucide-react'
 
-import { MetaportCore, SkPaper, explorer } from '@skalenetwork/metaport'
+import { MetaportCore, SkPaper } from '@/bridge'
 import { type types } from '@/core'
 
 import ChainTabs from './Tabs'
 import DeveloperInfo from './DeveloperInfo'
 import Tokens from './Tokens'
 // import VerifiedContracts from './VerifiedContracts'
-import { useApps } from '../../../useApps'
 
 const BASE_TABS = [
   {
@@ -75,57 +74,26 @@ export default function ChainTabsSection(props: {
   const network = props.mpc.config.skaleNetwork
   const chainMeta = props.chainsMeta[props.chain.name]
 
-  const { featuredApps, newApps, trendingApps } = useApps(props.chainsMeta, null)
-
-  const chainFeaturedApps = featuredApps.filter((app) => app.chain === props.chain.name)
-
   // const explorerUrl = explorer.getExplorerUrl(chainMeta, network, props.schainName)
 
-  const BASE_TABS_CONTENT = [
-    <DeveloperInfo chain={props.chain} skaleNetwork={network} shortAlias={chainMeta?.shortAlias} />
-    // <VerifiedContracts mpc={props.mpc} schainName={props.schainName} explorerUrl={explorerUrl} />
-  ]
-
   const [tab, setTab] = useState<number>(0)
-  const [tabs, setTabs] = useState<any[]>(BASE_TABS)
-  const [tabsContent, setTabsContent] = useState<any[]>(BASE_TABS_CONTENT)
 
-  useEffect(() => {
-    const tokenConnections = props.mpc.config.connections[props.chain.name] ?? {}
-    const chainTokens = tokenConnections.erc20 ?? {}
-    const hasTokens = Object.keys(chainTokens).length !== 0
-    const currentTabs = [...BASE_TABS]
-    const currentTabsContent = [...BASE_TABS_CONTENT]
+  const chainTokens = props.mpc.config.connections[props.chain.name]?.erc20 ?? {}
+  const hasTokens = Object.keys(chainTokens).length !== 0
 
-    // if (
-    //   props.chainsMeta[props.schainName] &&
-    //   props.chainsMeta[props.schainName].apps &&
-    //   chainFeaturedApps.length > 0
-    // ) {
-    //   currentTabs.unshift({ label: 'Featured Apps', icon: <Heart size={17} /> })
-    //   currentTabsContent.unshift(
-    //     <div className="mt-2.5 mb-2.5 ml-1.5 mr-1.5">
-    //       <FeaturedApps
-    //         featuredApps={chainFeaturedApps}
-    //         skaleNetwork={network}
-    //         chainsMeta={props.chainsMeta}
-    //         newApps={newApps}
-    //         trendingApps={trendingApps}
-    //         useCarousel={false}
-    //         gray={false}
-    //         showSeeMoreButton={true}
-    //         chainName={props.schainName}
-    //       />
-    //     </div>
-    //   )
-    // }
-    if (hasTokens) {
-      currentTabs.push({ label: 'Tokens', icon: <Coins size={17} /> })
-      currentTabsContent.push(<Tokens mpc={props.mpc} schainName={props.chain.name} />)
-    }
-    setTabs(currentTabs)
-    setTabsContent(currentTabsContent)
-  }, [])
+  const tabs = hasTokens
+    ? [...BASE_TABS, { label: 'Tokens', icon: <Coins size={17} /> }]
+    : BASE_TABS
+  const tabsContent = [
+    <DeveloperInfo
+      key="developer-info"
+      chain={props.chain}
+      skaleNetwork={network}
+      shortAlias={chainMeta?.shortAlias}
+    />,
+    // <VerifiedContracts mpc={props.mpc} schainName={props.schainName} explorerUrl={explorerUrl} />
+    ...(hasTokens ? [<Tokens key="tokens" mpc={props.mpc} schainName={props.chain.name} />] : [])
+  ]
 
   const handleChange = (_: React.SyntheticEvent, newValue: number) => {
     setTab(newValue)
