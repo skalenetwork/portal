@@ -443,11 +443,55 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
                 {action.label}
               </Button>
             )
+            const baseUsdcShortfall =
+              address &&
+              !loading &&
+              creditStation &&
+              network === 'base' &&
+              selectedSource?.id === 'base' &&
+              selectedSource.chainName === constants.MAINNET_CHAIN_NAME &&
+              token === 'usdc' &&
+              currentTokenAddress?.toLowerCase() === '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913' &&
+              tokenBalances?.[token] !== undefined
+                ? getAmountToPayWei() - tokenBalances[token]
+                : 0n
             return (
-              <div className="mt-6 flex flex-col sm:flex-row gap-3">
-                {buyBtn}
-                {getBtn}
-              </div>
+              <>
+                <div className="mt-6 flex flex-col sm:flex-row gap-3">
+                  {buyBtn}
+                  {getBtn}
+                </div>
+                {baseUsdcShortfall > 0n && (
+                  <details className="mt-4 text-sm">
+                    <summary className="cursor-pointer font-medium">
+                      Short by {units.fromWei(baseUsdcShortfall, 6)} USDC on Base
+                    </summary>
+                    <p className="my-2">
+                      Send USDC to this account on Base or compare quotes on Bitpont, which may earn
+                      a fee. Check the recipient, fees and minimum received. Keep ETH on Base for
+                      gas and wait for the balance to update before buying credits.
+                    </p>
+                    <div className="flex flex-wrap gap-3">
+                      <a
+                        className="underline"
+                        href="https://www.bitpont.com/swap/base/eth/usdc/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Swap ETH on Base
+                      </a>
+                      <a
+                        className="underline"
+                        href="https://www.bitpont.com/bridge/solana/usdc/base/usdc/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Bridge USDC from Solana
+                      </a>
+                    </div>
+                  </details>
+                )}
+              </>
             )
           })()}
           <p className="text-muted-foreground text-sm font-medium mt-5 px-2 text-center leading-relaxed">
