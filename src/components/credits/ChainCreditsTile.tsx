@@ -64,6 +64,7 @@ interface ChainCreditsTileProps {
   creditStationBySource: Record<string, Contract>
   tokenPricesBySource: Record<string, Record<string, bigint>>
   tokenBalancesBySource: Record<string, types.mp.TokenBalancesMap | undefined>
+  balanceOwner: types.AddressType | undefined
   setErrorMsg: (msg: string | undefined) => void
   onPurchase?: () => void
 }
@@ -76,6 +77,7 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
   creditStationBySource,
   tokenPricesBySource,
   tokenBalancesBySource,
+  balanceOwner,
   setErrorMsg,
   onPurchase
 }) => {
@@ -108,7 +110,10 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
   }, [mpc, selectedSource])
 
   const tokenPrices = selectedSourceId ? (tokenPricesBySource[selectedSourceId] ?? {}) : {}
-  const tokenBalances = selectedSourceId ? tokenBalancesBySource[selectedSourceId] : undefined
+  const tokenBalances =
+    selectedSourceId && address && balanceOwner?.toLowerCase() === address.toLowerCase()
+      ? tokenBalancesBySource[selectedSourceId]
+      : undefined
   const creditStation = selectedSourceId ? creditStationBySource[selectedSourceId] : undefined
 
   useEffect(() => {
@@ -477,6 +482,7 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
                         href="https://www.bitpont.com/swap/base/eth/usdc/"
                         target="_blank"
                         rel="noopener noreferrer"
+                        referrerPolicy="no-referrer"
                       >
                         Swap ETH on Base
                       </a>
@@ -485,6 +491,7 @@ const ChainCreditsTile: React.FC<ChainCreditsTileProps> = ({
                         href="https://www.bitpont.com/bridge/solana/usdc/base/usdc/"
                         target="_blank"
                         rel="noopener noreferrer"
+                        referrerPolicy="no-referrer"
                       >
                         Bridge USDC from Solana
                       </a>

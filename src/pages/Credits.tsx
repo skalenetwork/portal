@@ -22,12 +22,14 @@
  */
 
 import { useState, useEffect, useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
 
 import { Contract } from 'ethers'
 
 import { type MetaportCore, SkPaper } from '@/bridge'
 import { contracts as coreContracts, dc, type types } from '@/core'
 import * as cs from '@/lib/credit-station'
+import { creditBalancesQuery, verifiedCreditBalances } from '@/lib/credit-balances'
 
 import Container from '@mui/material/Container'
 import Stack from '@mui/material/Stack'
@@ -57,9 +59,6 @@ const Credits: React.FC<CreditsProps> = ({ mpc, address, loadData, schains, chai
   const [creditStationBySource, setCreditStationBySource] = useState<Record<string, Contract>>({})
   const [tokenPricesBySource, setTokenPricesBySource] = useState<
     Record<string, Record<string, bigint>>
-  >({})
-  const [tokenBalancesBySource, setTokenBalancesBySource] = useState<
-    Record<string, types.mp.TokenBalancesMap | undefined>
   >({})
   const [ledgerContracts, setLedgerContracts] = useState<{ [schainName: string]: Contract }>({})
   const [errorMsg, setErrorMsg] = useState<string | undefined>(undefined)
@@ -100,33 +99,21 @@ const Credits: React.FC<CreditsProps> = ({ mpc, address, loadData, schains, chai
       .then(setPayments)
   }
 
-  function loadTokenBalances() {
-    if (!address) return
-    return Promise.all(
-      sources.map(async (source) => {
-        const contracts = tokenContractsBySource[source.id]
-        if (!contracts) return [source.id, undefined] as const
-        try {
-          const balances = await mpc.tokenBalances(contracts, address)
-          return [source.id, balances] as const
-        } catch (error) {
-          console.error(`Failed to load balances for ${source.id}:`, error)
-          return [source.id, undefined] as const
-        }
-      })
-    ).then((entries) => setTokenBalancesBySource(Object.fromEntries(entries)))
-  }
+  const balanceQuery = useQuery({
+    ...creditBalancesQuery(
+      mpc.config.skaleNetwork,
+      address,
+      tokenContractsBySource,
+      (contracts, owner) => mpc.tokenBalances(contracts, owner)
+    ),
+    refetchInterval: REFRESH_INTERVAL_MS
+  })
+  const tokenBalancesBySource = verifiedCreditBalances(balanceQuery)
 
   useEffect(() => {
     loadData()
     cs.initAllCreditStations(mpc, sources).then(setCreditStationBySource)
   }, [])
-
-  useEffect(() => {
-    loadTokenBalances()
-    const intervalId = setInterval(loadTokenBalances, REFRESH_INTERVAL_MS)
-    return () => clearInterval(intervalId)
-  }, [address, tokenContractsBySource])
 
   useEffect(() => {
     cs.initAllLedgerContracts(mpc, schains).then(setLedgerContracts)
@@ -204,10 +191,11 @@ const Credits: React.FC<CreditsProps> = ({ mpc, address, loadData, schains, chai
                   creditStationBySource={creditStationBySource}
                   tokenPricesBySource={tokenPricesBySource}
                   tokenBalancesBySource={tokenBalancesBySource}
+                  balanceOwner={address}
                   setErrorMsg={setErrorMsg}
                   onPurchase={() => {
                     loadPayments()
-                    loadTokenBalances()
+                    void balanceQuery.refetch()
                   }}
                 />
               ))}
